@@ -53,7 +53,28 @@ línea, 14-18px.
 ## 09 Pantallas
 Celular < 768px · Tablet 768-1280px · Escritorio > 1280px. Probar a 390px, 1366×768 y modo oscuro.
 
+## 10 Diseño nuevo de Web (26/11/2026)
+Leads, la ficha del lead, Propiedades, Visitas y las bandejas siguen el diseño "Nuevo" del panel completo de Pfaffen (estilo
+SaaS de alto contraste): fondo #F1F2F5, cajas blancas con línea fina #E8E9ED y esquinas de 8 a 12 px, números en una sola
+franja con separadores (`components/inmo/KpiFila.tsx`), filtros en un renglón con `SelectorWeb` (nada de `<select>` del
+navegador), estados como píldora chica con punto de color y tablas en la compu que pasan a tarjetas en el celular.
+`app/panel/propiedades/estiloStockMinimal.ts` ajusta lo que se abre adentro. Las clases nuevas con el azul escrito a mano van
+también en `app/panel-marca.css`.
+
+## 11 CRM corporativo (26/11/2026)
+Arriba de lo anterior: barra lateral oscura (#0E1525, en modo oscuro #0B0B0E) con los dibujos en color de `public/icons/panel` (nada de íconos de línea simples en el menú ni en las tarjetas: Walter los rechazó),
+el activo con fondo blanco al 8 % y una rayita del color de la marca (`app/panel-limpio.css`: `.menu-oscuro`, `.menu-barra`,
+`.menu-avatar`). Encabezado: "Empresa / Sección" en chico arriba del título y el usuario a la derecha. Fondo #F4F5F7, tarjetas
+blancas con borde #E7E9EE, esquinas de 12 px, títulos en semibold (nada de extrabold). Estados y temperaturas siempre en
+píldora suave (fondo claro, letra oscura del mismo color), nunca en color lleno.
+
 ## Reglas
 - Un solo acento: el color de la empresa. Nada de colores fuera de esta paleta.
 - No repetir el nombre de la pantalla dentro de la página.
 - Primero celular. Modo oscuro: sí (clase `dark`).
+
+### Pantallas de plata y formularios cortos (26/11/2026)
+- Señas/Reservas, Ventas/Operaciones y Finanzas usan las piezas de `components/inmo/PlataUI.tsx` (`Tarjeta`, `Cifra`, `Pill`, `Pestanas`, `Vacio`): tarjetas blancas con borde fino, número grande con el dibujo en color, nada de íconos de línea.
+- Dólares y pesos siempre en columnas o tarjetas separadas, nunca sumados. Montos con `montoTexto()` (`USD 18.500`, `$ 1.250.000`).
+- Para elegir entre 2 a 5 opciones (moneda, condición, operación, forma de pago) se usan botones juntos (`components/inmo/Segmento.tsx`, clase `.im-seg`) en vez de un desplegable.
+- Formularios de alta: arriba solo lo justo para publicar; lo opcional va plegado en "Más datos" (`<details className="im-mas">`).
