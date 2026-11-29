@@ -419,6 +419,13 @@ export default function FichaLeadsNueva({ f, modales }: { f: Fila; modales: Reac
                   <button type="button" onClick={() => f.setShowAsistenciaModal(true)} className={accionChica}><LifeBuoy className="w-4 h-4" /> Asistencia</button>
                   <button type="button" onClick={() => f.setShowTareaModal(true)} className={accionChica}><CalendarDays className="w-4 h-4" /> Tarea</button>
                 </div>
+                {/* Crédito hipotecario (29/11/2026): antes de la visita, ver si el cliente califica. */}
+                <Link href={`/panel/credito?${qs}&nombre=${encodeURIComponent(nombre || "")}&tel=${encodeURIComponent(telefono || "")}`}
+                  className="mt-2 flex items-center gap-3 rounded-xl border border-slate-200 dark:border-white/10 px-3 py-2.5 hover:bg-slate-50 dark:hover:bg-white/[0.04] transition-colors">
+                  <IconoPanel nombre="financiaciones" medida="md" />
+                  <span className="min-w-0 flex-1"><span className="block text-[13px] font-semibold text-slate-900 dark:text-white">¿Califica para un crédito?</span><span className="block truncate text-[11.5px] text-slate-500 dark:text-slate-400">Historial en el BCRA y cuota UVA</span></span>
+                  <span className="text-slate-400">→</span>
+                </Link>
               </Seccion>
             </div>
           </div>

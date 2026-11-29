@@ -362,6 +362,17 @@ describe("propiedades: cada empresa ve y toca solo las suyas", () => {
     });
   });
 
+  it("las consultas de crédito quedan en su empresa", async () => {
+    await db.exec(`insert into consultas_credito (empresa_id, cliente_nombre, cuit, veredicto) values ('${A}', 'Ana', '27314567891', 'apto'), ('${B}', 'Beto', '20401112223', 'revisar')`);
+    await como(U.asesorA1, async () => {
+      expect((await filas(`select cliente_nombre from consultas_credito`)).map((r) => r.cliente_nombre)).toEqual(['Ana']);
+      await expect(db.query(`insert into consultas_credito (empresa_id, cliente_nombre, cuit, veredicto) values ('${B}', 'Intruso', '20123456786', 'apto')`)).rejects.toThrow();
+      const propia = await uno(`insert into consultas_credito (cliente_nombre, cuit, veredicto) values ('Caro', '20123456786', 'no_apto') returning empresa_id`);
+      expect(propia.empresa_id).toBe(A);
+      await expect(db.query(`insert into consultas_credito (cliente_nombre, cuit, veredicto) values ('Mal', '123', 'apto')`)).rejects.toThrow();
+    });
+  });
+
   it("al borrar una propiedad se borran sus fotos", async () => {
     const p = await uno(`insert into propiedades (empresa_id, titulo) values ('${A}', 'Para borrar') returning id`);
     await db.exec(`insert into propiedad_fotos (empresa_id, propiedad_id, url) values ('${A}', '${p.id}', 'https://ejemplo.test/x.jpg')`);

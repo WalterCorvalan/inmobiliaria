@@ -1,5 +1,9 @@
 // Datos de ejemplo del MODO DEMO de la inmobiliaria (todo inventado). Lo común (equipo, leads, charlas, avisos) se arma en
 // lib/demo/datosComunes.ts; acá van el negocio, las charlas de ejemplo, las propiedades y las visitas.
+import { informeDemo, CUITS_DEMO } from "@/lib/credito/demo";
+import { resumirInforme } from "@/lib/credito/bcra";
+import { precalificar, type Empleo } from "@/lib/credito/hipotecario";
+import { BANCOS_EJEMPLO, SUPUESTOS_EJEMPLO } from "@/lib/credito/bancos";
 import { armarDatosDemo, enDias, fechaISO, haceMin, idFijo, EMPRESA_DEMO, USUARIO_DEMO, type RubroDatosDemo } from "./datosComunes";
 
 type P = [codigo: string, titulo: string, tipo: string, operacion: "venta" | "alquiler", precio: number, moneda: "USD" | "ARS", expensas: number | null, barrio: string, ciudad: string, amb: number | null, dorm: number | null, banos: number | null, coch: number, sup: number, estado: string, oficina: number, asesor: number];
@@ -19,6 +23,15 @@ const PROPIEDADES: P[] = [
   ["V210", "Lote 10x40 en barrio residencial", "terreno", "venta", 60000, "USD", null, "Adrogué", "Almirante Brown", null, null, null, 0, 400, "disponible", 1, 3],
   ["L301", "Local comercial con vidriera sobre Cabildo", "local", "alquiler", 1400000, "ARS", 120000, "Belgrano", "CABA", 1, null, 1, 0, 40, "disponible", 0, 2],
   ["L302", "Local comercial en el centro", "local", "venta", 140000, "USD", null, "Lomas de Zamora", "Lomas de Zamora", 2, null, 1, 0, 60, "pausada", 1, 3],
+];
+
+// Consultas de crédito hipotecario de la demo: [perfil del BCRA de ejemplo, cliente, propiedad, ingreso del hogar, ahorro USD...]
+const CONSULTAS_CREDITO: { perfil: keyof typeof CUITS_DEMO; cliente: string; tel: string; cod: string; ingreso: number; ahorro: number; plazo: number; edad: number; empleo: Empleo; antig: number; ase: number; horas: number }[] = [
+  { perfil: "limpio", cliente: "Camila Torres", tel: "5491150004444", cod: "V201", ingreso: 3_900_000, ahorro: 38_000, plazo: 20, edad: 34, empleo: "dependencia", antig: 60, ase: 1, horas: 3 },
+  { perfil: "sin_deudas", cliente: "Federico Herrera", tel: "5491150005555", cod: "V207", ingreso: 3_600_000, ahorro: 42_000, plazo: 30, edad: 29, empleo: "dependencia", antig: 30, ase: 3, horas: 26 },
+  { perfil: "atraso_hoy", cliente: "Sabrina Cano", tel: "5491150007777", cod: "V204", ingreso: 4_100_000, ahorro: 52_000, plazo: 20, edad: 41, empleo: "monotributo", antig: 40, ase: 2, horas: 50 },
+  { perfil: "atraso_viejo", cliente: "Lucas Méndez", tel: "5491150006666", cod: "V209", ingreso: 2_300_000, ahorro: 30_000, plazo: 20, edad: 38, empleo: "autonomo", antig: 72, ase: 3, horas: 24 * 6 },
+  { perfil: "moroso", cliente: "Gabriel Ortiz", tel: "5491150008888", cod: "V202", ingreso: 2_800_000, ahorro: 40_000, plazo: 20, edad: 47, empleo: "dependencia", antig: 120, ase: 2, horas: 24 * 9 },
 ];
 
 // Qué fotos lleva cada propiedad de la demo (la primera es la portada). Terreno y locales quedan sin foto, con el dibujo.
@@ -211,9 +224,25 @@ const RUBRO: RubroDatosDemo = {
       mov(O[i][0] - 2 < 0 ? 0 : O[i][0] - 2, "egreso", "Comisiones de asesores", `Comisión por ${o.propiedad_descripcion}`, Math.round(total * o.asesor_pct / 100), o.moneda);
     });
 
+    // Consultas de crédito hipotecario de ejemplo (29/11/2026): el veredicto sale de las mismas cuentas que la pantalla.
+    const consultas_credito = CONSULTAS_CREDITO.map((c, i) => {
+      const informe = informeDemo(CUITS_DEMO[c.perfil]);
+      const p = prop(c.cod);
+      const datos = { ingresoHogar: c.ingreso, precioUsd: p.precio, ahorroUsd: c.ahorro, plazoAnios: c.plazo, edad: c.edad, empleo: c.empleo, antiguedadMeses: c.antig };
+      const res = resumirInforme(informe);
+      const pre = precalificar(datos, BANCOS_EJEMPLO, SUPUESTOS_EJEMPLO, res, informe.chequesSinPagar);
+      return {
+        id: idFijo(27, i + 1), empresa_id: EMPRESA_DEMO, cliente_nombre: c.cliente, cliente_telefono: c.tel, cuit: informe.cuit, lead_origen: null, lead_id: null,
+        propiedad_id: p.id, precio_usd: p.precio, ahorro_usd: c.ahorro, ingreso_hogar: c.ingreso, plazo_anios: c.plazo, edad: c.edad, empleo: c.empleo, antiguedad_meses: c.antig,
+        veredicto: pre.veredicto, peor_situacion: res.peorActual, deuda_total: res.deudaTotal, banco_sugerido: pre.mejor?.banco.nombre ?? null, cuota_pesos: pre.mejor?.cuotaPesos ?? null,
+        informe, asesor_id: equipoIds[c.ase], created_at: haceMin(60 * c.horas),
+      };
+    });
+
     return {
       propiedades,
       reservas,
+      consultas_credito,
       operaciones,
       movimientos,
       // Fotos de ejemplo (public/demo/propiedades, de un proyecto con licencia MIT: ver LICENCIA.txt de esa carpeta).

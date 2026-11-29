@@ -18,6 +18,7 @@ export const FUNCIONES: Funcion[] = [
   { grupo: "Ventas", nombre: "Leads", detalle: "Todos los interesados en una lista, con temperatura", basico: true, pro: true },
   { grupo: "Ventas", nombre: "Visitas", detalle: "Agenda de la semana y recordatorios", basico: true, pro: true },
   { grupo: "Ventas", nombre: "Reservas y operaciones", detalle: "Cargar cada reserva y cada venta o alquiler cerrado", basico: true, pro: true },
+  { grupo: "Ventas", nombre: "Crédito hipotecario", detalle: "Historial del cliente en el BCRA, simulador UVA en varios bancos y si califica", basico: false, pro: true },
   { grupo: "Ventas", nombre: "Seguimiento y tareas", detalle: "Embudo, tareas por lead y resumen de la IA", basico: false, pro: true },
   { grupo: "Cartera", nombre: "Propiedades", detalle: "Venta y alquiler con fotos, precio y estado", basico: true, pro: true },
   { grupo: "Cartera", nombre: "Finanzas", detalle: "Lo que entra y sale en dólares y pesos, y los honorarios", basico: false, pro: true },
@@ -26,7 +27,7 @@ export const FUNCIONES: Funcion[] = [
 ];
 
 /** Módulos del menú que vienen solo en el Pro (se marcan con la etiqueta "Pro"). */
-export const MODULOS_PRO: ReadonlySet<string> = new Set(["instagram", "messenger", "rodi", "finanzas"]);
+export const MODULOS_PRO: ReadonlySet<string> = new Set(["instagram", "messenger", "rodi", "finanzas", "credito"]);
 
 export function moduloEnPlan(modulo: string | undefined, plan: Plan): boolean {
   return plan === "pro" || !modulo || !MODULOS_PRO.has(modulo);

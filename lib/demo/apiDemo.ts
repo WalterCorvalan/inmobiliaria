@@ -4,6 +4,8 @@
 // que salió bien, sin hacer nada de verdad.
 import { NextResponse, type NextRequest } from "next/server";
 import { crearDatosDemo } from "./datos";
+import { informeDemo } from "@/lib/credito/demo";
+import { cuitValido } from "@/lib/credito/bcra";
 
 const NO_CONECTA = "En la demo no se conecta con Meta. Cuando tengas tu cuenta, este botón queda andando.";
 
@@ -21,6 +23,11 @@ export async function respuestaApiDemo(req: NextRequest): Promise<NextResponse> 
     const canal = ruta.match(/^\/api\/panel\/(whatsapp|instagram|messenger)\/configuracion$/)?.[1];
     if (canal) return NextResponse.json({ config: t[`${canal}_configuracion`][0], tokenCargado: true, secretos: { appSecret: true, metaAppSecret: true } });
     if (ruta.endsWith("/whatsapp/templates")) return NextResponse.json({ templates: t.whatsapp_templates });
+    if (ruta.endsWith("/credito/bcra")) {
+      const cuit = req.nextUrl.searchParams.get("cuit") ?? "";
+      if (!cuitValido(cuit)) return NextResponse.json({ error: "Ese CUIT o CUIL no es válido. Revisá los 11 números." }, { status: 400 });
+      return NextResponse.json({ informe: informeDemo(cuit) });
+    }
     if (ruta.endsWith("/whatsapp/estado")) return NextResponse.json({ error: NO_CONECTA }, { status: 400 });
     return NextResponse.json({ ok: true, demo: true });
   }

@@ -93,3 +93,9 @@ Regla firme: no conectar ninguna inmobiliaria real hasta resolver el punto 1 y p
 
 - `lib/demo/`: base de mentira con datos de ejemplo; se prende sola mientras no haya Supabase. Las rutas `/api/panel/*` responden de mentira (no hablan con Meta).
 - Al conectar Supabase de verdad, la demo pública del panel deja de existir en ese mismo sitio: si se quiere mantener, publicar un segundo Worker sin las variables de Supabase (o con `NEXT_PUBLIC_MODO_DEMO=1`).
+
+### Crédito hipotecario (29/11/2026), lo que falta para la fase 2
+- Correr `migraciones/sql_012_consultas_credito.sql` antes de usar `/panel/credito` con base real.
+- Probar la consulta real al BCRA (`app/api/panel/credito/bcra`, `lib/credito/bcra.ts`) desde Cloudflare: es pública y sin clave, pero desde este entorno no se pudo llamar.
+- Tasas, dólar y UVA son de ejemplo (`lib/credito/bancos.ts`): pantalla para que cada inmobiliaria edite sus bancos y traer dólar y UVA del día de la API del BCRA.
+- Que el bot pregunte "¿vas con crédito?" y mande el lead a esta pantalla.

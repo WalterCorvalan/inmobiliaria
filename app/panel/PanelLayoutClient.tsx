@@ -46,6 +46,7 @@ const GRUPOS: { titulo: string; items: ItemMenu[] }[] = [
       { href: "/panel/visitas", label: "Visitas", icon: "/icons/panel/calendario.png", modulo: "visitas" },
       { href: "/panel/reservas", label: "Reservas", icon: "/icons/panel/senas.png", modulo: "reservas" },
       { href: "/panel/operaciones", label: "Operaciones", icon: "/icons/panel/ventas.png", modulo: "operaciones" },
+      { href: "/panel/credito", label: "Hipotecario", icon: "/icons/panel/financiaciones.png", modulo: "credito" },
     ],
   },
   {

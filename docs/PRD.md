@@ -25,6 +25,7 @@
 - **Bot con IA:** ofrece propiedades de la cartera, califica (caliente/tibio/frío), toma datos, agenda visitas, toma pedidos de tasación y deriva a un asesor.
 - **Propiedades:** cartera de venta y alquiler con foto, precio, expensas y estado.
 - **Visitas:** agenda semanal por oficina y asesor, estados, aviso de choques, confirmación por WhatsApp y recordatorio al asesor la tarde anterior.
+- **Crédito hipotecario:** situación del cliente en la Central de Deudores del BCRA, simulador UVA en varios bancos, precalificación (puede / con ajustes / no califica) y propiedades de la cartera que le entran.
 - **Reparto por ronda** de leads por oficina.
 - **Configuración:** datos de la empresa y de la marca, respuestas del bot (con ejemplos para arrancar), equipo (altas con clave temporal), oficinas y canales.
 - **Superadmin:** alta de inmobiliarias sin SQL, suspender y reactivar.

@@ -4,6 +4,7 @@ export const MODULOS_DEMO: { nombre: string; href: string; detalle: string }[] =
   { nombre: "Leads", href: "/panel/leads", detalle: "Todos los interesados de WhatsApp, Instagram, Messenger y la web en una lista, con temperatura y asesor" },
   { nombre: "Propiedades", href: "/panel/propiedades", detalle: "La cartera de venta y alquiler, con precio, estado y asesor" },
   { nombre: "Reservas", href: "/panel/reservas", detalle: "La plata que deja cada cliente para reservar una propiedad, con su vencimiento" },
+  { nombre: "Crédito hipotecario", href: "/panel/credito", detalle: "Si tu cliente califica para un crédito UVA: su historial en el BCRA, cuánto le prestan y la cuota en cada banco" },
   { nombre: "Operaciones", href: "/panel/operaciones", detalle: "Ventas y alquileres cerrados, con los honorarios y la parte de cada asesor" },
   { nombre: "Finanzas", href: "/panel/finanzas", detalle: "Lo que entró y se gastó en dólares y en pesos, mes a mes" },
   { nombre: "Visitas", href: "/panel/visitas", detalle: "La agenda de visitas que arma el bot y las que cargás vos" },
