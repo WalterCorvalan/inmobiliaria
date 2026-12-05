@@ -4,9 +4,10 @@ import { useState } from "react";
 import { X } from "lucide-react";
 import { supabase2 } from "@/lib/supabase/client";
 import Segmento from "@/components/inmo/Segmento";
+import FotosEditor from "./FotosEditor";
 import {
-  ESTADOS, ESTADO_LABEL, MONEDAS, OPERACIONES, OPERACION_LABEL, TIPOS, TIPO_LABEL, fotoPortada,
-  type EstadoPropiedad, type Moneda, type Operacion, type Propiedad, type TipoPropiedad,
+  ESTADOS, ESTADO_LABEL, MONEDAS, OPERACIONES, OPERACION_LABEL, PERIODOS, PERIODO_LABEL, TIPOS, TIPO_LABEL, cambiosDeFotos, fotosOrdenadas,
+  type EstadoPropiedad, type FotoEnEdicion, type Moneda, type Operacion, type PeriodoPrecio, type Propiedad, type TipoPropiedad,
 } from "@/lib/propiedades/propiedades";
 
 interface Opcion { id: string; nombre: string }
@@ -41,7 +42,9 @@ export default function PropiedadModal({ propiedad, sucursales, asesores, miId, 
   const [asesorId, setAsesorId] = useState(propiedad?.asesor_id ?? miId);
   const [sucursalId, setSucursalId] = useState(propiedad?.sucursal_id ?? "");
   const [descripcion, setDescripcion] = useState(propiedad?.descripcion ?? "");
-  const [foto, setFoto] = useState(propiedad ? fotoPortada(propiedad) ?? "" : "");
+  const [periodo, setPeriodo] = useState<PeriodoPrecio>(propiedad?.precio_periodo ?? "noche");
+  const [fotos, setFotos] = useState<FotoEnEdicion[]>(() => (propiedad ? fotosOrdenadas(propiedad) : []));
+  const [subiendoFotos, setSubiendoFotos] = useState(false);
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState("");
   // "Más datos" arranca abierto solo si la propiedad ya tiene cargado algo de ahí.
@@ -50,12 +53,14 @@ export default function PropiedadModal({ propiedad, sucursales, asesores, miId, 
   const guardar = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!titulo.trim()) { setError("Completá el título."); return; }
-    if (foto.trim() && !/^https?:\/\//i.test(foto.trim())) { setError("La foto tiene que ser una dirección web que empiece con http:// o https://."); return; }
+    if (subiendoFotos) { setError("Esperá a que terminen de subir las fotos."); return; }
     setGuardando(true);
     setError("");
     try {
       const datos = {
         titulo: titulo.trim(), codigo: texto(codigo), tipo, operacion, estado, precio: aNumero(precio), moneda,
+        // El período solo se guarda en los temporarios (sql_013); en venta y alquiler común queda vacío.
+        ...(operacion === "temporario" ? { precio_periodo: periodo } : propiedad?.precio_periodo ? { precio_periodo: null } : {}),
         direccion: texto(direccion), barrio: texto(barrio), ambientes: aEntero(ambientes), banos: aEntero(banos), cocheras: aEntero(cocheras),
         superficie_cubierta: aNumero(m2Cubiertos), superficie_total: aNumero(m2Totales), descripcion: texto(descripcion),
         asesor_id: asesorId || null, sucursal_id: sucursalId || null, updated_at: new Date().toISOString(),
@@ -69,15 +74,18 @@ export default function PropiedadModal({ propiedad, sucursales, asesores, miId, 
         if (err) throw err;
         id = data.id;
       }
-      const urlNueva = foto.trim();
-      const portadaActual = propiedad?.propiedad_fotos?.find((f) => f.es_portada) ?? propiedad?.propiedad_fotos?.[0];
-      if (urlNueva && urlNueva !== portadaActual?.url) {
-        const { error: errFoto } = portadaActual
-          ? await supabase2.from("propiedad_fotos").update({ url: urlNueva }).eq("id", portadaActual.id)
-          : await supabase2.from("propiedad_fotos").insert({ propiedad_id: id, url: urlNueva, orden: 0, es_portada: true });
+      // Fotos: se borran las que se sacaron, se reordenan las que quedan y se suman las nuevas. La primera es la portada.
+      const cambios = cambiosDeFotos(propiedad ? fotosOrdenadas(propiedad) : [], fotos);
+      if (cambios.borrar.length) {
+        const { error: errFoto } = await supabase2.from("propiedad_fotos").delete().in("id", cambios.borrar);
         if (errFoto) throw errFoto;
-      } else if (!urlNueva && portadaActual) {
-        const { error: errFoto } = await supabase2.from("propiedad_fotos").delete().eq("id", portadaActual.id);
+      }
+      for (const f of cambios.actualizar) {
+        const { error: errFoto } = await supabase2.from("propiedad_fotos").update({ orden: f.orden, es_portada: f.es_portada }).eq("id", f.id);
+        if (errFoto) throw errFoto;
+      }
+      if (cambios.agregar.length) {
+        const { error: errFoto } = await supabase2.from("propiedad_fotos").insert(cambios.agregar.map((f) => ({ ...f, propiedad_id: id })));
         if (errFoto) throw errFoto;
       }
       const { data: guardada, error: errLeer } = await supabase2.from("propiedades").select(SELECT).eq("id", id).single();
@@ -113,12 +121,18 @@ export default function PropiedadModal({ propiedad, sucursales, asesores, miId, 
           <div className="im-field"><label htmlFor="pr-tipo">Tipo</label><select id="pr-tipo" className="im-input" value={tipo} onChange={(e) => setTipo(e.target.value as TipoPropiedad)}>{TIPOS.map((t) => <option key={t} value={t}>{TIPO_LABEL[t]}</option>)}</select></div>
           <div className="im-field"><label htmlFor="pr-barrio">Barrio</label><input id="pr-barrio" className="im-input" value={barrio} onChange={(e) => setBarrio(e.target.value)} placeholder="Palermo" /></div>
           <div className="im-field full">
-            <label htmlFor="pr-precio">Precio{operacion === "alquiler" ? " por mes" : ""}</label>
+            <label htmlFor="pr-precio">Precio{operacion === "alquiler" ? " por mes" : operacion === "temporario" ? ` ${PERIODO_LABEL[periodo].toLowerCase()}` : ""}</label>
             <div style={{ display: "flex", gap: 8 }}>
               <input id="pr-precio" className="im-input" style={{ flex: 1, minWidth: 0 }} inputMode="decimal" value={precio} onChange={(e) => setPrecio(e.target.value)} placeholder="148000" />
               <Segmento valor={moneda} opciones={MONEDAS.map((m) => [m, m === "USD" ? "USD" : "$"])} onCambio={(v) => setMoneda(v as Moneda)} etiqueta="Moneda" />
             </div>
           </div>
+          {operacion === "temporario" && (
+            <div className="im-field full">
+              <span className="im-label">Se cobra</span>
+              <Segmento valor={periodo} opciones={PERIODOS.map((p) => [p, PERIODO_LABEL[p]])} onCambio={(v) => setPeriodo(v as PeriodoPrecio)} etiqueta="Período del precio" />
+            </div>
+          )}
           <div className="im-field"><label htmlFor="pr-amb">Ambientes</label><input id="pr-amb" className="im-input" inputMode="numeric" value={ambientes} onChange={(e) => setAmbientes(e.target.value)} placeholder="3" /></div>
           <div className="im-field"><label htmlFor="pr-m2t">Metros totales</label><input id="pr-m2t" className="im-input" inputMode="decimal" value={m2Totales} onChange={(e) => setM2Totales(e.target.value)} placeholder="75" /></div>
           {edita && (
@@ -127,7 +141,7 @@ export default function PropiedadModal({ propiedad, sucursales, asesores, miId, 
               <Segmento valor={estado} opciones={ESTADOS.map((s) => [s, ESTADO_LABEL[s]])} onCambio={(v) => setEstado(v as EstadoPropiedad)} etiqueta="Estado" />
             </div>
           )}
-          <div className="im-field full"><label htmlFor="pr-foto">Foto de portada (dirección de la imagen)</label><input id="pr-foto" className="im-input" value={foto} onChange={(e) => setFoto(e.target.value)} placeholder="https://..." /></div>
+          <FotosEditor fotos={fotos} onCambio={setFotos} onOcupado={setSubiendoFotos} />
 
           <details className="im-field full im-mas" open={masAbierto} onToggle={(e) => setMasAbierto((e.target as HTMLDetailsElement).open)}>
             <summary>Más datos <span>(opcional: dirección, baños, cocheras, asesor y lo que lee el bot)</span></summary>
@@ -148,7 +162,7 @@ export default function PropiedadModal({ propiedad, sucursales, asesores, miId, 
         </div>
         <div className="im-modal-f">
           <button type="button" className="im-btn" onClick={onClose} disabled={guardando}>Cancelar</button>
-          <button type="submit" className="im-btn primary" disabled={guardando}>{guardando ? "Guardando..." : edita ? "Guardar cambios" : "Crear propiedad"}</button>
+          <button type="submit" className="im-btn primary" disabled={guardando || subiendoFotos}>{subiendoFotos ? "Subiendo fotos..." : guardando ? "Guardando..." : edita ? "Guardar cambios" : "Crear propiedad"}</button>
         </div>
       </form>
     </div>

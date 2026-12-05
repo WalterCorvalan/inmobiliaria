@@ -72,11 +72,14 @@ async function cargarSucursales(): Promise<SucursalInfo[]> {
 
 // Cartera para el bot: solo disponibles y reservadas. Si la tabla todavía no existe (falta sql_009), el bot sigue sin catálogo.
 async function cargarPropiedades(): Promise<PropiedadParaBot[]> {
-  const { data, error } = await supabase.from("propiedades")
-    .select("codigo, titulo, tipo, operacion, estado, precio, moneda, expensas, direccion, barrio, ciudad, ambientes, dormitorios, banos, cocheras, superficie_total, superficie_cubierta, descripcion")
+  const COLUMNAS = "codigo, titulo, tipo, operacion, estado, precio, moneda, expensas, direccion, barrio, ciudad, ambientes, dormitorios, banos, cocheras, superficie_total, superficie_cubierta, descripcion";
+  const leer = (columnas: string) => supabase.from("propiedades").select(columnas)
     .in("estado", ["disponible", "reservada"]).order("created_at", { ascending: false }).limit(80);
+  // precio_periodo (noche/semana/mes de los temporarios) llega con sql_013; si todavía no se corrió, se lee sin esa columna.
+  let { data, error } = await leer(`${COLUMNAS}, precio_periodo`);
+  if (error) ({ data, error } = await leer(COLUMNAS));
   if (error) return [];
-  return (data ?? []) as PropiedadParaBot[];
+  return (data ?? []) as unknown as PropiedadParaBot[];
 }
 
 export async function generarRespuestaAgenteV2(
