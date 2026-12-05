@@ -6,7 +6,7 @@ import { precalificar, type Empleo } from "@/lib/credito/hipotecario";
 import { BANCOS_EJEMPLO, SUPUESTOS_EJEMPLO } from "@/lib/credito/bancos";
 import { armarDatosDemo, enDias, fechaISO, haceMin, idFijo, EMPRESA_DEMO, USUARIO_DEMO, type RubroDatosDemo } from "./datosComunes";
 
-type P = [codigo: string, titulo: string, tipo: string, operacion: "venta" | "alquiler", precio: number, moneda: "USD" | "ARS", expensas: number | null, barrio: string, ciudad: string, amb: number | null, dorm: number | null, banos: number | null, coch: number, sup: number, estado: string, oficina: number, asesor: number];
+type P = [codigo: string, titulo: string, tipo: string, operacion: "venta" | "alquiler" | "temporario", precio: number, moneda: "USD" | "ARS", expensas: number | null, barrio: string, ciudad: string, amb: number | null, dorm: number | null, banos: number | null, coch: number, sup: number, estado: string, oficina: number, asesor: number];
 
 const PROPIEDADES: P[] = [
   ["A101", "Monoambiente con balcón cerca del subte", "departamento", "alquiler", 520000, "ARS", 85000, "Belgrano", "CABA", 1, 0, 1, 0, 32, "disponible", 0, 1],
@@ -23,6 +23,7 @@ const PROPIEDADES: P[] = [
   ["V210", "Lote 10x40 en barrio residencial", "terreno", "venta", 60000, "USD", null, "Adrogué", "Almirante Brown", null, null, null, 0, 400, "disponible", 1, 3],
   ["L301", "Local comercial con vidriera sobre Cabildo", "local", "alquiler", 1400000, "ARS", 120000, "Belgrano", "CABA", 1, null, 1, 0, 40, "disponible", 0, 2],
   ["L302", "Local comercial en el centro", "local", "venta", 140000, "USD", null, "Lomas de Zamora", "Lomas de Zamora", 2, null, 1, 0, 60, "pausada", 1, 3],
+  ["T401", "Monoambiente amoblado para temporada", "departamento", "temporario", 45, "USD", null, "Palermo", "CABA", 1, 0, 1, 0, 34, "disponible", 0, 1],
 ];
 
 // Consultas de crédito hipotecario de la demo: [perfil del BCRA de ejemplo, cliente, propiedad, ingreso del hogar, ahorro USD...]
@@ -47,6 +48,7 @@ const FOTOS_DEMO: Record<string, string[]> = {
   V206: ["house_suburban", "carousel_villa_with_pool"],
   V207: ["townhouse_historic", "mansion_front"],
   V209: ["apartment_downtown", "flat_balcony"],
+  T401: ["studio_modern", "lounge_cosy", "kitchen_modern", "flat_balcony", "apartment_luxury"],
 };
 
 const RUBRO: RubroDatosDemo = {
@@ -158,7 +160,7 @@ const RUBRO: RubroDatosDemo = {
   ],
   extras: ({ equipoIds, oficinaIds, leads }) => {
     const propiedades = PROPIEDADES.map((p, i) => ({
-      id: idFijo(20, i + 1), empresa_id: EMPRESA_DEMO, sucursal_id: oficinaIds[p[15]], asesor_id: equipoIds[p[16]], codigo: p[0], titulo: p[1], tipo: p[2], operacion: p[3], estado: p[14],
+      id: idFijo(20, i + 1), empresa_id: EMPRESA_DEMO, sucursal_id: oficinaIds[p[15]], asesor_id: equipoIds[p[16]], codigo: p[0], titulo: p[1], tipo: p[2], operacion: p[3], precio_periodo: p[3] === "temporario" ? "noche" : null, estado: p[14],
       precio: p[4], moneda: p[5], expensas: p[6], direccion: null, barrio: p[7], ciudad: p[8], ambientes: p[9], dormitorios: p[10], banos: p[11], cocheras: p[12], superficie_total: p[13], superficie_cubierta: p[2] === "terreno" ? null : p[13],
       descripcion: `${p[1]}. ${p[13]} m² en ${p[7]}. Ideal para ver en el día: consultá por visitas.`, latitud: null, longitud: null, creado_por: USUARIO_DEMO, created_at: haceMin(60 * 24 * ((i * 13) % 110 + 3)), updated_at: haceMin(60 * 24 * i),
     }));

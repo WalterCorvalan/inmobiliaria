@@ -1,7 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { BadgeCheck, Building2, CalendarClock, Hourglass, Key, LayoutGrid, List, MapPin, Plus, Search, Tag, UserRound } from "lucide-react";
+import { LayoutGrid, List, Plus, Search } from "lucide-react";
+import IconoPanel from "@/components/panel/IconoPanel";
 import FotoPropiedad from "@/components/inmo/FotoPropiedad";
 import SelectorWeb from "@/components/ui/SelectorWeb";
 import PropiedadModal from "./PropiedadModal";
@@ -27,7 +28,19 @@ const ESTADO_PUNTO: Record<EstadoPropiedad, string> = { disponible: "bg-emerald-
 const OPERACION_PILL: Record<Operacion, string> = {
   venta: "bg-[#0145F2]/10 text-[#0145F2] dark:text-[#9db8ff]",
   alquiler: "bg-violet-50 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300",
+  temporario: "bg-teal-50 text-teal-700 dark:bg-teal-500/15 dark:text-teal-300",
 };
+const iniciales = (nombre: string) => nombre.split(/\s+/).filter(Boolean).slice(0, 2).map((x) => x[0]!.toUpperCase()).join("") || "?";
+/** Asesor con su inicial en un círculo de color (sin íconos de línea). */
+function Asesor({ nombre, chico }: { nombre: string; chico?: boolean }) {
+  return (
+    <span className="flex items-center gap-1.5 min-w-0">
+      <span className={`${chico ? "w-4 h-4 text-[8px]" : "w-5 h-5 text-[9px]"} shrink-0 rounded-full grid place-items-center font-bold text-white bg-gradient-to-br from-[var(--marca,#C2552D)] to-amber-500`}>{iniciales(nombre)}</span>
+      <span className="truncate">{nombre}</span>
+    </span>
+  );
+}
+const cantidadFotos = (p: Propiedad) => p.propiedad_fotos?.length ?? 0;
 const PUNTO = { ok: "bg-emerald-500", atencion: "bg-amber-400", estancada: "bg-rose-500" } as const;
 const BORDE = { ok: "border-l-emerald-500", atencion: "border-l-amber-400", estancada: "border-l-rose-500" } as const;
 const CAMPO = "h-9 px-3 rounded-lg border border-[#E4E6EB] dark:border-white/10 bg-white dark:bg-[#111] text-[13px] font-medium text-slate-700 dark:text-slate-200 outline-none";
@@ -69,18 +82,18 @@ export default function PropiedadesClient({ iniciales, sucursales, asesores, miI
   };
 
   const franja = [
-    { icono: <Building2 className="w-3 h-3" />, tono: "bg-slate-100 text-slate-600 dark:bg-white/10 dark:text-slate-300", titulo: "Propiedades", valor: resumen.total, extra: null as string | null },
-    { icono: <BadgeCheck className="w-3 h-3" />, tono: "bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-300", titulo: "Disponibles", valor: resumen.disponibles, extra: resumen.reservadas ? `${resumen.reservadas} reservadas` : null },
-    { icono: <Key className="w-3 h-3" />, tono: "bg-sky-50 text-sky-600 dark:bg-sky-500/15 dark:text-sky-300", titulo: "En venta", valor: resumen.enVenta, extra: null },
-    { icono: <CalendarClock className="w-3 h-3" />, tono: "bg-violet-50 text-violet-600 dark:bg-violet-500/15 dark:text-violet-300", titulo: "En alquiler", valor: resumen.enAlquiler, extra: null },
-    { icono: <Tag className="w-3 h-3" />, tono: "bg-slate-100 text-slate-600 dark:bg-white/10 dark:text-slate-300", titulo: "Días promedio publicada", valor: diasProm, extra: null },
-  ];
+    { icono: "mi-espacio", tono: "bg-orange-50 dark:bg-orange-500/15", titulo: "Propiedades", valor: resumen.total, extra: null as string | null },
+    { icono: "autorizaciones", tono: "bg-emerald-50 dark:bg-emerald-500/15", titulo: "Disponibles", valor: resumen.disponibles, extra: resumen.reservadas ? `${resumen.reservadas} reservadas` : null },
+    { icono: "cotizaciones", tono: "bg-sky-50 dark:bg-sky-500/15", titulo: "En venta", valor: resumen.enVenta, extra: null },
+    { icono: "consignaciones", tono: "bg-violet-50 dark:bg-violet-500/15", titulo: "En alquiler", valor: resumen.enAlquiler, extra: null },
+    { icono: "calendario", tono: "bg-slate-100 dark:bg-white/10", titulo: "Días promedio publicada", valor: diasProm, extra: null },
+  ] as const;
 
   return (
     <div className="im-page stock-minimal">
       <style>{ESTILO_STOCK_MINIMAL}</style>
       <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-        <p className="text-[13.5px] text-slate-600 dark:text-slate-400 max-w-xl">Tu cartera de venta y alquiler: lo que el bot ofrece en los chats, con foto y precio a mano.</p>
+        <p className="text-[13.5px] text-slate-600 dark:text-slate-400 max-w-xl">Tu cartera de venta, alquiler y temporario: lo que el bot ofrece en los chats, con foto y precio a mano.</p>
         <button type="button" onClick={() => setModal({ propiedad: null })} className="flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-[#0145F2] hover:bg-[#0138c9] text-white text-[13px] font-semibold boton-principal"><Plus className="w-4 h-4" /> Nueva propiedad</button>
       </div>
 
@@ -90,12 +103,12 @@ export default function PropiedadesClient({ iniciales, sucursales, asesores, miI
       <div className="flex overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden bg-white dark:bg-[#111] border border-[#E8E9ED] dark:border-white/10 rounded-xl divide-x divide-[#EEEFF2] dark:divide-white/[0.07] mb-4">
         {franja.map((k) => (
           <div key={k.titulo} className="shrink-0 md:flex-1 px-4 py-3">
-            <span className="flex items-center gap-2 whitespace-nowrap text-[12px] font-medium text-slate-600 dark:text-slate-300"><span className={`w-5 h-5 rounded-md grid place-items-center ${k.tono}`}>{k.icono}</span>{k.titulo}</span>
+            <span className="flex items-center gap-2 whitespace-nowrap text-[12px] font-medium text-slate-600 dark:text-slate-300"><span className={`w-7 h-7 rounded-lg grid place-items-center ${k.tono}`}><IconoPanel nombre={k.icono} medida="sm" /></span>{k.titulo}</span>
             <span className="mt-1.5 flex items-baseline gap-2 text-[22px] font-semibold leading-tight tracking-tight tabular-nums text-slate-900 dark:text-white whitespace-nowrap">{k.valor}{k.extra && <span className="text-[11.5px] font-medium text-amber-600 dark:text-amber-300">{k.extra}</span>}</span>
           </div>
         ))}
         <button type="button" onClick={() => setSoloSinMovimiento((v) => !v)} aria-pressed={soloSinMovimiento} className={`text-left shrink-0 md:flex-1 px-4 py-3 transition-colors ${soloSinMovimiento ? "bg-rose-50 dark:bg-rose-500/15" : "hover:bg-slate-50 dark:hover:bg-white/[0.03]"}`}>
-          <span className="flex items-center gap-2 whitespace-nowrap text-[12px] font-medium text-slate-600 dark:text-slate-300"><span className="w-5 h-5 rounded-md grid place-items-center bg-rose-50 text-rose-600 dark:bg-rose-500/15 dark:text-rose-300"><Hourglass className="w-3 h-3" /></span>Sin movimiento (+{DIAS_SIN_MOVIMIENTO} días)</span>
+          <span className="flex items-center gap-2 whitespace-nowrap text-[12px] font-medium text-slate-600 dark:text-slate-300"><span className="w-7 h-7 rounded-lg grid place-items-center bg-rose-50 dark:bg-rose-500/15"><IconoPanel nombre="dormidos" medida="sm" /></span>Sin movimiento (+{DIAS_SIN_MOVIMIENTO} días)</span>
           <span className="block mt-1.5 text-[22px] font-semibold leading-tight tracking-tight tabular-nums text-rose-600 dark:text-rose-300">{sinMovimiento}</span>
         </button>
       </div>
@@ -114,7 +127,7 @@ export default function PropiedadesClient({ iniciales, sucursales, asesores, miI
         <div className={`col-span-2 md:col-span-1 ${SEGMENTO}`} role="group" aria-label="Operación">
           {(["todas", ...OPERACIONES] as const).map((o) => (
             <button key={o} type="button" aria-pressed={operacion === o} onClick={() => setOperacion(o)} className={`flex-1 md:flex-none h-7 px-2.5 rounded-md text-[12.5px] font-medium whitespace-nowrap ${activoSeg(operacion === o)}`}>
-              {o === "todas" ? "Venta y alquiler" : OPERACION_LABEL[o]}
+              {o === "todas" ? "Todas" : OPERACION_LABEL[o]}
             </button>
           ))}
         </div>
@@ -141,23 +154,23 @@ export default function PropiedadesClient({ iniciales, sucursales, asesores, miI
               const dias = diasPublicada(p.created_at, ahora);
               const precio = formatearPrecio(p);
               return (
-                <button type="button" key={p.id} onClick={() => abrir(p)} className="flex flex-col min-w-0 text-left bg-white dark:bg-[#111] border border-[#E8E9ED] dark:border-white/10 rounded-xl p-2.5">
-                  <span className="text-[13px] font-semibold leading-tight text-slate-900 dark:text-white line-clamp-2">{p.titulo}</span>
-                  <span className="mt-0.5 text-[14px] font-semibold tabular-nums text-slate-900 dark:text-white">{precio.monto}{precio.sufijo && <span className="text-[11px] font-medium text-slate-500"> {precio.sufijo}</span>}</span>
-                  <span className="mt-1.5 flex flex-wrap gap-1">
-                    <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border whitespace-nowrap ${ESTADO_PILL[p.estado]}`}>{ESTADO_LABEL[p.estado]}</span>
-                    <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full whitespace-nowrap ${OPERACION_PILL[p.operacion]}`}>{OPERACION_LABEL[p.operacion]}</span>
+                <button type="button" key={p.id} onClick={() => abrir(p)} className="flex flex-col min-w-0 text-left bg-white dark:bg-[#111] border border-[#E8E9ED] dark:border-white/10 rounded-2xl p-1.5 shadow-[0_1px_2px_rgba(15,23,42,.04)]">
+                  <span className="relative block rounded-xl overflow-hidden">
+                    <FotoPropiedad propiedad={p} sinCartel />
+                    <span className={`absolute top-1.5 left-1.5 text-[10px] font-semibold px-2 py-0.5 rounded-full border whitespace-nowrap ${ESTADO_PILL[p.estado]}`}>{ESTADO_LABEL[p.estado]}</span>
+                    {cantidadFotos(p) > 1 && <span className="absolute bottom-1.5 right-1.5 text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-slate-900/70 text-white tabular-nums">{cantidadFotos(p)} fotos</span>}
                   </span>
-                  <span className="mt-2 block rounded-lg overflow-hidden"><FotoPropiedad propiedad={p} sinCartel /></span>
-                  <span className="mt-2 grid grid-cols-3 gap-1 text-center">
-                    <span><span className="block text-[13px] font-semibold tabular-nums text-slate-900 dark:text-white">{p.ambientes ?? "—"}</span><span className="block text-[10px] text-slate-400">Amb.</span></span>
-                    <span><span className="block text-[13px] font-semibold tabular-nums text-slate-900 dark:text-white truncate">{p.superficie_cubierta || p.superficie_total || "—"}</span><span className="block text-[10px] text-slate-400">m²</span></span>
-                    <span title="Días publicada"><span className="flex items-center justify-center gap-1 text-[13px] font-semibold tabular-nums text-slate-900 dark:text-white"><span className={`w-1.5 h-1.5 rounded-full ${PUNTO[antiguedad(dias)]}`} />{dias}</span><span className="block text-[10px] text-slate-400">Días</span></span>
-                  </span>
-                  <span className="mt-2 pt-2 border-t border-[#EEEFF2] dark:border-white/[0.07] space-y-1 text-[11px] text-slate-600 dark:text-slate-300">
-                    <span className="flex items-center gap-1.5 min-w-0"><MapPin className="w-3 h-3 shrink-0 text-slate-400" /><span className="truncate">{p.barrio || p.ciudad || "Sin barrio"}</span></span>
-                    <span className="flex items-center gap-1.5 min-w-0"><Building2 className="w-3 h-3 shrink-0 text-slate-400" /><span className="truncate">{nombreOficina(p.sucursal_id)}</span></span>
-                    <span className="flex items-center gap-1.5 min-w-0"><UserRound className="w-3 h-3 shrink-0 text-slate-400" /><span className="truncate">{nombreAsesor(p.asesor_id)}</span></span>
+                  <span className="px-1 pt-2 pb-1 flex flex-col min-w-0">
+                    <span className={`self-start text-[10px] font-semibold px-2 py-0.5 rounded-full whitespace-nowrap ${OPERACION_PILL[p.operacion]}`}>{OPERACION_LABEL[p.operacion]}</span>
+                    <span className="mt-1 text-[15px] font-bold tracking-tight tabular-nums text-slate-900 dark:text-white">{precio.monto}{precio.sufijo && <span className="text-[11px] font-medium text-slate-500"> {precio.sufijo}</span>}</span>
+                    <span className="text-[12.5px] font-semibold leading-tight text-slate-800 dark:text-slate-100 line-clamp-2">{p.titulo}</span>
+                    <span className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400 truncate">{p.barrio || p.ciudad || "Sin barrio"}</span>
+                    <span className="mt-2 grid grid-cols-3 gap-1 text-center rounded-lg bg-slate-50 dark:bg-white/[0.04] py-1.5">
+                      <span><span className="block text-[12.5px] font-semibold tabular-nums text-slate-900 dark:text-white">{p.ambientes ?? "—"}</span><span className="block text-[9.5px] text-slate-400">Amb.</span></span>
+                      <span><span className="block text-[12.5px] font-semibold tabular-nums text-slate-900 dark:text-white truncate">{p.superficie_cubierta || p.superficie_total || "—"}</span><span className="block text-[9.5px] text-slate-400">m²</span></span>
+                      <span title="Días publicada"><span className="flex items-center justify-center gap-1 text-[12.5px] font-semibold tabular-nums text-slate-900 dark:text-white"><span className={`w-1.5 h-1.5 rounded-full ${PUNTO[antiguedad(dias)]}`} />{dias}</span><span className="block text-[9.5px] text-slate-400">Días</span></span>
+                    </span>
+                    <span className="mt-2 text-[11px] text-slate-600 dark:text-slate-300"><Asesor nombre={nombreAsesor(p.asesor_id)} chico /></span>
                   </span>
                 </button>
               );
@@ -182,7 +195,7 @@ export default function PropiedadesClient({ iniciales, sucursales, asesores, miI
                         <tr key={p.id} onClick={() => abrir(p)} className={`border-l-4 ${BORDE[antiguedad(dias)]} border-t border-[#EEEFF2] dark:border-t-white/[0.06] cursor-pointer hover:bg-slate-50/70 dark:hover:bg-white/[0.02]`}>
                           <td className="pl-3 pr-3 py-2.5">
                             <div className="flex items-center gap-3 min-w-0">
-                              <div className="w-[64px] shrink-0 rounded-lg overflow-hidden"><FotoPropiedad propiedad={p} sinCartel /></div>
+                              <div className="relative w-[64px] shrink-0 rounded-lg overflow-hidden"><FotoPropiedad propiedad={p} sinCartel />{cantidadFotos(p) > 1 && <span className="absolute bottom-0.5 right-0.5 text-[9px] font-semibold px-1 rounded bg-slate-900/70 text-white tabular-nums">{cantidadFotos(p)}</span>}</div>
                               <div className="min-w-0">
                                 <p className="text-[14px] font-semibold text-slate-900 dark:text-white truncate max-w-[250px]">{p.titulo}</p>
                                 <p className="text-[12px] text-slate-500 dark:text-slate-400 truncate max-w-[250px]">{ubicacion(p) || TIPO_LABEL[p.tipo]}</p>
@@ -197,7 +210,7 @@ export default function PropiedadesClient({ iniciales, sucursales, asesores, miI
                             {p.expensas ? <p className="text-[11px] text-slate-500 dark:text-slate-400">+ $ {new Intl.NumberFormat("es-AR").format(p.expensas)} expensas</p> : null}
                           </td>
                           <td className="px-3 py-2.5"><span className={`text-[11px] font-semibold px-2.5 py-1 rounded-full border whitespace-nowrap ${ESTADO_PILL[p.estado]}`}>{ESTADO_LABEL[p.estado]}</span></td>
-                          <td className="px-3 py-2.5 text-[12.5px] whitespace-nowrap"><p className="flex items-center gap-1.5 text-slate-700 dark:text-slate-200"><Building2 className="w-3 h-3 shrink-0 text-slate-400" /><span className="truncate max-w-[130px]">{nombreOficina(p.sucursal_id)}</span></p><p className="flex items-center gap-1.5 text-slate-500 dark:text-slate-400"><UserRound className="w-3 h-3 shrink-0 text-slate-400" /><span className="truncate max-w-[130px]">{nombreAsesor(p.asesor_id)}</span></p></td>
+                          <td className="px-3 py-2.5 text-[12.5px] whitespace-nowrap"><div className="max-w-[150px] font-medium text-slate-700 dark:text-slate-200"><Asesor nombre={nombreAsesor(p.asesor_id)} /></div><p className="pl-[26px] text-[11.5px] text-slate-500 dark:text-slate-400 truncate max-w-[150px]">{nombreOficina(p.sucursal_id)}</p></td>
                           <td className="pr-4 pl-3 py-2.5 text-right"><span className="inline-flex items-center gap-1.5 text-[13px] font-semibold tabular-nums text-slate-700 dark:text-slate-200"><span className={`w-2 h-2 rounded-full ${PUNTO[antiguedad(dias)]}`} />{dias}d</span></td>
                         </tr>
                       );
@@ -215,6 +228,7 @@ export default function PropiedadesClient({ iniciales, sucursales, asesores, miI
                   <button type="button" key={p.id} onClick={() => abrir(p)} className="group flex flex-col text-left p-2 bg-white dark:bg-[#111] border border-[#E8E9ED] dark:border-white/10 rounded-xl overflow-hidden hover:shadow-md transition">
                     <span className="relative block rounded-lg overflow-hidden">
                       <FotoPropiedad propiedad={p} sinCartel />
+                      {cantidadFotos(p) > 1 && <span className="absolute bottom-2 right-2 text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-900/70 text-white tabular-nums">{cantidadFotos(p)} fotos</span>}
                       <span className={`absolute top-2 left-2 text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${ESTADO_PILL[p.estado]}`}>{ESTADO_LABEL[p.estado]}</span>
                       <span className="absolute top-2 right-2 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-900/75 text-white">{OPERACION_LABEL[p.operacion]}</span>
                     </span>
@@ -224,7 +238,7 @@ export default function PropiedadesClient({ iniciales, sucursales, asesores, miI
                       <span className="text-[19px] font-semibold tracking-tight text-slate-900 dark:text-white mt-1.5 tabular-nums">{precio.monto}{precio.sufijo && <span className="text-[12px] font-medium text-slate-500"> {precio.sufijo}</span>}</span>
                       <span className="text-[11.5px] text-slate-500 dark:text-slate-400">{especificaciones(p).join(" · ")}</span>
                       <span className="mt-auto pt-2.5"><span className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-white/5 text-[11px] text-slate-500 dark:text-slate-400">
-                        <span className="flex items-center gap-1 min-w-0"><UserRound className="w-3 h-3 shrink-0" /><span className="truncate">{nombreOficina(p.sucursal_id)} · {nombreAsesor(p.asesor_id)}</span></span>
+                        <span className="min-w-0"><Asesor nombre={`${nombreAsesor(p.asesor_id)} · ${nombreOficina(p.sucursal_id)}`} chico /></span>
                         <span className="flex items-center gap-1 shrink-0 font-semibold" title="Días publicada"><span className={`w-2 h-2 rounded-full ${PUNTO[antiguedad(dias)]}`} />{dias}d</span>
                       </span></span>
                     </span>

@@ -2,7 +2,7 @@
 
 Si abrís este proyecto desde un chat nuevo, **leé este archivo entero antes de tocar nada**. Resume la idea, lo que se decidió, cómo está construido, en qué estado está y cómo seguir. Es la puerta de entrada; el detalle está en los demás archivos de `docs/` (mapa al final).
 
-Última actualización: 29/11/2026.
+Última actualización: 5/12/2026.
 
 ## 1. Quién es Walter y cómo hay que hablarle
 
@@ -93,6 +93,8 @@ Resumen; el detalle está en `manual-de-arranque.md`.
 **Actualización 26/11/2026 (CRM corporativo y módulos de plata):** Inicio nuevo, formularios de alta cortos y tres pantallas nuevas: Reservas, Operaciones cerradas y Finanzas (cuentas en `lib/finanzas/`). Antes de usarlas con una base real, Walter corre `migraciones/sql_011_reservas_operaciones_finanzas.sql`. Detalle en `decisiones.md`.
 
 **Actualización 29/11/2026 (crédito hipotecario):** pantalla Hipotecario (`/panel/credito`) con situación del cliente en el BCRA, simulador UVA en varios bancos y precalificación; acceso desde la ficha del lead. Antes de usarla con una base real, Walter corre `migraciones/sql_012_consultas_credito.sql`. Detalle en `decisiones.md`.
+
+**Actualización 5/12/2026 (Propiedades terminado):** alquiler temporario (precio por noche, semana o mes) y hasta 20 fotos por propiedad con subida a R2, portada y orden. Antes de usarlo con una base real, Walter corre `migraciones/sql_013_propiedades_temporario_y_fotos.sql` (y para subir fotos, las variables `R2_*` con CORS). Detalle en `decisiones.md`.
 
 **NUNCA se probó contra un Supabase real ni contra Meta real.** La base se probó en memoria. Hasta que eso pase, la guía de canales y el manual figuran como "sin probar".
 

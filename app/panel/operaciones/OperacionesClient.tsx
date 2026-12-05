@@ -6,7 +6,7 @@ import { supabase2 } from "@/lib/supabase/client";
 import Segmento from "@/components/inmo/Segmento";
 import { Cifra, FONDOS, Pestanas, Pill, Tarjeta, Vacio } from "@/components/inmo/PlataUI";
 import { montoTexto, porMes, rangoDelMes, type MonedaFin } from "@/lib/finanzas/finanzas";
-import { HONORARIOS_SUGERIDOS, PARTE_ASESOR_SUGERIDA, rankingAsesores, repartoHonorarios, resumenOperaciones, type OperacionCerrada, type TipoOperacion } from "@/lib/finanzas/operaciones";
+import { HONORARIOS_SUGERIDOS, PARTE_ASESOR_SUGERIDA, rankingAsesores, repartoHonorarios, resumenOperaciones, tipoOperacionDe, type OperacionCerrada, type TipoOperacion } from "@/lib/finanzas/operaciones";
 import { CATEGORIA_OPERACION } from "@/lib/finanzas/categorias";
 import { sumarDiasISO } from "@/lib/panel/inicio";
 import type { Propiedad } from "@/lib/propiedades/propiedades";
@@ -147,13 +147,13 @@ function NuevaOperacion({ props, asesores, reserva, miId, hoy, onClose, onGuarda
   const propReserva = props.find((p) => p.id === reserva?.propiedad_id);
   const [propiedadId, setPropiedadId] = useState(propReserva?.id ?? "");
   const elegida = props.find((p) => p.id === propiedadId);
-  const [tipo, setTipo] = useState<TipoOperacion>(propReserva?.operacion ?? "venta");
+  const [tipo, setTipo] = useState<TipoOperacion>(tipoOperacionDe(propReserva?.operacion ?? "venta"));
   const [cliente, setCliente] = useState(reserva?.cliente_nombre ?? "");
   const [telefono, setTelefono] = useState(reserva?.cliente_telefono ?? "");
   const [fecha, setFecha] = useState(hoy);
   const [valor, setValor] = useState(propReserva?.precio != null ? String(propReserva.precio) : "");
   const [moneda, setMoneda] = useState<MonedaFin>(propReserva?.moneda ?? "USD");
-  const [pct, setPct] = useState(String(HONORARIOS_SUGERIDOS[propReserva?.operacion ?? "venta"]));
+  const [pct, setPct] = useState(String(HONORARIOS_SUGERIDOS[tipoOperacionDe(propReserva?.operacion ?? "venta")]));
   const [asesorId, setAsesorId] = useState(reserva?.asesor_id ?? miId);
   const [asesorPct, setAsesorPct] = useState(String(PARTE_ASESOR_SUGERIDA));
   const [notas, setNotas] = useState("");
@@ -166,8 +166,8 @@ function NuevaOperacion({ props, asesores, reserva, miId, hoy, onClose, onGuarda
     const p = props.find((x) => x.id === id);
     if (!p) return;
     if (p.precio != null) { setValor(String(p.precio)); setMoneda(p.moneda); }
-    setTipo(p.operacion);
-    setPct(String(HONORARIOS_SUGERIDOS[p.operacion]));
+    setTipo(tipoOperacionDe(p.operacion));
+    setPct(String(HONORARIOS_SUGERIDOS[tipoOperacionDe(p.operacion)]));
   };
 
   const guardar = async (e: React.FormEvent) => {

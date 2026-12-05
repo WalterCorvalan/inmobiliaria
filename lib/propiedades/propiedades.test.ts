@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { contarPorTipo, especificaciones, filtrarPropiedades, formatearPrecio, fotoPortada, resumenCartera, ubicacion, type Propiedad } from "./propiedades";
+import {
+  MAX_FOTOS, cambiosDeFotos, contarPorTipo, errorUrlFoto, especificaciones, filtrarPropiedades, formatearPrecio, fotoPortada, fotosOrdenadas, lugarParaFotos, moverFoto,
+  resumenCartera, ubicacion, type Propiedad,
+} from "./propiedades";
 
 const base: Propiedad = {
   id: "1", codigo: "PAL-01", titulo: "Depto 2 amb. con balcón", tipo: "departamento", operacion: "venta", estado: "disponible",
@@ -77,5 +80,54 @@ describe("antigüedad de la publicación", () => {
     expect(antiguedad(10)).toBe("ok");
     expect(antiguedad(45)).toBe("atencion");
     expect(antiguedad(90)).toBe("estancada");
+  });
+});
+
+describe("alquiler temporario", () => {
+  it("muestra el período elegido, y por mes si no hay", () => {
+    expect(formatearPrecio(mk({ operacion: "temporario", moneda: "USD", precio: 60, precio_periodo: "noche" }))).toEqual({ monto: "USD 60", sufijo: "/noche" });
+    expect(formatearPrecio(mk({ operacion: "temporario", moneda: "ARS", precio: 900000, precio_periodo: null }))).toEqual({ monto: "$ 900.000", sufijo: "/mes" });
+  });
+  it("cuenta como alquiler en el resumen", () => {
+    const r = resumenCartera([mk({ operacion: "temporario" }), mk({ operacion: "alquiler" }), mk({ operacion: "venta" }), mk({ operacion: "temporario", estado: "alquilada" })]);
+    expect(r.enAlquiler).toBe(2);
+    expect(r.enVenta).toBe(1);
+  });
+});
+
+describe("fotos", () => {
+  const fotos = [
+    { id: "a", url: "https://x/a.jpg", orden: 0, es_portada: false },
+    { id: "b", url: "https://x/b.jpg", orden: 1, es_portada: true },
+    { id: "c", url: "https://x/c.jpg", orden: 2, es_portada: false },
+  ];
+  it("ordena con la portada primero", () => {
+    expect(fotosOrdenadas(mk({ propiedad_fotos: fotos })).map((f) => f.id)).toEqual(["b", "a", "c"]);
+    expect(fotosOrdenadas(mk({ propiedad_fotos: null }))).toEqual([]);
+  });
+  it("mueve una foto sin perder ninguna y no hace nada fuera de rango", () => {
+    expect(moverFoto(["a", "b", "c"], 2, 0)).toEqual(["c", "a", "b"]);
+    expect(moverFoto(["a", "b", "c"], 0, 1)).toEqual(["b", "a", "c"]);
+    expect(moverFoto(["a", "b"], 0, 5)).toEqual(["a", "b"]);
+  });
+  it("deja cargar hasta 20", () => {
+    expect(MAX_FOTOS).toBe(20);
+    expect(lugarParaFotos(18)).toBe(2);
+    expect(lugarParaFotos(25)).toBe(0);
+  });
+  it("solo acepta direcciones https", () => {
+    expect(errorUrlFoto("https://fotos.test/a.jpg")).toBeNull();
+    expect(errorUrlFoto("http://fotos.test/a.jpg")).toMatch(/https/);
+    expect(errorUrlFoto("  ")).toMatch(/Pegá/);
+    expect(errorUrlFoto("javascript:alert(1)")).toMatch(/https/);
+  });
+  it("calcula qué borrar, reordenar y agregar; la primera queda de portada", () => {
+    const antes = [{ id: "a", url: "1" }, { id: "b", url: "2" }, { id: "c", url: "3" }];
+    const despues = [{ id: "c", url: "3" }, { url: "nueva" }, { id: "a", url: "1" }];
+    expect(cambiosDeFotos(antes, despues)).toEqual({
+      borrar: ["b"],
+      actualizar: [{ id: "c", orden: 0, es_portada: true }, { id: "a", orden: 2, es_portada: false }],
+      agregar: [{ url: "nueva", orden: 1, es_portada: false }],
+    });
   });
 });

@@ -5,6 +5,8 @@ import { comision, type MonedaFin } from "./finanzas";
 
 export const TIPOS_OPERACION = ["venta", "alquiler"] as const;
 export type TipoOperacion = (typeof TIPOS_OPERACION)[number];
+/** Qué operación se cierra según cómo se publicó la propiedad: un temporario se cierra como alquiler. */
+export const tipoOperacionDe = (operacion: string): TipoOperacion => (operacion === "venta" ? "venta" : "alquiler");
 /** Honorarios sugeridos al cargar una operación nueva (se pueden cambiar). */
 export const HONORARIOS_SUGERIDOS: Record<TipoOperacion, number> = { venta: 3, alquiler: 100 };
 export const PARTE_ASESOR_SUGERIDA = 30;
