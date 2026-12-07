@@ -74,7 +74,7 @@ const RUBRO: RubroDatosDemo = {
     { categoria: "fuera_horario", palabras: [], respuesta: "¡Gracias por escribir! Ahora estamos cerrados, mañana a primera hora te responde un asesor." },
   ],
   leads: [
-    { nombre: "Carolina Méndez", canal: "whatsapp", calificacion: "caliente", pipeline: "visita", estado: "calificando", vendedor: 0, oficina: 0, haceMin: 20, sinLeer: 2, origenAds: "Zonaprop",
+    { nombre: "Carolina Méndez", canal: "whatsapp", calificacion: "caliente", pipeline: "visita", estado: "visita", vendedor: 0, oficina: 0, haceMin: 20, sinLeer: 2, origenAds: "Zonaprop",
       resumen: "Quiere alquilar el 2 ambientes de Belgrano (A102) y tiene un gato.\nPresupuesto: $ 700.000 por mes.\nTiene garantía propietaria.\nVisita: jueves a las 11:00 en Oficina Belgrano.\nPendiente: confirmar la visita.",
       charla: [
         { de: "cliente", texto: "Hola! Vi el 2 ambientes de Belgrano, sigue disponible?" },
@@ -90,7 +90,7 @@ const RUBRO: RubroDatosDemo = {
         { de: "bot", texto: "¡Hola! Sí, tenemos el V201: 2 ambientes, 50 m², balcón al frente, USD 118.000 y apto crédito. ¿Es para vivir o para inversión?" },
         { de: "cliente", texto: "inversión, hasta 120 mil más o menos" },
       ] },
-    { nombre: "Jorge Benítez", canal: "messenger", calificacion: "caliente", pipeline: "negociacion", estado: "asignado", vendedor: 3, oficina: 1, haceMin: 180,
+    { nombre: "Jorge Benítez", canal: "messenger", calificacion: "caliente", pipeline: "negociacion", estado: "negociacion", vendedor: 3, oficina: 1, haceMin: 180,
       resumen: "Quiere comprar la casa de Banfield con pileta (V206).\nTiene USD 150.000 y quiere entregar su departamento en parte de pago.\nPendiente: tasar el departamento y hacer la reserva.",
       charla: [
         { de: "cliente", texto: "Hola, me interesa la casa de Banfield con pileta" },
@@ -121,7 +121,7 @@ const RUBRO: RubroDatosDemo = {
         { de: "bot", texto: "¡Hola! El A103 está $ 1.050.000 por mes más expensas, con cochera y amenities." },
         { de: "cliente", texto: "Uh, se me va de presupuesto. Gracias" },
       ] },
-    { nombre: "sofi.paz", usuario: "sofi.paz", canal: "instagram", calificacion: "caliente", pipeline: "visita", estado: "calificando", vendedor: 0, oficina: 1, haceMin: 40, sinLeer: 3,
+    { nombre: "sofi.paz", usuario: "sofi.paz", canal: "instagram", calificacion: "caliente", pipeline: "visita", estado: "visita", vendedor: 0, oficina: 1, haceMin: 40, sinLeer: 3,
       resumen: "Quiere comprar la casa de Lomas con garage (V207) con crédito hipotecario.\nVisita: sábado a las 11:00.\nPendiente: confirmar la visita.",
       charla: [
         { de: "cliente", texto: "Hola!! La casa de Lomas con garage es apta crédito?" },

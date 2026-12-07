@@ -25,11 +25,12 @@ const ESTADO: Record<EstadoSenaVisible, { texto: string; color: "verde" | "ambar
 };
 const fechaCorta = (f: string) => new Date(`${f}T12:00:00Z`).toLocaleDateString("es-AR", { day: "numeric", month: "short", timeZone: "UTC" }).replace(".", "");
 
-export default function ReservasClient({ iniciales, propiedades, asesores, miId, hoy, aviso }: { iniciales: Reserva[]; propiedades: Propiedad[]; asesores: Opcion[]; miId: string; hoy: string; aviso: string | null }) {
+export default function ReservasClient({ iniciales, propiedades, asesores, miId, hoy, aviso, prellenar = null }: { iniciales: Reserva[]; propiedades: Propiedad[]; asesores: Opcion[]; miId: string; hoy: string; aviso: string | null; prellenar?: { cliente: string; telefono: string } | null }) {
   const [lista, setLista] = useState(iniciales);
   const [props, setProps] = useState(propiedades);
   const [pestana, setPestana] = useState<Pestana>("vigentes");
-  const [nueva, setNueva] = useState(false);
+  // Desde la ficha del lead o el tablero, al pasarlo a Reservado, se abre ya armada con el cliente (7/12/2026).
+  const [nueva, setNueva] = useState(!!prellenar);
   const [error, setError] = useState("");
   const prop = (id: string | null) => props.find((v) => v.id === id) ?? null;
   const asesor = (id: string | null) => asesores.find((v) => v.id === id)?.nombre ?? "Sin asesor";
@@ -119,7 +120,7 @@ export default function ReservasClient({ iniciales, propiedades, asesores, miId,
       </Tarjeta>
 
       {nueva && (
-        <NuevaReserva props={props.filter((v) => v.estado === "disponible")} asesores={asesores} miId={miId} hoy={hoy} onClose={() => setNueva(false)}
+        <NuevaReserva props={props.filter((v) => v.estado === "disponible")} asesores={asesores} miId={miId} hoy={hoy} prellenar={prellenar} onClose={() => setNueva(false)}
           onGuardada={(s) => {
             setLista((prev) => [s, ...prev]);
             setProps((prev) => prev.map((v) => (v.id === s.propiedad_id ? { ...v, estado: "reservada" } : v)));
@@ -131,10 +132,10 @@ export default function ReservasClient({ iniciales, propiedades, asesores, miId,
   );
 }
 
-function NuevaReserva({ props, asesores, miId, hoy, onClose, onGuardada }: { props: Propiedad[]; asesores: Opcion[]; miId: string; hoy: string; onClose: () => void; onGuardada: (s: Reserva) => void }) {
+function NuevaReserva({ props, asesores, miId, hoy, prellenar, onClose, onGuardada }: { props: Propiedad[]; asesores: Opcion[]; miId: string; hoy: string; prellenar?: { cliente: string; telefono: string } | null; onClose: () => void; onGuardada: (s: Reserva) => void }) {
   const [propiedadId, setPropiedadId] = useState("");
-  const [cliente, setCliente] = useState("");
-  const [telefono, setTelefono] = useState("");
+  const [cliente, setCliente] = useState(prellenar?.cliente ?? "");
+  const [telefono, setTelefono] = useState(prellenar?.telefono ?? "");
   const [monto, setMonto] = useState("");
   const [moneda, setMoneda] = useState<MonedaFin>("USD");
   const [vence, setVence] = useState(sumarDiasISO(hoy, 7));

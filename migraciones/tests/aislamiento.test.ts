@@ -386,6 +386,14 @@ describe("propiedades: cada empresa ve y toca solo las suyas", () => {
     });
   });
 
+  it("los leads aceptan las etapas de venta nuevas y nada más", async () => {
+    for (const e of ["visita", "negociacion", "reservado"]) {
+      const l = await uno(`insert into leads_manuales (empresa_id, nombre, estado_lead) values ('${A}', 'Etapa ${e}', '${e}') returning estado_lead`);
+      expect(l.estado_lead).toBe(e);
+    }
+    await expect(db.query(`insert into leads_manuales (empresa_id, nombre, estado_lead) values ('${A}', 'Mal', 'cualquiera')`)).rejects.toThrow();
+  });
+
   it("al borrar una propiedad se borran sus fotos", async () => {
     const p = await uno(`insert into propiedades (empresa_id, titulo) values ('${A}', 'Para borrar') returning id`);
     await db.exec(`insert into propiedad_fotos (empresa_id, propiedad_id, url) values ('${A}', '${p.id}', 'https://ejemplo.test/x.jpg')`);

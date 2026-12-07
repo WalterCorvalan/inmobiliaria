@@ -4,6 +4,7 @@
 // la lógica (datos, permisos, guardados), se cambia en las dos.
 // Esta es la del diseño Nuevo; la de Softcars es LeadsUnificadosClient.tsx.
 
+import { COLUMNAS_TABLERO, INFO_ETAPA, etapaDe } from "@/lib/panel/etapasLead";
 import { useState, useMemo, useEffect } from "react";
 import dynamic from "next/dynamic";
 import AvatarVendedor from "@/components/panel/conversaciones/AvatarVendedor";
@@ -59,12 +60,13 @@ const esModoTareas = (m: string | null): m is ModoTareas => MODOS_TAREAS.some((t
 const ESTADOS: { value: string; label: string }[] = [
   { value: "todos", label: "Todos" },
   { value: "nuevo", label: "Nuevos" },
-  { value: "calificando", label: "Interesados" },
+  { value: "en_curso", label: "Visita y negociación" },
 ];
-const ESTADO_LABEL: Record<string, string> = { nuevo: "Nuevo", asignado: "Contactado", calificando: "Interesado", convertido: "Cliente", perdido: "Perdido" };
+// Etapas de venta del rubro (7/12/2026, lib/panel/etapasLead.ts).
+const ESTADO_LABEL: Record<string, string> = { ...Object.fromEntries(COLUMNAS_TABLERO.map((e) => [e.valor, e.etiqueta])), calificando: "Contactado" };
 // Estilo "SaaS de alto contraste" (Walter, 20/11/2026, aprobado sobre una muestra): el estado va en una tarjetita blanca
 // con un puntito de color; la temperatura, en cambio, con la tarjetita entera de color fuerte y su ícono (opción A).
-const ESTADO_DOT: Record<string, string> = { nuevo: "bg-[#0145F2]", asignado: "bg-[#0145F2]", calificando: "bg-violet-500", convertido: "bg-emerald-500", perdido: "bg-rose-500" };
+const ESTADO_DOT: Record<string, string> = { ...Object.fromEntries(COLUMNAS_TABLERO.map((e) => [e.valor, e.punto])), calificando: INFO_ETAPA.asignado.punto };
 const CALIFICACION_DOT: Record<string, string> = { caliente: "bg-rose-500", tibio: "bg-amber-500", frio: "bg-sky-400" };
 const TEMPERATURA: Record<string, { label: string; clase: string; icono: typeof Flame }> = {
   caliente: { label: "Caliente", clase: "bg-rose-50 text-rose-700 ring-1 ring-inset ring-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:ring-rose-500/30", icono: Flame },
@@ -239,7 +241,8 @@ export default function LeadsNuevoClient({ leadsIniciales, vendedores, sucursale
       if (filtroEstado === "mios") l = l.filter((c) => c.vendedor_id === miId);
       else if (filtroEstado === "sin_asignar") l = l.filter((c) => !c.vendedor_id);
       else if (filtroEstado.startsWith("v:")) l = l.filter((c) => c.vendedor_id === filtroEstado.slice(2));
-      else if (filtroEstado !== "todos") l = l.filter((c) => c.estado_lead === filtroEstado);
+      else if (filtroEstado === "en_curso") l = l.filter((c) => ["visita", "negociacion", "reservado"].includes(c.estado_lead));
+      else if (filtroEstado !== "todos") l = l.filter((c) => etapaDe(c.estado_lead) === filtroEstado);
     }
     if (filtroOrigen !== "todos") l = l.filter((c) => c.origen === filtroOrigen);
     if (filtroCanal) l = l.filter((c) => c.canal_origen === filtroCanal);
