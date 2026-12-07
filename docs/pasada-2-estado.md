@@ -99,3 +99,4 @@ Regla firme: no conectar ninguna inmobiliaria real hasta resolver el punto 1 y p
 - Probar la consulta real al BCRA (`app/api/panel/credito/bcra`, `lib/credito/bcra.ts`) desde Cloudflare: es pública y sin clave, pero desde este entorno no se pudo llamar.
 - Tasas, dólar y UVA son de ejemplo (`lib/credito/bancos.ts`): pantalla para que cada inmobiliaria edite sus bancos y traer dólar y UVA del día de la API del BCRA.
 - Que el bot pregunte "¿vas con crédito?" y mande el lead a esta pantalla.
+10. **Propiedades (5/12/2026):** antes de subir el código, correr `migraciones/sql_013_propiedades_temporario_y_fotos.sql`. Para subir fotos hacen falta las variables `R2_*` y una regla CORS en el bucket que permita `PUT` desde el dominio del panel; sin eso, el panel avisa y se puede pegar la dirección de la foto.

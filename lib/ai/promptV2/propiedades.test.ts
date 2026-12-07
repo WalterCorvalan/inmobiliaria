@@ -17,6 +17,12 @@ describe("propiedades para el bot", () => {
     expect(l).toContain("2 amb.");
   });
 
+  it("un temporario dice que es temporario y el período del precio", () => {
+    const l = lineaPropiedad({ ...base, operacion: "temporario", precio: 45, moneda: "USD", expensas: null, precio_periodo: "noche" });
+    expect(l).toContain("Temporario");
+    expect(l).toContain("USD 45/noche");
+  });
+
   it("no ofrece vendidas, alquiladas ni pausadas; marca las reservadas", () => {
     const lista = [
       { ...base, codigo: "R1", estado: "reservada" as const },
