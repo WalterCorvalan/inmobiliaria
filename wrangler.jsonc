@@ -12,5 +12,8 @@
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "inmobiliaria" }],
   // Las variables y claves se cargan en el panel de Cloudflare: que el deploy no las borre.
   "keep_vars": true,
+  // Vista previa de cada rama y PR (Cloudflare usa `npx wrangler preview`, que exige este bloque aunque esté vacío;
+  // sin él fallaban las compilaciones desde el 26/11/2026). Usa la misma configuración de arriba.
+  "previews": {},
   "observability": { "enabled": true }
 }
