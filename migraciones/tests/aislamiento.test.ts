@@ -373,6 +373,19 @@ describe("propiedades: cada empresa ve y toca solo las suyas", () => {
     });
   });
 
+  it("las búsquedas de los leads quedan en su empresa y hay una por lead", async () => {
+    const lead = "11111111-1111-4111-8111-111111111111";
+    await db.exec(`insert into busquedas_lead (empresa_id, lead_origen, lead_id, zonas) values ('${A}', 'whatsapp', '${lead}', '{Belgrano}'), ('${B}', 'whatsapp', '${lead}', '{Palermo}')`);
+    await como(U.asesorA1, async () => {
+      expect((await filas(`select zonas from busquedas_lead`)).map((r) => r.zonas)).toEqual([["Belgrano"]]);
+      await expect(db.query(`insert into busquedas_lead (empresa_id, lead_origen, lead_id) values ('${B}', 'manual', '${lead}')`)).rejects.toThrow();
+      await expect(db.query(`insert into busquedas_lead (lead_origen, lead_id) values ('whatsapp', '${lead}')`)).rejects.toThrow();
+      const propia = await uno(`insert into busquedas_lead (lead_origen, lead_id, operacion) values ('rodi', '${lead}', 'alquiler') returning empresa_id`);
+      expect(propia.empresa_id).toBe(A);
+      await expect(db.query(`insert into busquedas_lead (lead_origen, lead_id) values ('tiktok', '${lead}')`)).rejects.toThrow();
+    });
+  });
+
   it("al borrar una propiedad se borran sus fotos", async () => {
     const p = await uno(`insert into propiedades (empresa_id, titulo) values ('${A}', 'Para borrar') returning id`);
     await db.exec(`insert into propiedad_fotos (empresa_id, propiedad_id, url) values ('${A}', '${p.id}', 'https://ejemplo.test/x.jpg')`);

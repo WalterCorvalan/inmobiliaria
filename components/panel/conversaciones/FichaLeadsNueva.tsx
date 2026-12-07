@@ -51,6 +51,7 @@ import ResumenResaltado from "@/components/panel/conversaciones/ResumenResaltado
 import { telefonoEnTexto } from "@/lib/panel/resaltarResumen";
 import { nombreParaFicha } from "@/lib/panel/nombreLead";
 import AvatarLead from "@/components/panel/conversaciones/AvatarLead";
+import BusquedaLead from "@/components/panel/busqueda/BusquedaLead";
 import { COLOR_BOTON_CANAL, linkConversacionDelLead, type CanalConversacion } from "@/lib/panel/botonesCanal";
 
 // Renglón de "Datos del cliente": nombre a la izquierda y el campo a la derecha, con una línea fina entre renglones.
@@ -427,6 +428,10 @@ export default function FichaLeadsNueva({ f, modales }: { f: Fila; modales: Reac
                   <span className="text-slate-400">→</span>
                 </Link>
               </Seccion>
+            </div>
+            {/* Qué busca y qué propiedades le sirven (cruce automático, 7/12/2026). */}
+            <div className={`${card} order-4 lg:order-none`}>
+              <BusquedaLead origen={origen} leadId={leadId} nombre={mostrado.nombre || nombre} telefono={telefono || null} linkWhatsApp={linkWhatsApp || null} asesorId={lead.vendedor_id || null} />
             </div>
           </div>
         </div>

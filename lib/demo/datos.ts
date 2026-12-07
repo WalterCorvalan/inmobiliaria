@@ -239,8 +239,25 @@ const RUBRO: RubroDatosDemo = {
       };
     });
 
+    // Qué busca cada lead (cruce automático, 7/12/2026): [lead, operación, tipos, zonas, presupuesto, moneda, ambientes, dormitorios, notas]
+    const B: [number, "venta" | "alquiler", string[], string[], number | null, "USD" | "ARS", number | null, number | null, string | null][] = [
+      [0, "alquiler", ["departamento", "ph"], ["Belgrano", "Núñez", "Villa Urquiza"], 700000, "ARS", 2, null, "Tiene un gato"],
+      [1, "venta", ["departamento"], ["Belgrano", "Núñez"], 120000, "USD", 2, null, "Es para inversión"],
+      [2, "venta", ["casa"], ["Banfield", "Lomas de Zamora", "Temperley"], 200000, "USD", 3, 2, "Entrega su departamento en parte de pago"],
+      [4, "alquiler", ["departamento"], ["Belgrano"], 550000, "ARS", 1, null, "Cerca del subte D"],
+      [6, "venta", ["casa", "ph"], ["Lomas de Zamora", "Banfield"], 135000, "USD", 3, null, "Con crédito hipotecario"],
+      [7, "venta", ["terreno"], ["Adrogué", "Almirante Brown"], 65000, "USD", null, null, "Para construir su casa"],
+      [9, "alquiler", ["casa"], ["Banfield", "Temperley"], 800000, "ARS", 3, null, "Para enero, con jardín"],
+    ];
+    const busquedas_lead = B.map(([li, operacion, tipos, zonas, presupuesto, moneda, amb, dorm, notas], i) => ({
+      id: idFijo(28, i + 1), empresa_id: EMPRESA_DEMO, lead_origen: leads[li].canal, lead_id: leads[li].id, lead_nombre: leads[li].nombre, lead_telefono: leads[li].telefono,
+      operacion, tipos, zonas, presupuesto_max: presupuesto, moneda, ambientes_min: amb, dormitorios_min: dorm, notas, activa: true, asesor_id: null,
+      created_at: haceMin(60 * (i + 2)), updated_at: haceMin(60 * (i + 1)),
+    }));
+
     return {
       propiedades,
+      busquedas_lead,
       reservas,
       consultas_credito,
       operaciones,

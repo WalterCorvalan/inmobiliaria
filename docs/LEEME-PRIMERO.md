@@ -2,7 +2,7 @@
 
 Si abrís este proyecto desde un chat nuevo, **leé este archivo entero antes de tocar nada**. Resume la idea, lo que se decidió, cómo está construido, en qué estado está y cómo seguir. Es la puerta de entrada; el detalle está en los demás archivos de `docs/` (mapa al final).
 
-Última actualización: 29/11/2026.
+Última actualización: 7/12/2026.
 
 ## 1. Quién es Walter y cómo hay que hablarle
 
@@ -93,6 +93,8 @@ Resumen; el detalle está en `manual-de-arranque.md`.
 **Actualización 26/11/2026 (CRM corporativo y módulos de plata):** Inicio nuevo, formularios de alta cortos y tres pantallas nuevas: Reservas, Operaciones cerradas y Finanzas (cuentas en `lib/finanzas/`). Antes de usarlas con una base real, Walter corre `migraciones/sql_011_reservas_operaciones_finanzas.sql`. Detalle en `decisiones.md`.
 
 **Actualización 29/11/2026 (crédito hipotecario):** pantalla Hipotecario (`/panel/credito`) con situación del cliente en el BCRA, simulador UVA en varios bancos y precalificación; acceso desde la ficha del lead. Antes de usarla con una base real, Walter corre `migraciones/sql_012_consultas_credito.sql`. Detalle en `decisiones.md`.
+
+**Actualización 7/12/2026 (cruce automático):** tarjeta "Qué busca" en la ficha del lead con las propiedades que le sirven (puntaje y motivos) y "clientes que la buscan" en la propiedad. Antes de usarlo con una base real, Walter corre `migraciones/sql_014_busquedas_lead.sql`. Además se agregó `"previews": {}` en `wrangler.jsonc`: Cloudflare arma una vista previa por rama con `wrangler preview` y sin ese bloque fallaban las compilaciones. Detalle en `decisiones.md`.
 
 **NUNCA se probó contra un Supabase real ni contra Meta real.** La base se probó en memoria. Hasta que eso pase, la guía de canales y el manual figuran como "sin probar".
 

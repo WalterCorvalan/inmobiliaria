@@ -4,6 +4,7 @@ import { useState } from "react";
 import { X } from "lucide-react";
 import { supabase2 } from "@/lib/supabase/client";
 import Segmento from "@/components/inmo/Segmento";
+import InteresadosPropiedad from "@/components/panel/busqueda/InteresadosPropiedad";
 import {
   ESTADOS, ESTADO_LABEL, MONEDAS, OPERACIONES, OPERACION_LABEL, TIPOS, TIPO_LABEL, fotoPortada,
   type EstadoPropiedad, type Moneda, type Operacion, type Propiedad, type TipoPropiedad,
@@ -105,6 +106,8 @@ export default function PropiedadModal({ propiedad, sucursales, asesores, miId, 
         {/* Formulario corto (Walter, 26/11/2026: "muy sobrecargado de campos"): arriba lo justo para publicar la propiedad y el
             resto plegado en "Más datos". Nada de lo que se guardaba se perdió. */}
         <div className="im-modal-b">
+          {/* Clientes a los que les sirve (cruce automático, 7/12/2026). Si no hay ninguno, no ocupa lugar. */}
+          {propiedad && <InteresadosPropiedad propiedad={propiedad} />}
           <div className="im-field full">
             <span className="im-label">Operación</span>
             <Segmento valor={operacion} opciones={OPERACIONES.map((o) => [o, OPERACION_LABEL[o]])} onCambio={(v) => setOperacion(v as Operacion)} etiqueta="Operación" />
