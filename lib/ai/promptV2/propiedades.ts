@@ -4,7 +4,7 @@ import { formatearPrecio, especificaciones, ubicacion, TIPO_LABEL, OPERACION_LAB
 
 export type PropiedadParaBot = Pick<Propiedad,
   "codigo" | "titulo" | "tipo" | "operacion" | "estado" | "precio" | "moneda" | "expensas" | "direccion" | "barrio" | "ciudad"
-  | "ambientes" | "banos" | "cocheras" | "superficie_total" | "superficie_cubierta" | "descripcion"> & { dormitorios?: number | null };
+  | "ambientes" | "banos" | "cocheras" | "superficie_total" | "superficie_cubierta" | "descripcion" | "precio_periodo"> & { dormitorios?: number | null };
 
 /** Máximo de propiedades que entran en el prompt: más que esto encarece cada mensaje sin mejorar la respuesta. */
 export const MAX_PROPIEDADES_BOT = 60;

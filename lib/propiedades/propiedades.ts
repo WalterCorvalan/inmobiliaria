@@ -2,14 +2,19 @@
 // La tabla es `propiedades` (migraciones/sql_009_propiedades.sql).
 
 export const TIPOS = ["departamento", "casa", "ph", "local", "oficina", "terreno", "cochera", "otro"] as const;
-export const OPERACIONES = ["venta", "alquiler"] as const;
+export const OPERACIONES = ["venta", "alquiler", "temporario"] as const;
 export const ESTADOS = ["disponible", "reservada", "vendida", "alquilada", "pausada"] as const;
 export const MONEDAS = ["USD", "ARS"] as const;
+// Cada cuánto se cobra un alquiler temporario (sql_013). Los alquileres comunes son siempre por mes.
+export const PERIODOS = ["noche", "semana", "mes"] as const;
+/** Tope de fotos por propiedad (también lo controla la base, sql_013). */
+export const MAX_FOTOS = 20;
 
 export type TipoPropiedad = (typeof TIPOS)[number];
 export type Operacion = (typeof OPERACIONES)[number];
 export type EstadoPropiedad = (typeof ESTADOS)[number];
 export type Moneda = (typeof MONEDAS)[number];
+export type PeriodoPrecio = (typeof PERIODOS)[number];
 
 export const TIPO_LABEL: Record<TipoPropiedad, string> = {
   departamento: "Departamento", casa: "Casa", ph: "PH", local: "Local", oficina: "Oficina", terreno: "Terreno", cochera: "Cochera", otro: "Otro",
@@ -18,7 +23,10 @@ export const TIPO_LABEL: Record<TipoPropiedad, string> = {
 export const TIPO_PLURAL: Record<TipoPropiedad, string> = {
   departamento: "Departamentos", casa: "Casas", ph: "PHs", local: "Locales", oficina: "Oficinas", terreno: "Terrenos", cochera: "Cocheras", otro: "Otros",
 };
-export const OPERACION_LABEL: Record<Operacion, string> = { venta: "Venta", alquiler: "Alquiler" };
+export const OPERACION_LABEL: Record<Operacion, string> = { venta: "Venta", alquiler: "Alquiler", temporario: "Temporario" };
+export const PERIODO_LABEL: Record<PeriodoPrecio, string> = { noche: "Por noche", semana: "Por semana", mes: "Por mes" };
+/** Las que se alquilan (común o temporario): cuentan juntas en "En alquiler" y en las operaciones cerradas. */
+export const esAlquiler = (o: Operacion): boolean => o === "alquiler" || o === "temporario";
 export const ESTADO_LABEL: Record<EstadoPropiedad, string> = {
   disponible: "Disponible", reservada: "Reservada", vendida: "Vendida", alquilada: "Alquilada", pausada: "Pausada",
 };
@@ -35,6 +43,8 @@ export interface Propiedad {
   precio: number | null;
   moneda: Moneda;
   expensas: number | null;
+  /** Solo temporario: noche, semana o mes. Vacío = por mes. */
+  precio_periodo?: PeriodoPrecio | null;
   direccion: string | null;
   barrio: string | null;
   ciudad: string | null;
@@ -53,9 +63,9 @@ export interface Propiedad {
 
 const miles = new Intl.NumberFormat("es-AR", { maximumFractionDigits: 0 });
 
-/** "USD 148.000" en venta; "$ 780.000" + "/mes" en alquiler en pesos. Sin precio: "Consultar". */
-export function formatearPrecio(p: Pick<Propiedad, "precio" | "moneda" | "operacion">): { monto: string; sufijo: string } {
-  const sufijo = p.operacion === "alquiler" ? "/mes" : "";
+/** "USD 148.000" en venta; "$ 780.000" + "/mes" en alquiler; temporario "/noche", "/semana" o "/mes". Sin precio: "Consultar". */
+export function formatearPrecio(p: Pick<Propiedad, "precio" | "moneda" | "operacion"> & { precio_periodo?: PeriodoPrecio | null }): { monto: string; sufijo: string } {
+  const sufijo = p.operacion === "venta" ? "" : p.operacion === "temporario" ? `/${p.precio_periodo || "mes"}` : "/mes";
   if (p.precio === null || p.precio === undefined || Number(p.precio) <= 0) return { monto: "Consultar", sufijo: "" };
   const n = miles.format(Number(p.precio));
   return { monto: p.moneda === "USD" ? `USD ${n}` : `$ ${n}`, sufijo };
@@ -116,7 +126,7 @@ export function resumenCartera(lista: Pick<Propiedad, "estado" | "operacion">[])
     disponibles: lista.filter((p) => p.estado === "disponible").length,
     reservadas: lista.filter((p) => p.estado === "reservada").length,
     enVenta: activas.filter((p) => p.operacion === "venta").length,
-    enAlquiler: activas.filter((p) => p.operacion === "alquiler").length,
+    enAlquiler: activas.filter((p) => esAlquiler(p.operacion)).length,
   };
 }
 
@@ -131,4 +141,54 @@ export function diasPublicada(createdAt: string | null | undefined, ahora: numbe
 export const DIAS_SIN_MOVIMIENTO = 90;
 export function antiguedad(dias: number): "ok" | "atencion" | "estancada" {
   return dias >= DIAS_SIN_MOVIMIENTO ? "estancada" : dias >= 45 ? "atencion" : "ok";
+}
+
+// --- Fotos de una propiedad (hasta MAX_FOTOS). Funciones puras: las usa el formulario y se prueban sin pantalla. ---
+
+/** Tipos de archivo que se aceptan al subir, con la extensión que se guarda. */
+export const TIPOS_FOTO: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
+/** Tope del archivo que se elige (antes de achicarlo en el navegador). */
+export const MAX_MB_FOTO = 15;
+
+/** Una foto mientras se edita: las ya guardadas llevan su id; las nuevas, no. */
+export interface FotoEnEdicion { id?: string; url: string }
+
+/** Las fotos guardadas en el orden en que se muestran, con la portada primero. */
+export function fotosOrdenadas(p: Pick<Propiedad, "propiedad_fotos">): FotoEnEdicion[] {
+  const fotos = [...(p.propiedad_fotos || [])].sort((a, b) => a.orden - b.orden);
+  const i = fotos.findIndex((f) => f.es_portada);
+  if (i > 0) fotos.unshift(...fotos.splice(i, 1));
+  return fotos.map((f) => ({ id: f.id, url: f.url }));
+}
+
+/** Mueve una foto a otra posición. La primera es la portada. */
+export function moverFoto<T>(lista: T[], desde: number, hasta: number): T[] {
+  if (desde === hasta || desde < 0 || desde >= lista.length || hasta < 0 || hasta >= lista.length) return lista;
+  const copia = [...lista];
+  const [f] = copia.splice(desde, 1);
+  copia.splice(hasta, 0, f);
+  return copia;
+}
+
+/** Cuántas fotos más entran. */
+export const lugarParaFotos = (cantidad: number): number => Math.max(0, MAX_FOTOS - cantidad);
+
+/** Revisa una dirección de foto pegada a mano. Devuelve el error para mostrar, o null si está bien. */
+export function errorUrlFoto(url: string): string | null {
+  const u = url.trim();
+  if (!u) return "Pegá la dirección de la foto.";
+  if (!/^https:\/\/[^\s]+$/i.test(u)) return "La dirección tiene que empezar con https://.";
+  return null;
+}
+
+/** Lo que hay que hacer en la base para pasar de las fotos guardadas a las de la pantalla. */
+export function cambiosDeFotos(antes: FotoEnEdicion[], despues: FotoEnEdicion[]): {
+  borrar: string[]; actualizar: { id: string; orden: number; es_portada: boolean }[]; agregar: { url: string; orden: number; es_portada: boolean }[];
+} {
+  const quedan = new Set(despues.map((f) => f.id).filter(Boolean));
+  return {
+    borrar: antes.map((f) => f.id!).filter((id) => id && !quedan.has(id)),
+    actualizar: despues.flatMap((f, orden) => (f.id ? [{ id: f.id, orden, es_portada: orden === 0 }] : [])),
+    agregar: despues.flatMap((f, orden) => (f.id ? [] : [{ url: f.url, orden, es_portada: orden === 0 }])),
+  };
 }

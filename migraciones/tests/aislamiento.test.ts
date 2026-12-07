@@ -348,6 +348,18 @@ describe("propiedades: cada empresa ve y toca solo las suyas", () => {
     });
   });
 
+  it("una foto no se puede colgar en la propiedad de otra empresa, y hay tope de 20 por propiedad", async () => {
+    const pb = await uno(`select id from propiedades where empresa_id = '${B}' limit 1`);
+    await como(U.asesorA1, async () => {
+      await expect(db.query(`insert into propiedad_fotos (propiedad_id, url) values ('${pb.id}', 'https://intrusa.test/x.jpg')`)).rejects.toThrow(/misma empresa/);
+      const pa = await uno(`insert into propiedades (titulo, operacion, precio_periodo) values ('Temporario Recoleta', 'temporario', 'noche') returning id`);
+      for (let i = 0; i < 20; i++) await db.query(`insert into propiedad_fotos (propiedad_id, url, orden) values ('${pa.id}', 'https://fotos.test/${i}.jpg', ${i})`);
+      await expect(db.query(`insert into propiedad_fotos (propiedad_id, url, orden) values ('${pa.id}', 'https://fotos.test/21.jpg', 20)`)).rejects.toThrow(/hasta 20/);
+      expect((await uno(`select count(*)::int as n from propiedad_fotos where propiedad_id = '${pa.id}'`)).n).toBe(20);
+      await expect(db.query(`insert into propiedades (titulo, operacion, precio_periodo) values ('Mal', 'temporario', 'anio')`)).rejects.toThrow(/check/i);
+    });
+  });
+
   it("reservas, operaciones y movimientos quedan en su empresa", async () => {
     await db.exec(`insert into reservas (empresa_id, cliente_nombre, monto) values ('${A}', 'Ana', 2000), ('${B}', 'Beto', 3000)`);
     await db.exec(`insert into operaciones (empresa_id, cliente_nombre, valor) values ('${A}', 'Ana', 150000), ('${B}', 'Beto', 98000)`);

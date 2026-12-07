@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { honorarios, rankingAsesores, repartoHonorarios, resumenOperaciones, type OperacionCerrada } from "./operaciones";
+import { honorarios, rankingAsesores, repartoHonorarios, resumenOperaciones, tipoOperacionDe, type OperacionCerrada } from "./operaciones";
 
 const op = (p: Partial<OperacionCerrada>): OperacionCerrada => ({
   id: "o", fecha: "2026-11-10", tipo: "venta", propiedad_id: null, propiedad_descripcion: null, reserva_id: null, cliente_nombre: "Ana", cliente_telefono: null,
@@ -27,5 +27,13 @@ describe("operaciones cerradas", () => {
   });
   it("ranking de asesores", () => {
     expect(rankingAsesores([{ asesor_id: "a" }, { asesor_id: "b" }, { asesor_id: "b" }])[0]).toEqual({ asesor_id: "b", cantidad: 2 });
+  });
+});
+
+describe("tipoOperacionDe", () => {
+  it("un temporario se cierra como alquiler", () => {
+    expect(tipoOperacionDe("venta")).toBe("venta");
+    expect(tipoOperacionDe("alquiler")).toBe("alquiler");
+    expect(tipoOperacionDe("temporario")).toBe("alquiler");
   });
 });

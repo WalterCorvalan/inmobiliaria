@@ -38,6 +38,8 @@ export async function respuestaApiDemo(req: NextRequest): Promise<NextResponse> 
   if (ruta.endsWith("/equipo")) {
     return NextResponse.json({ ok: true, perfil: { id: crypto.randomUUID(), nombre: String(cuerpo?.nombre || "Nuevo asesor").slice(0, 80), roles: cuerpo?.roles || ["ventas"], activo: true, sucursal_id: cuerpo?.sucursal_id || null, usuario: cuerpo?.usuario || null, whatsapp: cuerpo?.whatsapp || null } });
   }
+  // Fotos de propiedades: en la demo no se sube nada; el navegador muestra la foto elegida mientras la pantalla está abierta.
+  if (ruta.endsWith("/propiedades/foto")) return NextResponse.json({ demo: true });
   if (ruta.endsWith("/login-usuario")) return NextResponse.json({ email: "demo@demo.com" });
   if (ruta.endsWith("/whatsapp/templates")) return NextResponse.json({ ok: true, template: { id: crypto.randomUUID(), estado: "pending", ...cuerpo } });
   if (ruta.endsWith("/rodi/mensaje")) return NextResponse.json({ ok: true, demo: true });
