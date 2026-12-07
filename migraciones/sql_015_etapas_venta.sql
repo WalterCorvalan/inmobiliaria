@@ -26,7 +26,8 @@ alter table leads_manuales add constraint leads_manuales_estado_lead_check
 
 insert into schema_migraciones (nombre) values ('sql_015_etapas_venta.sql') on conflict do nothing;
 
--- ROLLBACK (antes, pasar a 'calificando' los leads que estén en las etapas nuevas):
+-- ROLLBACK:
+-- (antes, pasar a "calificando" los leads que estén en las etapas nuevas)
 -- update whatsapp_conversaciones set estado_lead = 'calificando' where estado_lead in ('visita', 'negociacion', 'reservado');
 -- (lo mismo en instagram_conversaciones, messenger_conversaciones, rodi_conversaciones y leads_manuales)
 -- alter table whatsapp_conversaciones drop constraint if exists whatsapp_conversaciones_estado_lead_check;
