@@ -386,6 +386,29 @@ describe("propiedades: cada empresa ve y toca solo las suyas", () => {
     });
   });
 
+  it("los contratos de alquiler y sus ajustes quedan en su empresa", async () => {
+    const ca = await uno(`insert into contratos_alquiler (empresa_id, propiedad_descripcion, inquilino_nombre, inicio, monto_inicial) values ('${A}', '2 amb Belgrano', 'Ana', '2026-03-01', 600000) returning id`);
+    const cb = await uno(`insert into contratos_alquiler (empresa_id, propiedad_descripcion, inquilino_nombre, inicio, monto_inicial) values ('${B}', 'Casa Banfield', 'Beto', '2026-01-01', 900000) returning id`);
+    await db.exec(`insert into ajustes_alquiler (empresa_id, contrato_id, fecha, monto_anterior, monto_nuevo, porcentaje, indice) values ('${B}', '${cb.id}', '2026-04-01', 900000, 970000, 7.78, 'ipc')`);
+    await como(U.asesorA1, async () => {
+      expect((await filas(`select inquilino_nombre from contratos_alquiler`)).map((r) => r.inquilino_nombre)).toEqual(['Ana']);
+      expect(await filas(`select id from ajustes_alquiler`)).toEqual([]);
+      // No puede colgar un ajuste de un contrato de otra empresa, ni cargar un contrato a nombre de otra.
+      await expect(db.query(`insert into ajustes_alquiler (contrato_id, fecha, monto_anterior, monto_nuevo, porcentaje, indice) values ('${cb.id}', '2026-07-01', 970000, 1000000, 3, 'ipc')`)).rejects.toThrow();
+      await expect(db.query(`insert into contratos_alquiler (empresa_id, propiedad_descripcion, inquilino_nombre, inicio, monto_inicial) values ('${B}', 'x', 'Intruso', '2026-01-01', 1)`)).rejects.toThrow();
+      const aj = await uno(`insert into ajustes_alquiler (contrato_id, fecha, monto_anterior, monto_nuevo, porcentaje, indice) values ('${ca.id}', '2026-06-01', 600000, 654700, 9.12, 'ipc') returning empresa_id`);
+      expect(aj.empresa_id).toBe(A);
+      // Un solo ajuste por fecha y montos con sentido.
+      await expect(db.query(`insert into ajustes_alquiler (contrato_id, fecha, monto_anterior, monto_nuevo, porcentaje, indice) values ('${ca.id}', '2026-06-01', 600000, 650000, 8, 'ipc')`)).rejects.toThrow();
+      await expect(db.query(`insert into contratos_alquiler (propiedad_descripcion, inquilino_nombre, inicio, monto_inicial, indice) values ('x', 'Mal', '2026-01-01', 1000, 'uva')`)).rejects.toThrow();
+      await expect(db.query(`insert into contratos_alquiler (propiedad_descripcion, inquilino_nombre, inicio, monto_inicial) values ('x', 'Cero', '2026-01-01', 0)`)).rejects.toThrow();
+    });
+    await como(U.duenoB, async () => {
+      expect((await filas(`select inquilino_nombre from contratos_alquiler`)).map((r) => r.inquilino_nombre)).toEqual(['Beto']);
+      expect((await filas(`select porcentaje from ajustes_alquiler`)).length).toBe(1);
+    });
+  });
+
   it("los leads aceptan las etapas de venta nuevas y nada más", async () => {
     for (const e of ["visita", "negociacion", "reservado"]) {
       const l = await uno(`insert into leads_manuales (empresa_id, nombre, estado_lead) values ('${A}', 'Etapa ${e}', '${e}') returning estado_lead`);

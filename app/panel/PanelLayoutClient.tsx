@@ -53,6 +53,7 @@ const GRUPOS: { titulo: string; items: ItemMenu[] }[] = [
     titulo: "Cartera",
     items: [
       { href: "/panel/propiedades", label: "Propiedades", icon: "/icons/panel/consignaciones.png", modulo: "propiedades" },
+      { href: "/panel/alquileres", label: "Alquileres", icon: "/icons/panel/convenio.png", modulo: "alquileres" },
       { href: "/panel/finanzas", label: "Finanzas", icon: "/icons/panel/finanzas.png", modulo: "finanzas" },
     ],
   },
