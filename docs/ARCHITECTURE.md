@@ -13,6 +13,7 @@ Cliente (WhatsApp / Instagram / Messenger / chat web) → webhooks de Meta y `/a
 | Fotos y audios | Cloudflare R2 | gratis hasta 10 GB |
 | Hosting | Cloudflare (Workers con OpenNext) — decidido 18/11/2026 | plan gratis / USD 5 |
 | Avisos push | Web Push (VAPID) | gratis |
+| Inflación para alquileres | Serie del IPC del INDEC en datos.gob.ar (sin clave), con tabla de respaldo en `lib/alquileres/ipc.ts` | gratis |
 | Pruebas | vitest | gratis |
 
 ## 03 Estructura de carpetas

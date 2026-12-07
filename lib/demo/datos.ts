@@ -4,6 +4,8 @@ import { informeDemo, CUITS_DEMO } from "@/lib/credito/demo";
 import { resumirInforme } from "@/lib/credito/bcra";
 import { precalificar, type Empleo } from "@/lib/credito/hipotecario";
 import { BANCOS_EJEMPLO, SUPUESTOS_EJEMPLO } from "@/lib/credito/bancos";
+import { INDICES_IPC, sumarMes } from "@/lib/alquileres/ipc";
+import { calcularAjuste, fechasDeAjuste, hoyAR, type Ajuste, type Contrato } from "@/lib/alquileres/alquileres";
 import { armarDatosDemo, enDias, fechaISO, haceMin, idFijo, EMPRESA_DEMO, USUARIO_DEMO, type RubroDatosDemo } from "./datosComunes";
 
 type P = [codigo: string, titulo: string, tipo: string, operacion: "venta" | "alquiler" | "temporario", precio: number, moneda: "USD" | "ARS", expensas: number | null, barrio: string, ciudad: string, amb: number | null, dorm: number | null, banos: number | null, coch: number, sup: number, estado: string, oficina: number, asesor: number];
@@ -257,9 +259,50 @@ const RUBRO: RubroDatosDemo = {
       created_at: haceMin(60 * (i + 2)), updated_at: haceMin(60 * (i + 1)),
     }));
 
+    // Alquileres con ajuste por IPC (7/12/2026). Las fechas se arman contra el mes de hoy para que la demo siempre tenga un
+    // ajuste atrasado, uno en los próximos días y un contrato por vencer. Los ajustes pasados salen de las mismas cuentas.
+    const hoy = hoyAR();
+    const mesHoy = hoy.slice(0, 7);
+    // [inquilino, tel, propiedad (código o texto), meses atrás que empezó, día, duración, monto, moneda, índice, cada, % fijo, dueño, tel dueño, comisión, asesor, estado, dejar sin aplicar el último]
+    const C: [string, string, string, number, number, number, number, "ARS" | "USD", "ipc" | "fijo" | "ninguno", number, number | null, string, string | null, number | null, number, "vigente" | "finalizado", boolean][] = [
+      ["Rocío Álvarez", "5491150011111", "A107", 11, 1, 24, 750000, "ARS", "ipc", 3, null, "Marta Iglesias", "5491150021111", 5, 3, "vigente", false],
+      ["Tomás Bianchi", "5491150012222", "2 ambientes en Colegiales", 6, 1, 24, 620000, "ARS", "ipc", 3, null, "Hugo Ferreyra", "5491150022222", 5, 1, "vigente", true],
+      ["Café Molino SRL", "5491150013333", "L301", 14, 1, 36, 1250000, "ARS", "ipc", 4, null, "Inversiones Delta SA", null, 4, 2, "vigente", false],
+      ["Matías Prieto", "5491150014444", "3 ambientes en Núñez", 22, 1, 24, 980000, "ARS", "ipc", 6, null, "Laura Benítez", "5491150024444", 5, 4, "vigente", false],
+      ["Iván Suárez", "5491150015555", "Monoambiente en Belgrano", 2, 15, 24, 480000, "ARS", "fijo", 3, 7, "Raúl Medina", null, 6, 1, "vigente", false],
+      ["Valeria Domínguez", "5491150016666", "PH 2 ambientes con patio, Villa Urquiza", 20, 1, 24, 900, "USD", "ninguno", 3, null, "Jorge Castro", null, null, 2, "vigente", false],
+      ["Gustavo Ibarra", "5491150017777", "2 ambientes en Palermo", 30, 1, 24, 210000, "ARS", "ipc", 4, null, "Elena Ruiz", null, 5, 3, "finalizado", false],
+    ];
+    const contratos_alquiler: Contrato[] = [];
+    const ajustes_alquiler: Ajuste[] = [];
+    C.forEach(([inq, tel, propTxt, atras, dia, meses, monto, moneda, indice, cada, fijo, duenio, telDue, com, ase, estado, dejar], i) => {
+      const p = /^[A-Z]\d{3}$/.test(propTxt) ? prop(propTxt) : null;
+      const c: Contrato = {
+        id: idFijo(29, i + 1), propiedad_id: p?.id ?? null, propiedad_descripcion: p ? `${p.titulo}, ${p.barrio}` : propTxt, inquilino_nombre: inq, inquilino_telefono: tel,
+        propietario_nombre: duenio, propietario_telefono: telDue, inicio: `${sumarMes(mesHoy, -atras)}-${String(dia).padStart(2, "0")}`, meses, monto_inicial: monto, moneda, indice,
+        cada_meses: cada, porcentaje_fijo: fijo, dia_pago: 10, deposito: monto, comision_admin_pct: com, notas: i === 0 ? "Garantía propietaria. Expensas a cargo del inquilino." : null,
+        estado, asesor_id: equipoIds[ase], created_at: haceMin(60 * 24 * 30 * atras),
+      };
+      contratos_alquiler.push({ ...c, empresa_id: EMPRESA_DEMO } as Contrato);
+      const pasadas = fechasDeAjuste(c).filter((f) => f <= hoy);
+      const aplicar = dejar ? pasadas.slice(0, -1) : pasadas;
+      let actual = monto;
+      aplicar.forEach((f, k) => {
+        const calc = calcularAjuste(c, actual, f, INDICES_IPC);
+        ajustes_alquiler.push({
+          id: idFijo(30, (i + 1) * 20 + k), contrato_id: c.id, fecha: f, monto_anterior: actual, monto_nuevo: calc.montoNuevo, porcentaje: calc.porcentaje, indice,
+          detalle: calc.detalle, avisado_at: i === 0 && k === aplicar.length - 1 ? null : `${f}T13:00:00.000Z`, created_at: `${f}T12:00:00.000Z`,
+          ...{ empresa_id: EMPRESA_DEMO },
+        });
+        actual = calc.montoNuevo;
+      });
+    });
+
     return {
       propiedades,
       busquedas_lead,
+      contratos_alquiler,
+      ajustes_alquiler,
       reservas,
       consultas_credito,
       operaciones,

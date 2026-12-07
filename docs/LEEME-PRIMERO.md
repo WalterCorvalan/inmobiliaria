@@ -98,6 +98,8 @@ Resumen; el detalle está en `manual-de-arranque.md`.
 
 **Actualización 7/12/2026 (cruce automático):** tarjeta "Qué busca" en la ficha del lead con las propiedades que le sirven (puntaje y motivos) y "clientes que la buscan" en la propiedad. Antes de usarlo con una base real, Walter corre `migraciones/sql_014_busquedas_lead.sql`. También las etapas de venta del rubro (Nuevo, Contactado, Visita, Negociación, Reservado, Cerrado, Descartado) en el tablero y la ficha del lead: necesitan `migraciones/sql_015_etapas_venta.sql`. Además se agregó `"previews": {}` en `wrangler.jsonc`: Cloudflare arma una vista previa por rama con `wrangler preview` y sin ese bloque fallaban las compilaciones. Detalle en `decisiones.md`.
 
+**Actualización 7/12/2026 (alquileres):** pantalla Alquileres (`/panel/alquileres`, Pro) con los contratos, los ajustes por IPC que tocan (monto nuevo calculado con la serie del INDEC) y el aviso por WhatsApp al inquilino y al dueño. Antes de usarla con una base real, Walter corre `migraciones/sql_016_alquileres.sql`. Si la API del INDEC (datos.gob.ar) no contesta, se usa la tabla de `lib/alquileres/ipc.ts`: sumar el dato de cada mes ahí. Detalle en `decisiones.md`.
+
 **NUNCA se probó contra un Supabase real ni contra Meta real.** La base se probó en memoria. Hasta que eso pase, la guía de canales y el manual figuran como "sin probar".
 
 **Regla firme:** no conectar ninguna inmobiliaria real hasta probar todo contra un Supabase real.
