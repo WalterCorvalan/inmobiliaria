@@ -1,3 +1,4 @@
+import { ESTADOS_QUE_PISA_EL_SISTEMA } from "@/lib/panel/etapasLead";
 import { after } from "next/server";
 import { randomUUID } from "crypto";
 import { extensionDeArchivo, resolverAdjuntoMeta } from "@/lib/panel/adjuntosMeta";
@@ -536,8 +537,9 @@ async function ejecutarAgente(conversacionId: string, igUserId: string, mensajeI
 
   const estadoSegunCalificacion = calificacion === "caliente" ? "calificando" : undefined;
   const patchConversacion: Record<string, unknown> = { calificacion };
-  if (estadoSegunCalificacion) patchConversacion.estado_lead = estadoSegunCalificacion;
   await supabase.from("instagram_conversaciones").update(patchConversacion).eq("id", conversacionId);
+  // Solo avanza leads que siguen en las primeras etapas: uno en Visita, Negociación, Reservado o Cerrado no vuelve atrás (lib/panel/etapasLead.ts).
+  if (estadoSegunCalificacion) await supabase.from("instagram_conversaciones").update({ estado_lead: estadoSegunCalificacion }).eq("id", conversacionId).in("estado_lead", [...ESTADOS_QUE_PISA_EL_SISTEMA]);
 
   // El agente SÍ le pregunta el nombre real al cliente en Instagram (regla
   // DATOS DE CONTACTO), pero hasta ahora nunca se guardaba en ningún lado --

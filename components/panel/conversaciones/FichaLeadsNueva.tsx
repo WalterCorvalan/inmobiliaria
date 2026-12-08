@@ -51,6 +51,8 @@ import ResumenResaltado from "@/components/panel/conversaciones/ResumenResaltado
 import { telefonoEnTexto } from "@/lib/panel/resaltarResumen";
 import { nombreParaFicha } from "@/lib/panel/nombreLead";
 import AvatarLead from "@/components/panel/conversaciones/AvatarLead";
+import BusquedaLead from "@/components/panel/busqueda/BusquedaLead";
+import { etapaDe } from "@/lib/panel/etapasLead";
 import { COLOR_BOTON_CANAL, linkConversacionDelLead, type CanalConversacion } from "@/lib/panel/botonesCanal";
 
 // Renglón de "Datos del cliente": nombre a la izquierda y el campo a la derecha, con una línea fina entre renglones.
@@ -149,7 +151,7 @@ export default function FichaLeadsNueva({ f, modales }: { f: Fila; modales: Reac
   const proxima = tareasAbiertas[0] as Fila | undefined;
   const restoTareas = tareasAbiertas.slice(1);
   const etapas = (ESTADOS_LEAD as Fila[]).filter((e) => e.value !== "perdido");
-  const indiceEtapa = etapas.findIndex((e) => e.value === (lead.estado_lead || "nuevo"));
+  const indiceEtapa = etapas.findIndex((e) => e.value === etapaDe(lead.estado_lead));
   const perdido = lead.estado_lead === "perdido";
   const telLimpio = telefono ? String(telefono).replace(/[^\d+]/g, "") : "";
   const filaTarea = (t: Fila, grande = false) => {
@@ -257,7 +259,8 @@ export default function FichaLeadsNueva({ f, modales }: { f: Fila; modales: Reac
 
           {/* Etapa: pasos que se tocan. "Perdido" va aparte. */}
           <div className="mt-3 sm:mt-5 flex flex-col sm:flex-row sm:items-center gap-2">
-            <div className="flex-1 grid gap-1" style={{ gridTemplateColumns: `repeat(${etapas.length}, minmax(0, 1fr))` }}>
+            {/* Etapas de venta del rubro (7/12/2026): en el celular se desliza de costado para que entren las seis. */}
+            <div className="flex-1 grid gap-1 overflow-x-auto -mx-1 px-1 pb-0.5" style={{ gridTemplateColumns: `repeat(${etapas.length}, minmax(76px, 1fr))` }}>
               {etapas.map((e: Fila, i: number) => {
                 const hecha = !perdido && i <= indiceEtapa;
                 const actual = !perdido && i === indiceEtapa;
@@ -272,7 +275,7 @@ export default function FichaLeadsNueva({ f, modales }: { f: Fila; modales: Reac
             </div>
             <button type="button" disabled={f.guardandoEstado || perdido} onClick={() => f.cambiarEstado("perdido")}
               className={`shrink-0 rounded-lg px-3 py-1.5 text-[11px] font-semibold border ${perdido ? "bg-rose-600 border-rose-600 text-white" : "border-rose-200 dark:border-rose-500/30 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10"}`}>
-              {perdido ? "Perdido" : "Marcar perdido"}
+              {perdido ? "Descartado" : "Descartar"}
             </button>
           </div>
           {perdido && lead.motivo_cierre_id && (
@@ -427,6 +430,10 @@ export default function FichaLeadsNueva({ f, modales }: { f: Fila; modales: Reac
                   <span className="text-slate-400">→</span>
                 </Link>
               </Seccion>
+            </div>
+            {/* Qué busca y qué propiedades le sirven (cruce automático, 7/12/2026). */}
+            <div className={`${card} order-4 lg:order-none`}>
+              <BusquedaLead origen={origen} leadId={leadId} nombre={mostrado.nombre || nombre} telefono={telefono || null} linkWhatsApp={linkWhatsApp || null} asesorId={lead.vendedor_id || null} />
             </div>
           </div>
         </div>

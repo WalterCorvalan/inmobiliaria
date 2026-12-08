@@ -8,6 +8,7 @@ import { registrarError } from "@/lib/panel/logger";
 import { resumenToken } from "@/lib/panel/tokenActual";
 import { conEmpresaDeSesion } from "@/lib/empresa/sesion";
 import { parcheDeCredenciales, separarSecretos } from "@/lib/empresa/credenciales";
+import { DB } from "@/lib/supabase/esquema";
 
 // Mismo patrón que /api/panel/instagram/configuracion, salvo el acceso a la
 // tabla (ver clienteConfiguracion).
@@ -17,7 +18,7 @@ async function clienteAutenticado() {
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE2_URL!,
     process.env.NEXT_PUBLIC_SUPABASE2_PUBLISHABLE_KEY!,
-    { cookies: { getAll: () => cookieStore.getAll() } }
+    { db: DB, cookies: { getAll: () => cookieStore.getAll() } }
   );
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { supabase, esAdmin: false };

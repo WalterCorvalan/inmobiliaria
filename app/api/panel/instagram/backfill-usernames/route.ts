@@ -6,6 +6,7 @@ import { decrypt } from "@/lib/crypto";
 import { getInstagramUserProfile } from "@/lib/meta/client";
 import { registrarError } from "@/lib/panel/logger";
 import { conEmpresaDeSesion } from "@/lib/empresa/sesion";
+import { DB } from "@/lib/supabase/esquema";
 
 // Backfill manual (botón en Configuración > Instagram, 25/9): completa el
 // @usuario real de los contactos de Instagram que quedaron guardados con
@@ -20,7 +21,7 @@ async function clienteAutenticado() {
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE2_URL!,
     process.env.NEXT_PUBLIC_SUPABASE2_PUBLISHABLE_KEY!,
-    { cookies: { getAll: () => cookieStore.getAll() } }
+    { db: DB, cookies: { getAll: () => cookieStore.getAll() } }
   );
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return false;

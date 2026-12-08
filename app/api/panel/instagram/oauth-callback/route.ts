@@ -6,6 +6,7 @@ import { registrarError } from "@/lib/panel/logger";
 import { empresaActual } from "@/lib/empresa/db";
 import { appDeInstagram } from "@/lib/empresa/credenciales";
 import { conEmpresaDeSesion } from "@/lib/empresa/sesion";
+import { DB } from "@/lib/supabase/esquema";
 
 // Business Login for Instagram: intercambia el "code" de
 // /oauth/authorize por un access token real (a diferencia del botón
@@ -19,7 +20,7 @@ async function clienteAutenticado() {
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE2_URL!,
     process.env.NEXT_PUBLIC_SUPABASE2_PUBLISHABLE_KEY!,
-    { cookies: { getAll: () => cookieStore.getAll() } }
+    { db: DB, cookies: { getAll: () => cookieStore.getAll() } }
   );
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { supabase, esAdmin: false };

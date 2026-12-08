@@ -28,6 +28,7 @@ import { useEffect, useRef, useState, ViewTransition } from "react";
 import { m } from "framer-motion";
 import { CURVA } from "@/components/ui/movimiento";
 import { CLASE_MODO_CLARO, clasesModoOscuro, temaOscuroValido, EVENTO_TEMA_OSCURO, type TemaOscuro } from "@/lib/panel/temasOscuros";
+import { ESQUEMA } from "@/lib/supabase/esquema";
 
 // Menú (rediseño 26/11/2026, Walter: "como un CRM de esos corporativos", con capturas de referencia). Barra lateral clara, el activo
 // lleno con el color de la marca, y los dibujos en color
@@ -53,6 +54,7 @@ const GRUPOS: { titulo: string; items: ItemMenu[] }[] = [
     titulo: "Cartera",
     items: [
       { href: "/panel/propiedades", label: "Propiedades", icon: "/icons/panel/consignaciones.png", modulo: "propiedades" },
+      { href: "/panel/alquileres", label: "Alquileres", icon: "/icons/panel/convenio.png", modulo: "alquileres" },
       { href: "/panel/finanzas", label: "Finanzas", icon: "/icons/panel/finanzas.png", modulo: "finanzas" },
     ],
   },
@@ -296,7 +298,7 @@ export default function PanelLayoutClient({
         "postgres_changes",
         {
           event: "INSERT",
-          schema: "public",
+          schema: ESQUEMA,
           table: "alertas",
           filter: `destinatario_id=eq.${miId}`,
         },

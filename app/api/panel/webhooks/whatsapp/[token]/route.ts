@@ -1,3 +1,4 @@
+import { ESTADOS_QUE_PISA_EL_SISTEMA } from "@/lib/panel/etapasLead";
 import { asignarCharlaWhatsapp } from "@/lib/panel/asignacionWhatsapp";
 import { isAiConfiguredV2 } from "@/lib/ai/indexV2";
 import { generarRespuestaAgenteV2, dividirRespuestaEnMensajes } from "@/lib/ai/agenteV2";
@@ -382,7 +383,6 @@ async function ejecutarAgente(conversacionId: string, mensajeId: string) {
 
   const estadoSegunCalificacion = calificacion === "caliente" ? "calificando" : undefined;
   const patchConversacion: Record<string, unknown> = { calificacion };
-  if (estadoSegunCalificacion) patchConversacion.estado_lead = estadoSegunCalificacion;
 
   // La sucursal que elige el cliente se guarda apenas la dice, no recién al pasar la charla: así sirve para asignarla
   // aunque el cliente deje de contestar a mitad de camino (Walter, 31/10/2026; lib/panel/asignacionWhatsapp.ts).
@@ -394,6 +394,8 @@ async function ejecutarAgente(conversacionId: string, mensajeId: string) {
   }
 
   await supabase.from("whatsapp_conversaciones").update(patchConversacion).eq("id", conversacionId);
+  // Solo avanza leads que siguen en las primeras etapas: uno en Visita, Negociación, Reservado o Cerrado no vuelve atrás (lib/panel/etapasLead.ts).
+  if (estadoSegunCalificacion) await supabase.from("whatsapp_conversaciones").update({ estado_lead: estadoSegunCalificacion }).eq("id", conversacionId).in("estado_lead", [...ESTADOS_QUE_PISA_EL_SISTEMA]);
 
   // Nombre y mail que el cliente vaya dando durante la charla se guardan en
   // el contacto apenas se detectan, sin esperar al handoff — así quedan
