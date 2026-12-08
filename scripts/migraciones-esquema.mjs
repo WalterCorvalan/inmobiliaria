@@ -2,7 +2,8 @@
 // Supabase (appsya: cada app en su esquema; Inmobiliaria en "inmobiliaria"). Las migraciones de migraciones/ están
 // escritas para "public"; acá se pasan al esquema: "public.x" -> "esquema.x", "search_path = public" -> "search_path =
 // esquema, public", y todo lo que se crea sin esquema cae en el nuevo porque va primero en el search_path.
-// Uso: node scripts/migraciones-esquema.mjs inmobiliaria > /tmp/inmobiliaria.sql
+// Uso: node scripts/migraciones-esquema.mjs inmobiliaria > /tmp/inmobiliaria.sql   (todo, para una base nueva)
+//      node scripts/migraciones-esquema.mjs inmobiliaria sql_017_algo.sql        (solo esa, para sumarla)
 // (Lo prueba migraciones/tests/aislamiento-esquema.test.ts con la misma prueba de aislamiento de siempre.)
 import { readFileSync, readdirSync } from "node:fs";
 import { join, dirname } from "node:path";
@@ -47,5 +48,9 @@ export function armarScript(esquema, archivos = archivosMigraciones()) {
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  process.stdout.write(armarScript(process.argv[2] || "inmobiliaria"));
+  const [esquema = "inmobiliaria", ...solo] = process.argv.slice(2);
+  // Con nombres de archivo, solo esas migraciones (para sumar una nueva a una base que ya existe).
+  process.stdout.write(solo.length
+    ? `set search_path = ${esquema}, public, extensions;\n${solo.map((f) => aEsquema(readFileSync(join(DIR, f.replace(/^.*\//, "")), "utf8"), esquema)).join("\n")}\nreset search_path;\n`
+    : armarScript(esquema));
 }
