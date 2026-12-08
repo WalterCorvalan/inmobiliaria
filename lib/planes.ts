@@ -6,7 +6,7 @@ export type Plan = "basico" | "pro";
 
 export const PLANES: Record<Plan, { nombre: string; precioMensual: number; para: string; vendedores: number }> = {
   basico: { nombre: "Básico", precioMensual: 59_900, para: "Para arrancar: WhatsApp, propiedades y visitas", vendedores: 2 },
-  pro: { nombre: "Pro", precioMensual: 119_900, para: "Todos los canales, la plata y más asesores", vendedores: 6 },
+  pro: { nombre: "Pro", precioMensual: 149_900, para: "Todos los canales, la plata y más asesores", vendedores: 6 },
 };
 
 export interface Funcion { grupo: string; nombre: string; detalle: string; basico: boolean | string; pro: boolean | string }
