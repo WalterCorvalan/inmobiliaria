@@ -5,6 +5,7 @@ import { rateLimit, ipDesdeRequest } from "@/lib/rateLimit";
 import { enviarPlantilla, TemplateError } from "@/lib/panel/whatsappTemplates";
 import { z } from "zod";
 import { conEmpresaDeSesion } from "@/lib/empresa/sesion";
+import { DB } from "@/lib/supabase/esquema";
 
 const EnviarSchema = z.object({
   conversacionId: z.string().uuid(),
@@ -21,7 +22,7 @@ async function POST_(request: Request) {
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE2_URL!,
     process.env.NEXT_PUBLIC_SUPABASE2_PUBLISHABLE_KEY!,
-    { cookies: { getAll: () => cookieStore.getAll() } }
+    { db: DB, cookies: { getAll: () => cookieStore.getAll() } }
   );
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "No autorizado." }, { status: 401 });

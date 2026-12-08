@@ -9,6 +9,7 @@
 // Un test (`lib/empresa/db.test.ts`) y el de aislamiento de las migraciones mantienen esta lista al día.
 import { AsyncLocalStorage } from "node:async_hooks";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { DB } from "@/lib/supabase/esquema";
 
 // Tablas con empresa_id (todas las de las migraciones menos empresas, superadmins y soporte_accesos).
 export const TABLAS_DE_EMPRESA: ReadonlySet<string> = new Set([
@@ -31,7 +32,7 @@ type Fila = Record<string, unknown>;
 let base: SupabaseClient | null = null;
 /** Cliente de servicio SIN atar a una empresa. Solo para buscar la empresa (por token, slug o sesión) y para recorrer todas. */
 export function clienteServicio(): SupabaseClient {
-  if (!base) base = createClient(process.env.NEXT_PUBLIC_SUPABASE2_URL!, process.env.SUPABASE2_SERVICE_ROLE_KEY!);
+  if (!base) base = createClient(process.env.NEXT_PUBLIC_SUPABASE2_URL!, process.env.SUPABASE2_SERVICE_ROLE_KEY!, { db: DB });
   return base;
 }
 

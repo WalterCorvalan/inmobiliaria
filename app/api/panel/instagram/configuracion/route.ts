@@ -8,13 +8,14 @@ import { resumenToken } from "@/lib/panel/tokenActual";
 import { empresaActual } from "@/lib/empresa/db";
 import { conEmpresaDeSesion } from "@/lib/empresa/sesion";
 import { parcheDeCredenciales, separarSecretos } from "@/lib/empresa/credenciales";
+import { DB } from "@/lib/supabase/esquema";
 
 async function clienteAutenticado() {
   const cookieStore = await cookies();
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE2_URL!,
     process.env.NEXT_PUBLIC_SUPABASE2_PUBLISHABLE_KEY!,
-    { cookies: { getAll: () => cookieStore.getAll() } }
+    { db: DB, cookies: { getAll: () => cookieStore.getAll() } }
   );
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { supabase, esAdmin: false };

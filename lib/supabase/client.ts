@@ -1,6 +1,7 @@
 import { createBrowserClient } from "@supabase/ssr";
 import { esModoDemo } from "@/lib/demo/modo";
 import { crearClienteDemo } from "@/lib/demo/cliente";
+import { DB } from "@/lib/supabase/esquema";
 
 // Cliente de la base de datos de panel-v2 — proyecto Supabase aparte del de
 // panel-v1 (lib/supabase/client.ts). No comparten datos ni sesión: el nombre
@@ -11,7 +12,7 @@ const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE2_PUBLISHABLE_KEY!;
 
 // En el MODO DEMO (sin base conectada) el panel usa la base de mentira con datos de ejemplo (lib/demo/).
 const demo = esModoDemo();
-const crearReal = () => createBrowserClient(supabaseUrl, supabaseAnonKey);
+const crearReal = () => createBrowserClient(supabaseUrl, supabaseAnonKey, { db: DB });
 type Cliente = ReturnType<typeof crearReal>;
 export const supabase2: Cliente = demo ? (crearClienteDemo() as Cliente) : crearReal();
 

@@ -6,6 +6,12 @@ import { join } from "node:path";
 import { PGlite } from "@electric-sql/pglite";
 import { TABLAS_DE_EMPRESA } from "../../lib/empresa/db";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { armarScript } from "../../scripts/migraciones-esquema.mjs";
+
+// Esquema donde se prueba: "public" (las migraciones tal cual) o, con ESQUEMA_PRUEBA, el SQL armado para un esquema propio
+// dentro de un proyecto compartido (aislamiento-esquema.test.ts). En ese caso "public" ya trae tablas de otras apps con los
+// mismos nombres, para comprobar que nada de Inmobiliaria cae ahí ni las usa.
+const ESQ: string = process.env.ESQUEMA_PRUEBA || "public";
 
 const DIR = join(process.cwd(), "migraciones");
 const U = {
@@ -37,10 +43,24 @@ beforeAll(async () => {
     create function auth.uid() returns uuid language sql stable as $f$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $f$;
     grant usage on schema auth to authenticated, anon;
   `);
-  const archivos = readdirSync(DIR).filter((f) => /^sql_(schema_migraciones|\d{3}_.*)\.sql$/.test(f)).sort((a, b) => (a.startsWith("sql_schema") ? -1 : b.startsWith("sql_schema") ? 1 : a.localeCompare(b)));
-  for (const f of archivos) await db.exec(readFileSync(join(DIR, f), "utf8"));
-  // Supabase da permisos de tabla a "authenticated"; lo que filtra es la seguridad por fila.
-  await db.exec(`grant usage on schema public to authenticated, anon; grant all on all tables in schema public to authenticated;`);
+  if (ESQ === "public") {
+    const archivos = readdirSync(DIR).filter((f) => /^sql_(schema_migraciones|\d{3}_.*)\.sql$/.test(f)).sort((a, b) => (a.startsWith("sql_schema") ? -1 : b.startsWith("sql_schema") ? 1 : a.localeCompare(b)));
+    for (const f of archivos) await db.exec(readFileSync(join(DIR, f), "utf8"));
+    // Supabase da permisos de tabla a "authenticated"; lo que filtra es la seguridad por fila.
+    await db.exec(`grant usage on schema public to authenticated, anon; grant all on all tables in schema public to authenticated;`);
+  } else {
+    // Otras apps del mismo proyecto, con tablas y funciones de nombres iguales en "public".
+    await db.exec(`
+      create table public.empresas (id uuid primary key, nombre text);
+      create table public.perfiles (id uuid primary key, nombre text, empresa_id uuid);
+      create table public.propiedades (id uuid primary key);
+      create function public.mi_empresa_id() returns uuid language sql stable as $f$ select null::uuid $f$;
+      grant usage on schema public to authenticated, anon; grant all on all tables in schema public to authenticated;
+    `);
+    await db.exec(armarScript(ESQ));
+    // Como PostgREST cuando el panel pide el esquema propio.
+    await db.exec(`set search_path = ${ESQ}, public`);
+  }
 
   // Dos empresas y su gente.
   await db.exec(`insert into empresas (id, nombre, slug) values ('${A}', 'Inmobiliaria A', 'a'), ('${B}', 'Inmobiliaria B', 'b');`);
@@ -61,6 +81,14 @@ beforeAll(async () => {
 }, 120_000);
 
 afterAll(async () => { await db?.close(); });
+
+describe.runIf(ESQ !== "public")("esquema propio: no toca lo de las otras apps", () => {
+  it("en public quedan solo las tablas y funciones que ya estaban", async () => {
+    expect((await filas(`select table_name from information_schema.tables where table_schema = 'public' order by 1`)).map((r) => r.table_name)).toEqual(["empresas", "perfiles", "propiedades"]);
+    expect((await filas(`select p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' order by 1`)).map((r) => r.proname)).toEqual(["mi_empresa_id"]);
+    expect(await filas(`select id from public.perfiles`)).toEqual([]);
+  });
+});
 
 describe("alta de una empresa", () => {
   it("cada empresa nace con sus motivos de cierre", async () => {
@@ -101,11 +129,11 @@ describe("límite de pedidos", () => {
 describe("estructura: ninguna tabla con empresa queda sin protección", () => {
   it("toda tabla con empresa_id tiene seguridad por fila activada y una política que usa mi_empresa_id()", async () => {
     const tablas = await filas(`select c.relname, c.relrowsecurity from pg_class c join pg_namespace n on n.oid = c.relnamespace
-      where n.nspname = 'public' and c.relkind = 'r' and exists (select 1 from information_schema.columns k where k.table_schema = 'public' and k.table_name = c.relname and k.column_name = 'empresa_id')`);
+      where n.nspname = '${ESQ}' and c.relkind = 'r' and exists (select 1 from information_schema.columns k where k.table_schema = '${ESQ}' and k.table_name = c.relname and k.column_name = 'empresa_id')`);
     expect(tablas.length).toBeGreaterThan(25);
     for (const t of tablas) {
       expect(t.relrowsecurity, `${t.relname} sin seguridad por fila`).toBe(true);
-      const pols = await filas(`select qual, with_check from pg_policies where schemaname = 'public' and tablename = '${t.relname}'`);
+      const pols = await filas(`select qual, with_check from pg_policies where schemaname = '${ESQ}' and tablename = '${t.relname}'`);
       // soporte_accesos es de la plataforma: con la seguridad activada y SIN políticas nadie la toca desde el navegador.
       if (t.relname === "soporte_accesos") { expect(pols.length).toBe(0); continue; }
       expect(pols.length, `${t.relname} sin políticas`).toBeGreaterThan(0);
@@ -114,13 +142,13 @@ describe("estructura: ninguna tabla con empresa queda sin protección", () => {
   });
 
   it("la lista de tablas que el servidor ata a la empresa (lib/empresa/db.ts) coincide con la base", async () => {
-    const enBase = await filas(`select distinct table_name from information_schema.columns where table_schema = 'public' and column_name = 'empresa_id' and table_name <> 'soporte_accesos' order by 1`);
+    const enBase = await filas(`select distinct table_name from information_schema.columns where table_schema = '${ESQ}' and column_name = 'empresa_id' and table_name <> 'soporte_accesos' order by 1`);
     expect(enBase.map((r) => r.table_name as string)).toEqual([...TABLAS_DE_EMPRESA].sort());
   });
 
   it("las únicas tablas sin empresa_id son las de la plataforma", async () => {
     const sin = await filas(`select c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace
-      where n.nspname = 'public' and c.relkind = 'r' and not exists (select 1 from information_schema.columns k where k.table_schema = 'public' and k.table_name = c.relname and k.column_name = 'empresa_id') order by 1`);
+      where n.nspname = '${ESQ}' and c.relkind = 'r' and not exists (select 1 from information_schema.columns k where k.table_schema = '${ESQ}' and k.table_name = c.relname and k.column_name = 'empresa_id') order by 1`);
     expect(sin.map((r) => r.relname)).toEqual(["empresas", "rate_limits", "schema_migraciones", "superadmins"]);
   });
 
@@ -149,7 +177,7 @@ describe("cada empresa ve y toca solo lo suyo", () => {
 
   it("un asesor de A solo ve filas de A en todas las tablas", async () => {
     await como(U.asesorA1, async () => {
-      const tablas = await filas(`select table_name from information_schema.columns where table_schema = 'public' and column_name = 'empresa_id' order by 1`);
+      const tablas = await filas(`select table_name from information_schema.columns where table_schema = '${ESQ}' and column_name = 'empresa_id' order by 1`);
       for (const { table_name } of tablas) {
         const r = await uno(`select count(*)::int as n from ${table_name} where empresa_id is distinct from '${A}'`);
         expect(r.n, `${table_name} deja ver filas de otra empresa`).toBe(0);

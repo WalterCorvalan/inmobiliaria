@@ -4,10 +4,12 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { dentroDeEmpresa } from "@/lib/empresa/db";
+import { DB } from "@/lib/supabase/esquema";
 
 export async function clienteDeSesion() {
   const cookieStore = await cookies();
   return createServerClient(process.env.NEXT_PUBLIC_SUPABASE2_URL!, process.env.NEXT_PUBLIC_SUPABASE2_PUBLISHABLE_KEY!, {
+    db: DB,
     cookies: { getAll: () => cookieStore.getAll() },
   });
 }

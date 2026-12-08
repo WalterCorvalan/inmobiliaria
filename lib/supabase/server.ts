@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { DB } from "@/lib/supabase/esquema";
 import { cache } from "react";
 import { esModoDemo } from "@/lib/demo/modo";
 import { crearClienteDemo } from "@/lib/demo/cliente";
@@ -13,6 +14,7 @@ async function crearCliente() {
     process.env.NEXT_PUBLIC_SUPABASE2_URL!,
     process.env.NEXT_PUBLIC_SUPABASE2_PUBLISHABLE_KEY!,
     {
+      db: DB,
       cookies: {
         getAll: () => cookieStore.getAll(),
         setAll: (cookiesToSet) => {
