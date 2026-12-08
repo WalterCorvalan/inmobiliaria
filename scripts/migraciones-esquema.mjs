@@ -38,6 +38,7 @@ export function armarScript(esquema, archivos = archivosMigraciones()) {
     `grant all on all tables in schema ${esquema} to authenticated, service_role;`,
     `grant all on all sequences in schema ${esquema} to authenticated, service_role;`,
     `revoke all on ${esquema}.schema_migraciones from authenticated;`,
+    `alter table ${esquema}.schema_migraciones enable row level security;`,
     `alter default privileges in schema ${esquema} grant all on tables to authenticated, service_role;`,
     `alter default privileges in schema ${esquema} grant all on sequences to authenticated, service_role;`,
     `reset search_path;`,
