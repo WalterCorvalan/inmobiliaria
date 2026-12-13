@@ -2,7 +2,7 @@
 
 Si abrís este proyecto desde un chat nuevo, **leé este archivo entero antes de tocar nada**. Resume la idea, lo que se decidió, cómo está construido, en qué estado está y cómo seguir. Es la puerta de entrada; el detalle está en los demás archivos de `docs/` (mapa al final).
 
-Última actualización: 7/12/2026.
+Última actualización: 13/12/2026.
 
 ## 1. Quién es Walter y cómo hay que hablarle
 
@@ -101,6 +101,8 @@ Resumen; el detalle está en `manual-de-arranque.md`.
 **Actualización 7/12/2026 (alquileres):** pantalla Alquileres (`/panel/alquileres`, Pro) con los contratos, los ajustes por IPC que tocan (monto nuevo calculado con la serie del INDEC) y el aviso por WhatsApp al inquilino y al dueño. Antes de usarla con una base real, Walter corre `migraciones/sql_016_alquileres.sql`. Si la API del INDEC (datos.gob.ar) no contesta, se usa la tabla de `lib/alquileres/ipc.ts`: sumar el dato de cada mes ahí. Detalle en `decisiones.md`.
 
 **Actualización 8/12/2026 (base real creada):** la base de Inmobiliaria ya existe en el proyecto de Supabase **appsya** (organización MicroApps), en el esquema `inmobiliaria` (49 tablas, todas con seguridad por fila, migraciones 001 a 016 corridas; `inmobiliaria` agregado a "Exposed schemas" sin sacar los de las otras apps). Una sola base para todas las inmobiliarias: cada una es una fila de `empresas`. Para que el panel la use hay que cargar en Cloudflare `NEXT_PUBLIC_SUPABASE2_URL`, `NEXT_PUBLIC_SUPABASE2_PUBLISHABLE_KEY`, `SUPABASE2_SERVICE_ROLE_KEY` y `NEXT_PUBLIC_SUPABASE2_SCHEMA=inmobiliaria`; ojo: con eso la demo deja de ser demo (conviene un Worker aparte para la demo). Cada migración nueva se corre en appsya con `node scripts/migraciones-esquema.mjs inmobiliaria sql_0NN_nombre.sql` (la pasa al esquema).
+
+**Actualización 13/12/2026 (fase 2 publicada):** alta sola en `/registro` (la inmobiliaria crea su cuenta separada de las demás, con 14 días de prueba, variable `DIAS_PRUEBA`), franja de prueba en el panel y "Tu plan" en Planes (el pago con Mercado Pago queda apagado hasta tener el token). La demo pública sigue con datos de ejemplo aunque la base esté conectada: `/demo/panel` deja una cookie solo en ese navegador; el login y `/registro` la borran. Migración `sql_017_plan_y_prueba.sql` corrida en appsya. Básico $ 79.900, Pro $ 149.900. En Cloudflare quedaron `NEXT_PUBLIC_SUPABASE2_URL`, `NEXT_PUBLIC_SUPABASE2_SCHEMA` (runtime y compilación), `NEXT_PUBLIC_SUPABASE2_PUBLISHABLE_KEY` (compilación) y `SUPABASE2_SERVICE_ROLE_KEY` (secreto). Falta: `ENCRYPTION_KEY` y `CRON_SECRET` para conectar canales y tareas.
 
 **NUNCA se probó contra un Supabase real ni contra Meta real.** La base se probó en memoria. Hasta que eso pase, la guía de canales y el manual figuran como "sin probar".
 
