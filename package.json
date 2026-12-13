@@ -12,7 +12,8 @@
     "lint:baseline": "node scripts/lint-baseline.mjs",
     "check:migraciones": "node scripts/check-migraciones.mjs",
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
-    "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy"
+    "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
+    "postinstall": "node scripts/arreglar-cookie.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.115.0",
