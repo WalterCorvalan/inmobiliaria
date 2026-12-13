@@ -3,7 +3,7 @@ import { FUNCIONES, MODULOS_PRO, PLANES, moduloEnPlan, precioTexto } from "./pla
 
 describe("planes", () => {
   it("precios aprobados, en pesos", () => {
-    expect(PLANES.basico.precioMensual).toBe(59900);
+    expect(PLANES.basico.precioMensual).toBe(79900);
     expect(PLANES.pro.precioMensual).toBe(149900);
     expect(precioTexto(149900)).toBe("$ 149.900");
   });

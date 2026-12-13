@@ -1,5 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
-import { esModoDemo } from "@/lib/demo/modo";
+import { esDemoDelPedido } from "@/lib/demo/modoPedido";
 import { obtenerIndicesIpc } from "@/lib/alquileres/ipcServidor";
 import { hoyAR, type Ajuste, type Contrato } from "@/lib/alquileres/alquileres";
 import AlquileresClient, { type PropiedadAlquiler } from "./AlquileresClient";
@@ -11,7 +11,7 @@ export const metadata = { title: "Alquileres | Inmobiliaria CRM" };
 export default async function AlquileresPage({ searchParams }: { searchParams: Promise<{ contrato?: string; nuevo?: string; propiedad?: string }> }) {
   const q = await searchParams;
   const supabase = await createClient();
-  const demo = esModoDemo();
+  const demo = await esDemoDelPedido();
   const { data: { user } } = await supabase.auth.getUser();
   const [contratos, ajustes, { data: propiedades }, { data: perfiles }, { data: marca }, ipc] = await Promise.all([
     supabase.from("contratos_alquiler").select("*").order("inicio", { ascending: false }).limit(500),

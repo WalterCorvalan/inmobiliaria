@@ -1,6 +1,8 @@
 import IconoPanel from "@/components/panel/IconoPanel";
 import { FUNCIONES, PLANES, precioTexto, type Funcion, type Plan } from "@/lib/planes";
-import { esModoDemo } from "@/lib/demo/modo";
+import { esDemoDelPedido } from "@/lib/demo/modoPedido";
+import { createClient } from "@/lib/supabase/server";
+import { estadoDelPlan, type EstadoPlan } from "@/lib/registro/alta";
 
 export const metadata = { title: "Planes | Inmobiliaria CRM" };
 
@@ -11,8 +13,14 @@ const DESTACADOS: Record<Plan, string[]> = {
   pro: ["Todo lo del Básico", "Instagram, Messenger y chat de la web", "Seguimiento con tareas y embudo", "Finanzas en dólares y pesos", "Hasta 6 asesores y varias oficinas"],
 };
 
-export default function PlanesPage() {
-  const demo = esModoDemo();
+export default async function PlanesPage() {
+  const demo = await esDemoDelPedido();
+  // Plan de esta inmobiliaria (fase 2). En la demo, o si la base todavía no tiene las columnas, no se muestra.
+  let mio: EstadoPlan | null = null;
+  if (!demo) {
+    const { data, error } = await (await createClient()).from("empresas").select("plan, prueba_hasta, pago_estado").maybeSingle();
+    if (!error && data) mio = estadoDelPlan(data as { plan?: string; prueba_hasta?: string | null; pago_estado?: string });
+  }
   const grupos = [...new Set(FUNCIONES.map((f) => f.grupo))];
   return (
     <div className="im-page">
@@ -22,6 +30,26 @@ export default function PlanesPage() {
           <p>{demo ? "En la demo estás viendo el plan Pro completo. Esto es lo que cambia con el Básico." : "Qué trae cada plan. Abono mensual fijo, sin comisión por operación."}</p>
         </div>
       </div>
+
+      {mio && (
+        <section className="flex flex-col gap-3 rounded-xl border border-[#E7E9EE] bg-white p-5 shadow-[0_1px_2px_rgba(16,24,40,0.04)] sm:flex-row sm:items-center dark:border-white/[0.08] dark:bg-[#131316]">
+          <div className="min-w-0 flex-1">
+            <p className="text-[12px] font-semibold uppercase tracking-wide text-slate-400">Tu plan</p>
+            <p className="mt-1 text-[17px] font-semibold text-slate-900 dark:text-white">
+              {PLANES[mio.plan].nombre} · {precioTexto(PLANES[mio.plan].precioMensual)} por mes
+            </p>
+            <p className="mt-0.5 text-[13px] text-slate-500 dark:text-slate-400">
+              {mio.estado === "activo" ? "Activo." : mio.estado === "prueba" ? `Prueba gratis: ${mio.diasRestantes === 1 ? "queda 1 día" : `quedan ${mio.diasRestantes} días`}.` : "Terminó la prueba gratis."}
+            </p>
+          </div>
+          {mio.estado !== "activo" && (
+            <div className="sm:text-right">
+              <button type="button" disabled className="rounded-lg bg-slate-200 px-4 py-2.5 text-[13.5px] font-semibold text-slate-500 cursor-not-allowed dark:bg-white/10 dark:text-slate-400">Pagar con Mercado Pago</button>
+              <p className="mt-1 text-[11.5px] text-slate-400">El pago en línea se habilita muy pronto. Mientras tanto, seguí usando todo.</p>
+            </div>
+          )}
+        </section>
+      )}
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {(["basico", "pro"] as Plan[]).map((id) => {

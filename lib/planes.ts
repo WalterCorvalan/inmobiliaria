@@ -1,11 +1,11 @@
-// Planes Básico y Pro (precios aprobados por Walter el 23/11/2026, solo en pesos y abono mensual fijo, nunca comisión por
+// Planes Básico y Pro (precios aprobados por Walter: $ 79.900 y $ 149.900 por mes, solo en pesos y abono mensual fijo, nunca comisión por
 // operación). Por ahora es informativo: la demo muestra todo (como el Pro) y marca con "Pro" lo que no trae el Básico. Que el
 // panel apague de verdad lo del Pro según el plan de cada inmobiliaria queda para la fase 2 (cuando se cobre la suscripción).
 
 export type Plan = "basico" | "pro";
 
 export const PLANES: Record<Plan, { nombre: string; precioMensual: number; para: string; vendedores: number }> = {
-  basico: { nombre: "Básico", precioMensual: 59_900, para: "Para arrancar: WhatsApp, propiedades y visitas", vendedores: 2 },
+  basico: { nombre: "Básico", precioMensual: 79_900, para: "Para arrancar: WhatsApp, propiedades y visitas", vendedores: 2 },
   pro: { nombre: "Pro", precioMensual: 149_900, para: "Todos los canales, la plata y más asesores", vendedores: 6 },
 };
 
@@ -34,7 +34,7 @@ export function moduloEnPlan(modulo: string | undefined, plan: Plan): boolean {
   return plan === "pro" || !modulo || !MODULOS_PRO.has(modulo);
 }
 
-/** "$ 59.900" */
+/** "$ 79.900" */
 export function precioTexto(n: number): string {
   return `$ ${new Intl.NumberFormat("es-AR", { maximumFractionDigits: 0 }).format(n)}`;
 }

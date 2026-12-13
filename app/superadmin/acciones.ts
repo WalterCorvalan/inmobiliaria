@@ -41,7 +41,7 @@ export async function crearEmpresa(_previo: ResultadoAlta | null, form: FormData
 
   const pasos = await Promise.all([
     db.from("perfiles").insert({ id: creado.user.id, empresa_id: empresa.id, nombre: duenoNombre, roles: ["admin"], activo: true }),
-    db.from("configuracion_empresa").insert({ empresa_id: empresa.id, branding_nombre: nombre }),
+    db.from("configuracion_empresa").upsert({ empresa_id: empresa.id, branding_nombre: nombre }, { onConflict: "empresa_id" }), // la base ya la crea al dar de alta la empresa
     db.from("whatsapp_memoria").insert(memoriaInicial(nombre).map((f, i) => ({ ...f, orden: i, empresa_id: empresa.id }))),
   ]);
   const fallo = pasos.find((p) => p.error);

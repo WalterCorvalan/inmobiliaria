@@ -24,7 +24,7 @@ import { etiquetaOrigen } from "@/lib/panel/origenesCliente";
 import SelectorWeb from "@/components/ui/SelectorWeb";
 import FichaLeadsNueva from "@/components/panel/conversaciones/FichaLeadsNueva";
 import { ESTILO_STOCK_MINIMAL } from "../propiedades/estiloStockMinimal";
-import { esModoDemo } from "@/lib/demo/modo";
+import { useModoDemo } from "@/lib/demo/contexto";
 
 interface Perfil { id: string; nombre: string; roles: string[] }
 interface Sucursal { id: string; nombre: string }
@@ -169,7 +169,8 @@ export default function LeadsNuevoClient({ leadsIniciales, vendedores, sucursale
   // Admin y encargado ven todos los leads: arrancan en "Míos" (Walter, 21/10/2026). El vendedor ya ve solo los suyos.
   const veTodos = misRoles.some((r: string) => r === "admin" || r === "director" || r === "encargado");
   // En la demo se ven todos los leads de entrada (con "Mis leads" quedaban 4 de 11 y parecía vacía).
-  const [filtroEstado, setFiltroEstado] = useState(veTodos && !esModoDemo() ? "mios" : "todos");
+  const demo = useModoDemo();
+  const [filtroEstado, setFiltroEstado] = useState(veTodos && !demo ? "mios" : "todos");
   const [filtroOrigen, setFiltroOrigen] = useState<Origen | "todos">("todos");
   const [filtroCanal, setFiltroCanal] = useState("");
   const [filtroSucursal, setFiltroSucursal] = useState("");

@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import { RotateCcw, Send, Sparkles, ChevronLeft, CheckCheck, ArrowRight, Building2, Check } from "lucide-react";
-import Link from "next/link";
 import { MODULOS_DEMO } from "@/lib/demo/modulos";
 import { chatDemo, type RespuestaChatDemo } from "./acciones";
 import ResumenResaltado from "@/components/panel/conversaciones/ResumenResaltado";
@@ -138,9 +137,9 @@ export default function DemoClient({ rubro, canalInicial, negocios, portada }: {
             <button onClick={reiniciar} className="hidden items-center gap-1.5 rounded-full px-3 py-2 text-[13px] font-semibold text-white/70 transition hover:text-white sm:flex">
               <RotateCcw size={14} /> Reiniciar
             </button>
-            <Link href="/panel" className="flex items-center gap-1.5 rounded-full bg-white/10 px-4 py-2 text-[13px] font-semibold ring-1 ring-white/15 transition hover:bg-white/15">
+            <a href="/demo/panel" className="flex items-center gap-1.5 rounded-full bg-white/10 px-4 py-2 text-[13px] font-semibold ring-1 ring-white/15 transition hover:bg-white/15">
               Ver el panel
-            </Link>
+            </a>
           </div>
         </header>
 
@@ -298,20 +297,25 @@ export default function DemoClient({ rubro, canalInicial, negocios, portada }: {
           <p className="mb-2 text-[13px] font-bold uppercase tracking-[0.1em] text-[#C2552D]">El panel</p>
           <h2 className="text-[30px] font-extrabold leading-tight tracking-[-0.03em] sm:text-[38px]">Mirá todo el sistema por dentro.</h2>
           <p className="mt-3 max-w-md text-[15px] leading-relaxed text-slate-500">Además del bot, tu equipo trabaja con estos módulos. Entrá a cualquiera: tiene datos de ejemplo y no hace falta usuario.</p>
-          <Link href="/panel" className="mt-6 inline-flex items-center gap-2 rounded-full bg-slate-900 px-5 py-3 text-[14.5px] font-bold text-white transition hover:bg-slate-800">
-            Abrir el panel de ejemplo <ArrowRight size={16} />
-          </Link>
+          <div className="mt-6 flex flex-wrap items-center gap-3">
+            <a href="/demo/panel" className="inline-flex items-center gap-2 rounded-full bg-slate-900 px-5 py-3 text-[14.5px] font-bold text-white transition hover:bg-slate-800">
+              Abrir el panel de ejemplo <ArrowRight size={16} />
+            </a>
+            <a href="/registro" className="inline-flex items-center gap-2 rounded-full px-5 py-3 text-[14.5px] font-bold text-slate-900 ring-1 ring-slate-300 transition hover:bg-slate-50">
+              Probarlo con mi inmobiliaria
+            </a>
+          </div>
         </div>
         <ul className="divide-y divide-slate-200 overflow-hidden rounded-2xl border border-slate-200 bg-white">
           {MODULOS_DEMO.map((m) => (
             <li key={m.href}>
-              <Link href={m.href} className="group flex items-center gap-4 px-5 py-4 transition hover:bg-slate-50">
+              <a href={`/demo/panel?a=${encodeURIComponent(m.href)}`} className="group flex items-center gap-4 px-5 py-4 transition hover:bg-slate-50">
                 <span className="min-w-0 flex-1">
                   <span className="block text-[15px] font-bold">{m.nombre}</span>
                   <span className="block text-[13.5px] text-slate-500">{m.detalle}</span>
                 </span>
                 <ArrowRight size={17} className="shrink-0 text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-slate-900" />
-              </Link>
+              </a>
             </li>
           ))}
         </ul>
