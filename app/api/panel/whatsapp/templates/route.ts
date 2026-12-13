@@ -5,6 +5,7 @@ import { supabaseEmpresa as supabaseAdmin } from "@/lib/empresa/db";
 import { crearPlantilla, eliminarPlantilla, TemplateError } from "@/lib/panel/whatsappTemplates";
 import { z } from "zod";
 import { conEmpresaDeSesion } from "@/lib/empresa/sesion";
+import { DB } from "@/lib/supabase/esquema";
 
 const CrearSchema = z.object({
   nombre: z.string().trim().min(1).max(100),
@@ -20,7 +21,7 @@ async function requireAdmin() {
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE2_URL!,
     process.env.NEXT_PUBLIC_SUPABASE2_PUBLISHABLE_KEY!,
-    { cookies: { getAll: () => cookieStore.getAll() } }
+    { db: DB, cookies: { getAll: () => cookieStore.getAll() } }
   );
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return null;

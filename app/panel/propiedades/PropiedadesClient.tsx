@@ -48,15 +48,19 @@ const SEGMENTO = "flex items-center gap-1 p-1 rounded-lg bg-white dark:bg-[#111]
 const activoSeg = (si: boolean) => (si ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900" : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5");
 type Vista = "tabla" | "tarjetas";
 
-export default function PropiedadesClient({ iniciales, sucursales, asesores, miId, aviso }: {
-  iniciales: Propiedad[]; sucursales: Opcion[]; asesores: Opcion[]; miId: string; aviso: string | null;
+export default function PropiedadesClient({ iniciales, sucursales, asesores, miId, aviso, abrirId = null }: {
+  iniciales: Propiedad[]; sucursales: Opcion[]; asesores: Opcion[]; miId: string; aviso: string | null; abrirId?: string | null;
 }) {
   const [lista, setLista] = useState<Propiedad[]>(iniciales);
   const [tipo, setTipo] = useState<TipoPropiedad | "todas">("todas");
   const [operacion, setOperacion] = useState<Operacion | "todas">("todas");
   const [estado, setEstado] = useState<EstadoPropiedad | "todas">("todas");
   const [textoBusqueda, setTextoBusqueda] = useState("");
-  const [modal, setModal] = useState<{ propiedad: Propiedad | null } | null>(null);
+  // ?ver=<id> abre esa propiedad (viene de "Qué busca" en la ficha del lead).
+  const [modal, setModal] = useState<{ propiedad: Propiedad | null } | null>(() => {
+    const p = abrirId ? iniciales.find((x) => x.id === abrirId) : null;
+    return p ? { propiedad: p } : null;
+  });
   const [vista, setVista] = useState<Vista>("tabla");
   const [soloSinMovimiento, setSoloSinMovimiento] = useState(false);
   // Hora fija mientras la pantalla está abierta, para contar los días publicada.

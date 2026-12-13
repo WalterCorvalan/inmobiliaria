@@ -1,5 +1,6 @@
 "use client";
 
+import { COLUMNAS_TABLERO } from "@/lib/panel/etapasLead";
 import { useState, useMemo, useEffect } from "react";
 import dynamic from "next/dynamic";
 import AvatarVendedor from "@/components/panel/conversaciones/AvatarVendedor";
@@ -64,8 +65,12 @@ const ESTADO_COLOR: Record<string, string> = {
   calificando: "bg-[#0145F2]/10 text-[#0145F2] dark:bg-[#0145F2]/20 dark:text-sky-300",
   convertido: "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300",
   perdido: "bg-rose-50 text-rose-700 dark:bg-rose-500/10 dark:text-rose-300",
+  visita: "bg-violet-50 text-violet-700 dark:bg-violet-500/10 dark:text-violet-300",
+  negociacion: "bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-300",
+  reservado: "bg-orange-50 text-orange-700 dark:bg-orange-500/10 dark:text-orange-300",
 };
-const ESTADO_LABEL: Record<string, string> = { nuevo: "Nuevo", asignado: "Contactado", calificando: "Interesado", convertido: "Cliente", perdido: "Perdido" };
+// Etapas de venta del rubro (7/12/2026, lib/panel/etapasLead.ts).
+const ESTADO_LABEL: Record<string, string> = { ...Object.fromEntries(COLUMNAS_TABLERO.map((e) => [e.valor, e.etiqueta])), calificando: "Contactado" };
 const CALIFICACION_DOT: Record<string, string> = { caliente: "bg-rose-500", tibio: "bg-amber-500", frio: "bg-slate-300" };
 
 const ORIGEN_ICON: Record<Origen, any> = { whatsapp: IconoWhatsapp, instagram: IconoInstagram, messenger: IconoMessenger, rodi: Bot, manual: User };

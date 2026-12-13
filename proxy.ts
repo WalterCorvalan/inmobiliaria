@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { createServerClient } from '@supabase/ssr'
-import { esModoDemo } from '@/lib/demo/modo'
+import { COOKIE_DEMO, cookieDemoPrendida, esModoDemo } from '@/lib/demo/modo'
+import { DB } from '@/lib/supabase/esquema'
 import { respuestaApiDemo } from '@/lib/demo/apiDemo'
 
 function esRutaPanel(pathname: string) {
@@ -31,6 +32,7 @@ async function proxyPanel(request: NextRequest) {
           );
         },
       },
+      db: DB,
     }
   );
 
@@ -57,7 +59,15 @@ async function proxyPanel(request: NextRequest) {
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   // MODO DEMO (sin base conectada, lib/demo/): el panel se abre sin login y las rutas /api del panel responden de mentira.
-  if (esModoDemo()) {
+  // Con la base real conectada, un visitante que entró por /demo/panel también ve la demo (cookie). Si va al login, sale
+  // de la demo: se borra la cookie y sigue el login normal.
+  const demoVisitante = !esModoDemo() && cookieDemoPrendida(request.cookies.get(COOKIE_DEMO)?.value);
+  if (demoVisitante && pathname === '/panel/login') {
+    const respuesta = NextResponse.next({ request });
+    respuesta.cookies.delete(COOKIE_DEMO);
+    return respuesta;
+  }
+  if (esModoDemo() || demoVisitante) {
     if (pathname.startsWith('/api/')) return respuestaApiDemo(request);
     if (pathname === '/panel/login') {
       const url = request.nextUrl.clone();

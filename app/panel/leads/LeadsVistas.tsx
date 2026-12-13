@@ -1,5 +1,7 @@
 "use client";
 
+import { useRouter } from "next/navigation";
+import { COLUMNAS_TABLERO, etapaDe, textoCambioEtapa } from "@/lib/panel/etapasLead";
 import { useMemo, useState } from "react";
 import { Bot, User, Flame } from "lucide-react";
 import { IconoWhatsapp, IconoInstagram, IconoMessenger } from "@/components/ui/IconosCanales";
@@ -17,7 +19,7 @@ import SelectorWeb from "@/components/ui/SelectorWeb";
 type Origen = "whatsapp" | "instagram" | "messenger" | "rodi" | "manual";
 export interface LeadVista {
   id: string; origen: Origen; nombre: string; vendedor_id: string | null; calificacion: string | null; estado_lead: string;
-  canal_origen: string | null; created_at: string; esBasuraFinal: boolean; sinRespuesta: boolean;
+  canal_origen: string | null; created_at: string; esBasuraFinal: boolean; sinRespuesta: boolean; telefono?: string | null;
 }
 interface Perfil { id: string; nombre: string }
 
@@ -29,13 +31,8 @@ const ORIGEN_COLOR: Record<Origen, string> = { whatsapp: "text-[#25D366]", insta
 const ORIGEN_BARRA: Record<Origen, string> = { whatsapp: "bg-emerald-500", instagram: "bg-pink-500", messenger: "bg-blue-500", rodi: "bg-indigo-500", manual: "bg-slate-400" };
 const CALIFICACION_DOT: Record<string, string> = { caliente: "bg-rose-500", tibio: "bg-amber-500", frio: "bg-slate-300" };
 
-const COLUMNAS: { estado: string; label: string; color: string }[] = [
-  { estado: "nuevo", label: "Nuevos", color: "border-t-sky-400" },
-  { estado: "asignado", label: "Contactados", color: "border-t-indigo-400" },
-  { estado: "calificando", label: "Interesados", color: "border-t-amber-400" },
-  { estado: "convertido", label: "Clientes", color: "border-t-emerald-500" },
-  { estado: "perdido", label: "Perdidos", color: "border-t-rose-400" },
-];
+// Etapas de venta del rubro (7/12/2026): Nuevo, Contactado, Visita, Negociación, Reservado, Cerrado y Descartado (lib/panel/etapasLead.ts).
+const COLUMNAS: { estado: string; label: string; color: string }[] = COLUMNAS_TABLERO.map((e) => ({ estado: e.valor, label: e.plural, color: e.borde }));
 
 // Día de Argentina (UTC-3) de una fecha ISO, como "AAAA-MM-DD".
 const diaAR = (ms: number) => new Date(ms - 3 * 3600000).toISOString().slice(0, 10);
@@ -49,6 +46,7 @@ export function PipelineLeads({ leads, vendedores, miId, onAbrir, onMovido }: {
   onAbrir: (id: string, origen: Origen) => void;
   onMovido: (id: string, patch: { estado_lead: string }) => void;
 }) {
+  const router = useRouter();
   const [arrastrando, setArrastrando] = useState<string | null>(null);
   const [columnaSobre, setColumnaSobre] = useState<string | null>(null);
   const [moviendoId, setMoviendoId] = useState<string | null>(null);
@@ -58,27 +56,28 @@ export function PipelineLeads({ leads, vendedores, miId, onAbrir, onMovido }: {
   const porColumna = useMemo(() => {
     const m: Record<string, LeadVista[]> = {};
     COLUMNAS.forEach((c) => { m[c.estado] = []; });
-    leads.filter((l) => !l.esBasuraFinal).forEach((l) => { (m[l.estado_lead] || m.nuevo).push(l); });
+    leads.filter((l) => !l.esBasuraFinal).forEach((l) => { (m[etapaDe(l.estado_lead)] || m.nuevo).push(l); });
     return m;
   }, [leads]);
 
   const mover = async (lead: LeadVista, estado: string) => {
-    if (estado === lead.estado_lead) return;
+    if (estado === etapaDe(lead.estado_lead)) return;
     // Perdido pide elegir un motivo de cierre: eso se hace en el detalle del lead.
     if (estado === "perdido") { avisar("Para marcarlo como perdido hay que elegir un motivo. Te abro el lead."); onAbrir(lead.id, lead.origen); return; }
     setMoviendoId(lead.id);
     const { error } = await supabase2.from(TABLA_POR_ORIGEN[lead.origen]).update({ estado_lead: estado }).eq("id", lead.id);
     if (error) { avisar("No se pudo mover el lead."); setMoviendoId(null); return; }
-    const etiqueta = COLUMNAS.find((c) => c.estado === estado)?.label || estado;
-    await supabase2.from("eventos_lead").insert({ [FK_POR_ORIGEN[lead.origen]]: lead.id, tipo: "estado", descripcion: `Estado cambiado a "${etiqueta}" (desde el tablero)`, creado_por: miId });
+    await supabase2.from("eventos_lead").insert({ [FK_POR_ORIGEN[lead.origen]]: lead.id, tipo: "estado", descripcion: textoCambioEtapa(lead.estado_lead, estado, "desde el tablero"), creado_por: miId });
     onMovido(lead.id, { estado_lead: estado });
     setMoviendoId(null);
+    // Reservado: se abre la reserva ya armada con el cliente; al guardarla, la propiedad pasa a Reservada.
+    if (estado === "reservado") router.push(`/panel/reservas?nueva=1&cliente=${encodeURIComponent(lead.nombre || "")}&tel=${encodeURIComponent(lead.telefono || "")}`);
   };
 
   return (
     <div className="flex-1 min-h-0 overflow-auto p-3 sm:p-4">
       <p className="text-[11px] text-slate-400 mb-3">Arrastrá un lead a otra columna para cambiar su estado (en el celular, usá el selector de la tarjeta). Los leads basura no aparecen acá.</p>
-      <div className="flex gap-3 min-w-max md:min-w-0 md:grid md:grid-cols-5 items-start">
+      <div className="flex gap-2.5 min-w-max xl:min-w-0 xl:grid xl:grid-cols-7 items-start">
         {COLUMNAS.map((col, indiceCol) => {
           const lista = porColumna[col.estado];
           const limite = verTodos[col.estado] ? lista.length : 40;
@@ -96,7 +95,7 @@ export function PipelineLeads({ leads, vendedores, miId, onAbrir, onMovido }: {
                 setArrastrando(null);
                 if (lead) mover(lead, col.estado);
               }}
-              className={`w-[260px] md:w-auto shrink-0 md:shrink rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/10 border-t-4 ${col.color} ${columnaSobre === col.estado ? "ring-2 ring-sky-300 dark:ring-sky-500/50" : ""}`}
+              className={`w-[240px] xl:w-auto xl:min-w-0 shrink-0 xl:shrink rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/10 border-t-4 ${col.color} ${columnaSobre === col.estado ? "ring-2 ring-sky-300 dark:ring-sky-500/50" : ""}`}
             >
               <div className="px-3 py-2 flex items-center justify-between">
                 <p className="text-xs font-black uppercase tracking-wide text-slate-600 dark:text-slate-300">{col.label}</p>
@@ -120,9 +119,9 @@ export function PipelineLeads({ leads, vendedores, miId, onAbrir, onMovido }: {
                         {l.sinRespuesta && <Flame className="w-3.5 h-3.5 text-rose-500 shrink-0" />}
                         <span className={`w-2 h-2 rounded-full shrink-0 ${CALIFICACION_DOT[l.calificacion || ""] || "bg-slate-200 dark:bg-white/20"}`} title={l.calificacion || "Sin calificar"} />
                       </div>
-                      <div className="flex items-center justify-between gap-2 mt-1.5">
+                      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 mt-1.5">
                         <span className="text-[11px] text-slate-500 dark:text-slate-400 truncate">{nombreVendedor(l.vendedor_id)}</span>
-                        <div className="shrink-0" onClick={(e) => e.stopPropagation()}><SelectorWeb ariaLabel="Mover a otra columna" valor={l.estado_lead} onCambio={(v) => mover(l, v)} deshabilitado={moviendoId === l.id} claseBoton="text-[10px] bg-slate-50 dark:bg-white/10 border border-slate-200 dark:border-white/10 rounded px-1 py-0.5 outline-none" claseFlecha="w-3 h-3" opciones={COLUMNAS.map((c) => ({ valor: c.estado, etiqueta: c.label }))} /></div>
+                        <div className="shrink-0" onClick={(e) => e.stopPropagation()}><SelectorWeb ariaLabel="Mover a otra columna" valor={etapaDe(l.estado_lead)} onCambio={(v) => mover(l, v)} deshabilitado={moviendoId === l.id} claseBoton="text-[10px] bg-slate-50 dark:bg-white/10 border border-slate-200 dark:border-white/10 rounded px-1 py-0.5 outline-none" claseFlecha="w-3 h-3" opciones={COLUMNAS.map((c) => ({ valor: c.estado, etiqueta: c.label }))} /></div>
                       </div>
                     </div>
                   );
@@ -245,11 +244,12 @@ export function RankingLeads({ leads, vendedores }: { leads: LeadVista[]; vended
     leads.filter((l) => !l.esBasuraFinal).forEach((l) => {
       const f = get(l.vendedor_id);
       f.total += 1;
-      if (l.estado_lead === "nuevo") f.sinContactar += 1;
-      else if (l.estado_lead === "asignado") f.contactados += 1;
-      else if (l.estado_lead === "calificando") f.interesados += 1;
-      else if (l.estado_lead === "convertido") f.clientes += 1;
-      else if (l.estado_lead === "perdido") f.perdidos += 1;
+      const e = etapaDe(l.estado_lead);
+      if (e === "nuevo") f.sinContactar += 1;
+      else if (e === "asignado") f.contactados += 1;
+      else if (e === "visita" || e === "negociacion" || e === "reservado") f.interesados += 1;
+      else if (e === "convertido") f.clientes += 1;
+      else if (e === "perdido") f.perdidos += 1;
       if (l.sinRespuesta) f.sinRespuesta += 1;
     });
     return [...m.values()].sort((a, b) => b.total - a.total);

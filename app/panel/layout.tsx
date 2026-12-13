@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import PanelLayoutClient, { type PanelInicial } from "./PanelLayoutClient";
 import { createClient } from "@/lib/supabase/server";
+import { esDemoDelPedido } from "@/lib/demo/modoPedido";
+import { estadoDelPlan } from "@/lib/registro/alta";
 
 // El layout con toda la UI (sidebar, nav, notificaciones) tiene que ser
 // "use client" -- un client component no puede exportar `metadata` (regla
@@ -30,11 +32,12 @@ export const metadata: Metadata = {
 // Sin sesión (pantalla de login) devuelve null y el cliente se arregla solo, como siempre.
 async function cargarInicial(): Promise<PanelInicial | null> {
   try {
+    const demo = await esDemoDelPedido();
     const supabase = await createClient();
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return null;
 
-    const [{ data: perfil }, config, tema, modo] = await Promise.all([
+    const [{ data: perfil }, config, tema, modo, empresa] = await Promise.all([
       supabase.from("perfiles").select("nombre, roles, activo").eq("id", user.id).maybeSingle(),
       (async () => {
         const completa = await supabase.from("configuracion_empresa").select("branding_nombre, branding_logo_url, branding_color_primario").maybeSingle();
@@ -46,6 +49,8 @@ async function cargarInicial(): Promise<PanelInicial | null> {
       supabase.from("perfiles").select("tema_oscuro").eq("id", user.id).maybeSingle(),
       // Modo oscuro prendido o apagado (27/10/2026). Si la columna todavía no existe, decide el navegador como antes.
       supabase.from("perfiles").select("modo_oscuro").eq("id", user.id).maybeSingle(),
+      // Plan y prueba gratis (fase 2). Si las columnas todavía no existen, no se muestra la franja.
+      demo ? Promise.resolve({ data: null, error: null }) : supabase.from("empresas").select("plan, prueba_hasta, pago_estado").maybeSingle(),
     ]);
     if (!perfil) return null;
 
@@ -60,6 +65,8 @@ async function cargarInicial(): Promise<PanelInicial | null> {
       branding: { nombre: c?.branding_nombre || null, logoUrl: c?.branding_logo_url || null, color: c?.branding_color_primario || null },
       temaOscuro: tema.error ? null : ((tema.data as { tema_oscuro?: string } | null)?.tema_oscuro ?? null),
       modoOscuro: modo.error ? null : ((modo.data as { modo_oscuro?: boolean | null } | null)?.modo_oscuro ?? null),
+      demo,
+      plan: empresa.error || !empresa.data ? null : estadoDelPlan(empresa.data as { plan?: string; prueba_hasta?: string | null; pago_estado?: string }),
     };
   } catch {
     return null; // ante cualquier falla, el cliente carga todo como antes

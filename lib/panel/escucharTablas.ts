@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { ESQUEMA } from "@/lib/supabase/esquema";
 
 // Escucha cambios de varias tablas en tiempo real, con un canal por tabla.
 //
@@ -12,7 +13,7 @@ export function escucharTablas(cliente: SupabaseClient, tablas: string[], alCamb
   const canales = tablas.map((tabla) =>
     cliente
       .channel(`${prefijo}-${tabla}-${sufijo}`)
-      .on("postgres_changes", { event: "*", schema: "public", table: tabla }, alCambiar)
+      .on("postgres_changes", { event: "*", schema: ESQUEMA, table: tabla }, alCambiar)
       .subscribe((estado) => {
         if (estado === "CHANNEL_ERROR") console.warn(`Tiempo real: la tabla ${tabla} no avisa sus cambios (¿falta en la publicación supabase_realtime?).`);
       })

@@ -9,10 +9,11 @@
 // Un test (`lib/empresa/db.test.ts`) y el de aislamiento de las migraciones mantienen esta lista al día.
 import { AsyncLocalStorage } from "node:async_hooks";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { DB } from "@/lib/supabase/esquema";
 
 // Tablas con empresa_id (todas las de las migraciones menos empresas, superadmins y soporte_accesos).
 export const TABLAS_DE_EMPRESA: ReadonlySet<string> = new Set([
-  "alertas", "chats_vistos", "clientes", "configuracion_empresa", "consultas_credito", "disponibilidad_vendedor", "espacio_notif_prefs", "eventos_lead",
+  "ajustes_alquiler", "alertas", "busquedas_lead", "chats_vistos", "clientes", "configuracion_empresa", "consultas_credito", "contratos_alquiler", "disponibilidad_vendedor", "espacio_notif_prefs", "eventos_lead",
   "instagram_automatizaciones_comentarios", "instagram_configuracion", "instagram_contactos", "instagram_conversaciones", "instagram_mensajes",
   "lead_ronda_turnos", "leads_manuales", "logs_errores", "messenger_configuracion", "messenger_contactos", "messenger_conversaciones",
   "messenger_mensajes", "motivos_cierre", "movimientos", "operaciones", "perfiles", "propiedad_fotos", "propiedades", "push_subscriptions", "reservas", "rodi_conversaciones", "rodi_mensajes", "sucursales", "tareas_lead",
@@ -31,7 +32,7 @@ type Fila = Record<string, unknown>;
 let base: SupabaseClient | null = null;
 /** Cliente de servicio SIN atar a una empresa. Solo para buscar la empresa (por token, slug o sesión) y para recorrer todas. */
 export function clienteServicio(): SupabaseClient {
-  if (!base) base = createClient(process.env.NEXT_PUBLIC_SUPABASE2_URL!, process.env.SUPABASE2_SERVICE_ROLE_KEY!);
+  if (!base) base = createClient(process.env.NEXT_PUBLIC_SUPABASE2_URL!, process.env.SUPABASE2_SERVICE_ROLE_KEY!, { db: DB });
   return base;
 }
 

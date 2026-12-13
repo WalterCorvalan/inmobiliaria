@@ -1,5 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
-import { esModoDemo } from "@/lib/demo/modo";
+import { esDemoDelPedido } from "@/lib/demo/modoPedido";
 import type { Propiedad } from "@/lib/propiedades/propiedades";
 import CreditoClient, { type ConsultaCredito } from "./CreditoClient";
 
@@ -20,7 +20,7 @@ export default async function CreditoPage({ searchParams }: { searchParams: Prom
   const enVenta = ((propiedades as unknown as Propiedad[] | null) ?? []).filter((p) => p.moneda === "USD" && (p.estado === "disponible" || p.estado === "reservada") && ["departamento", "casa", "ph"].includes(p.tipo ?? ""));
   // Solo vivienda: el hipotecario UVA es para casa, departamento o PH (no para lotes ni locales).
   return (
-    <CreditoClient iniciales={(consultas.data as ConsultaCredito[] | null) ?? []} propiedades={enVenta} asesores={perfiles ?? []} miId={user?.id ?? ""} aviso={aviso} esDemo={esModoDemo()}
+    <CreditoClient iniciales={(consultas.data as ConsultaCredito[] | null) ?? []} propiedades={enVenta} asesores={perfiles ?? []} miId={user?.id ?? ""} aviso={aviso} esDemo={await esDemoDelPedido()}
       prefijado={{ nombre: (q.nombre ?? "").slice(0, 120), tel: (q.tel ?? "").slice(0, 30), leadOrigen: q.lead_origen ?? null, leadId: q.lead_id ?? null, propiedadId: q.propiedad ?? null }} />
   );
 }

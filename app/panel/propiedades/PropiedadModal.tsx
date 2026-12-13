@@ -2,8 +2,11 @@
 
 import { useState } from "react";
 import { X } from "lucide-react";
+import Link from "next/link";
+import IconoPanel from "@/components/panel/IconoPanel";
 import { supabase2 } from "@/lib/supabase/client";
 import Segmento from "@/components/inmo/Segmento";
+import InteresadosPropiedad from "@/components/panel/busqueda/InteresadosPropiedad";
 import FotosEditor from "./FotosEditor";
 import {
   ESTADOS, ESTADO_LABEL, MONEDAS, OPERACIONES, OPERACION_LABEL, PERIODOS, PERIODO_LABEL, TIPOS, TIPO_LABEL, cambiosDeFotos, fotosOrdenadas,
@@ -113,6 +116,14 @@ export default function PropiedadModal({ propiedad, sucursales, asesores, miId, 
         {/* Formulario corto (Walter, 26/11/2026: "muy sobrecargado de campos"): arriba lo justo para publicar la propiedad y el
             resto plegado en "Más datos". Nada de lo que se guardaba se perdió. */}
         <div className="im-modal-b">
+          {/* Clientes a los que les sirve (cruce automático, 7/12/2026). Si no hay ninguno, no ocupa lugar. */}
+          {propiedad && <InteresadosPropiedad propiedad={propiedad} />}
+          {/* Alquilada: acceso directo al contrato (alquileres con ajuste por IPC, 7/12/2026). */}
+          {propiedad && propiedad.operacion === "alquiler" && propiedad.estado === "alquilada" && (
+            <div className="im-field full"><Link href={`/panel/alquileres?nuevo=1&propiedad=${propiedad.id}`} className="flex items-center gap-2.5 rounded-lg border border-slate-100 dark:border-white/[0.08] px-3 py-2.5 text-[13px] font-semibold text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-white/[0.04]">
+              <IconoPanel src="/icons/panel/convenio.png" alt="" className="w-5 h-5" />Cargar el contrato para que el panel avise cada ajuste<span className="ml-auto text-slate-400">→</span>
+            </Link></div>
+          )}
           <div className="im-field full">
             <span className="im-label">Operación</span>
             <Segmento valor={operacion} opciones={OPERACIONES.map((o) => [o, OPERACION_LABEL[o]])} onCambio={(v) => setOperacion(v as Operacion)} etiqueta="Operación" />

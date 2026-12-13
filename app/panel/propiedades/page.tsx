@@ -2,7 +2,8 @@ import { createClient } from "@/lib/supabase/server";
 import PropiedadesClient from "./PropiedadesClient";
 import type { Propiedad } from "@/lib/propiedades/propiedades";
 
-export default async function PropiedadesPage() {
+export default async function PropiedadesPage({ searchParams }: { searchParams: Promise<{ ver?: string }> }) {
+  const { ver } = await searchParams;
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
 
@@ -23,6 +24,7 @@ export default async function PropiedadesPage() {
       asesores={asesores ?? []}
       miId={user?.id ?? ""}
       aviso={aviso}
+      abrirId={ver ?? null}
     />
   );
 }

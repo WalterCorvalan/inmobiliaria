@@ -1,7 +1,8 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { DB } from "@/lib/supabase/esquema";
 import { cache } from "react";
-import { esModoDemo } from "@/lib/demo/modo";
+import { esDemoDelPedido } from "@/lib/demo/modoPedido";
 import { crearClienteDemo } from "@/lib/demo/cliente";
 
 // Server client de la DB de panel-v2 — mismo patrón que lib/supabase/server.ts
@@ -13,6 +14,7 @@ async function crearCliente() {
     process.env.NEXT_PUBLIC_SUPABASE2_URL!,
     process.env.NEXT_PUBLIC_SUPABASE2_PUBLISHABLE_KEY!,
     {
+      db: DB,
       cookies: {
         getAll: () => cookieStore.getAll(),
         setAll: (cookiesToSet) => {
@@ -36,8 +38,9 @@ async function crearCliente() {
 const usuarioDelPedido = cache(async () => (await crearCliente()).auth.getUser());
 
 export async function createClient(): Promise<Awaited<ReturnType<typeof crearCliente>>> {
-  // MODO DEMO (sin base conectada): cada pedido arranca con los datos de ejemplo limpios (lib/demo/).
-  if (esModoDemo()) return crearClienteDemo();
+  // MODO DEMO (sin base conectada, o un visitante que entró por /demo/panel): cada pedido arranca con los datos de
+  // ejemplo limpios (lib/demo/).
+  if (await esDemoDelPedido()) return crearClienteDemo();
   const cliente = await crearCliente();
   const getUserOriginal = cliente.auth.getUser.bind(cliente.auth);
   cliente.auth.getUser = ((jwt?: string) => (jwt ? getUserOriginal(jwt) : usuarioDelPedido())) as typeof cliente.auth.getUser;

@@ -1,3 +1,4 @@
+import { ESTADOS_QUE_PISA_EL_SISTEMA } from "@/lib/panel/etapasLead";
 import { randomUUID } from "crypto";
 import { extensionDeArchivo, resolverAdjuntoMeta } from "@/lib/panel/adjuntosMeta";
 import { isAiConfiguredV2 } from "@/lib/ai/indexV2";
@@ -330,8 +331,9 @@ async function ejecutarAgente(conversacionId: string, psid: string, mensajeId: s
 
   const estadoSegunCalificacion = calificacion === "caliente" ? "calificando" : undefined;
   const patchConversacion: Record<string, unknown> = { calificacion };
-  if (estadoSegunCalificacion) patchConversacion.estado_lead = estadoSegunCalificacion;
   await supabase.from("messenger_conversaciones").update(patchConversacion).eq("id", conversacionId);
+  // Solo avanza leads que siguen en las primeras etapas: uno en Visita, Negociación, Reservado o Cerrado no vuelve atrás (lib/panel/etapasLead.ts).
+  if (estadoSegunCalificacion) await supabase.from("messenger_conversaciones").update({ estado_lead: estadoSegunCalificacion }).eq("id", conversacionId).in("estado_lead", [...ESTADOS_QUE_PISA_EL_SISTEMA]);
 
   // Nombre, mail, teléfono y CUIL apenas los da (como WhatsApp); el teléfono es el que pide el bot para pasar a WhatsApp.
   await guardarDatosDeContacto(supabase, "messenger", conversacionActual?.contacto_id, datos_detectados);

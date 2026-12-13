@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { DB } from "@/lib/supabase/esquema";
 
 // Rate limiter respaldado en Postgres (tabla + función `rate_limit_check` en
 // migraciones/sql_rate_limit_durable.sql). El conteo por IP vive en la base,
@@ -35,7 +36,7 @@ function clienteAdmin(proyecto: Proyecto) {
   const url = proyecto === "v2" ? process.env.NEXT_PUBLIC_SUPABASE2_URL : process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = proyecto === "v2" ? process.env.SUPABASE2_SERVICE_ROLE_KEY : process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key) return null;
-  return createClient(url, key);
+  return createClient(url, key, proyecto === "v2" ? { db: DB } : undefined);
 }
 
 export async function rateLimit(

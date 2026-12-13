@@ -1,5 +1,6 @@
 "use client";
 
+import { COLUMNAS_TABLERO, etapaDe } from "@/lib/panel/etapasLead";
 import { useState, useMemo, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { supabase2 } from "@/lib/supabase/client";
@@ -11,10 +12,7 @@ interface Perfil { id: string; nombre: string; roles: string[] }
 const ESTADOS: { value: string; label: string }[] = [
   { value: "todos", label: "Todos" },
   { value: "nuevo", label: "Nuevos" },
-  { value: "asignado", label: "Contactados" },
-  { value: "calificando", label: "Interesados" },
-  { value: "convertido", label: "Clientes" },
-  { value: "perdido", label: "Perdidos" },
+  ...COLUMNAS_TABLERO.filter((e) => e.valor !== "nuevo").map((e) => ({ value: e.valor, label: e.plural })),
 ];
 
 const ESTADO_COLOR: Record<string, string> = {
@@ -23,9 +21,13 @@ const ESTADO_COLOR: Record<string, string> = {
   calificando: "bg-indigo-50 text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-300",
   convertido: "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300",
   perdido: "bg-rose-50 text-rose-700 dark:bg-rose-500/10 dark:text-rose-300",
+  visita: "bg-violet-50 text-violet-700 dark:bg-violet-500/10 dark:text-violet-300",
+  negociacion: "bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-300",
+  reservado: "bg-orange-50 text-orange-700 dark:bg-orange-500/10 dark:text-orange-300",
 };
-const ESTADO_LABEL: Record<string, string> = { nuevo: "Nuevo", asignado: "Contactado", calificando: "Interesado", convertido: "Cliente", perdido: "Perdido" };
-const KANBAN_COLS = ["nuevo", "asignado", "calificando", "convertido", "perdido"];
+// Etapas de venta del rubro (7/12/2026, lib/panel/etapasLead.ts).
+const ESTADO_LABEL: Record<string, string> = { ...Object.fromEntries(COLUMNAS_TABLERO.map((e) => [e.valor, e.etiqueta])), calificando: "Contactado" };
+const KANBAN_COLS: string[] = COLUMNAS_TABLERO.map((e) => e.valor);
 
 const CALIFICACION_DOT: Record<string, string> = { caliente: "bg-rose-500", tibio: "bg-amber-500", frio: "bg-slate-300" };
 
@@ -145,7 +147,7 @@ export default function LeadsTab({ conversacionesIniciales, conversacionesInstag
 
   const reportes = useMemo(() => {
     const total = conversaciones.length || 1;
-    const porEstado = KANBAN_COLS.map((e) => conversaciones.filter((c) => (c.estado_lead || "nuevo") === e).length);
+    const porEstado = KANBAN_COLS.map((e) => conversaciones.filter((c) => etapaDe(c.estado_lead) === e).length);
     const porCalif = ["caliente", "tibio", "frio"].map((c) => conversaciones.filter((x) => x.calificacion === c).length);
     const sinCalif = conversaciones.filter((c) => !c.calificacion).length;
     const porVendedor: Record<string, number> = {};
@@ -196,7 +198,7 @@ export default function LeadsTab({ conversacionesIniciales, conversacionesInstag
 
           <div className="bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-2xl p-4 flex flex-col items-center">
             <p className="text-[10px] font-bold uppercase text-slate-400 mb-2 self-start">Embudo por estado</p>
-            <div className="relative"><Donut segments={KANBAN_COLS.map((e, i) => ({ valor: reportes.porEstado[i], color: ["#3b82f6", "#f59e0b", "#6366f1", "#10b981", "#f43f5e"][i] }))} /><div className="absolute inset-0 flex flex-col items-center justify-center"><span className="text-lg font-black">{reportes.total}</span><span className="text-[9px] text-slate-400">TOTAL</span></div></div>
+            <div className="relative"><Donut segments={KANBAN_COLS.map((e, i) => ({ valor: reportes.porEstado[i], color: ["#0ea5e9", "#6366f1", "#8b5cf6", "#f59e0b", "#f97316", "#10b981", "#f43f5e"][i] }))} /><div className="absolute inset-0 flex flex-col items-center justify-center"><span className="text-lg font-black">{reportes.total}</span><span className="text-[9px] text-slate-400">TOTAL</span></div></div>
           </div>
           <div className="bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-2xl p-4 flex flex-col items-center">
             <p className="text-[10px] font-bold uppercase text-slate-400 mb-2 self-start">Temperatura</p>
@@ -248,7 +250,7 @@ export default function LeadsTab({ conversacionesIniciales, conversacionesInstag
       {vista === "kanban" && (
         <div className="flex gap-4 overflow-x-auto pb-2">
           {KANBAN_COLS.map((col) => {
-            const leads = filtrados.filter((c) => (c.estado_lead || "nuevo") === col);
+            const leads = filtrados.filter((c) => etapaDe(c.estado_lead) === col);
             return (
               <div key={col} onDragOver={(e) => e.preventDefault()} onDrop={(e) => { const id = e.dataTransfer.getData("text/plain"); if (id) moverKanban(id, col); }}
                 className="flex flex-col min-w-[260px] w-[260px] shrink-0 bg-slate-50/80 dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-xl overflow-hidden">

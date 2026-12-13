@@ -1,5 +1,6 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { empresaActualOpcional } from "@/lib/empresa/db";
+import { DB } from "@/lib/supabase/esquema";
 
 // Mismo patrón que lib/logger.ts (v1), apuntando a nova. Best-effort: si el
 // insert falla no rompe el flujo que lo llamó.
@@ -7,7 +8,7 @@ import { empresaActualOpcional } from "@/lib/empresa/db";
 let clienteLogs: SupabaseClient | null = null;
 function supabaseLogsOpcional() {
   if (!process.env.NEXT_PUBLIC_SUPABASE2_URL || !process.env.SUPABASE2_SERVICE_ROLE_KEY) return null;
-  clienteLogs ??= createClient(process.env.NEXT_PUBLIC_SUPABASE2_URL, process.env.SUPABASE2_SERVICE_ROLE_KEY);
+  clienteLogs ??= createClient(process.env.NEXT_PUBLIC_SUPABASE2_URL, process.env.SUPABASE2_SERVICE_ROLE_KEY, { db: DB });
   return clienteLogs;
 }
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState, useEffect, useMemo } from "react";
 import { supabase2 } from "@/lib/supabase/client";
 import { etiquetaOrigen, ORIGENES_CLIENTE } from "@/lib/panel/origenesCliente";
@@ -11,21 +12,11 @@ import FichaLeads from "./FichaLeads";
 import SelectorWeb from "@/components/ui/SelectorWeb";
 import ResumenResaltado from "./ResumenResaltado";
 import { telefonoEnTexto } from "@/lib/panel/resaltarResumen";
+import { COLUMNAS_TABLERO, etapaDe, textoCambioEtapa } from "@/lib/panel/etapasLead";
 
-const ESTADOS_LEAD = [
-  { value: "nuevo", label: "Nuevo" },
-  { value: "asignado", label: "Contactado" },
-  { value: "calificando", label: "Interesado" },
-  { value: "convertido", label: "Cliente" },
-  { value: "perdido", label: "Perdido" },
-];
-const ESTADO_COLOR: Record<string, string> = {
-  nuevo: "bg-blue-50 dark:bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-500/20",
-  asignado: "bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-500/20",
-  calificando: "bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-500/20",
-  convertido: "bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/20",
-  perdido: "bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-500/20",
-};
+// Etapas de venta del rubro (7/12/2026): la lista vive en lib/panel/etapasLead.ts.
+const ESTADOS_LEAD = COLUMNAS_TABLERO.map((e) => ({ value: e.valor, label: e.etiqueta }));
+const ESTADO_COLOR: Record<string, string> = Object.fromEntries(COLUMNAS_TABLERO.map((e) => [e.valor, e.pastilla]));
 
 // Historial: los últimos 50 al abrir; "Ver más" trae el resto.
 const LIMITE_EVENTOS = 50;
@@ -86,6 +77,7 @@ export default function LeadDetailModal({
   variante?: "clasica" | "leads";
   /** Ficha que dibuja la variante "leads": la de siempre (FichaLeads) o la del diseño nuevo (FichaLeadsNueva). */
   Ficha?: typeof FichaLeads }) {
+  const router = useRouter();
   const tabla = TABLA_POR_ORIGEN[origen];
   const campoFk = CAMPO_FK_POR_ORIGEN[origen];
   const contactoTabla = CONTACTO_TABLA_POR_ORIGEN[origen];
@@ -203,8 +195,11 @@ export default function LeadDetailModal({
     if (nuevo === "perdido") { setShowCierreModal(true); return; }
     setGuardandoEstado(true);
     try {
+      const antes = lead.estado_lead;
       await patch({ estado_lead: nuevo });
-      await registrarEvento("estado", `Estado cambiado a "${ESTADOS_LEAD.find((e) => e.value === nuevo)?.label}"`);
+      await registrarEvento("estado", textoCambioEtapa(antes, nuevo));
+      // Reservado: se abre la reserva ya armada con el cliente; al guardarla, la propiedad pasa a Reservada.
+      if (nuevo === "reservado") router.push(`/panel/reservas?nueva=1&cliente=${encodeURIComponent(nombre || "")}&tel=${encodeURIComponent(telefono || "")}`);
     } catch { avisar("No se pudo cambiar el estado."); } finally { setGuardandoEstado(false); }
   };
 
@@ -521,7 +516,7 @@ export default function LeadDetailModal({
                   <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{origen === "manual" ? "Lead cargado a mano" : `Consulta por ${ETIQUETA_ORIGEN[origen]}`}</p>
                 </div>
               </div>
-              <select value={lead.estado_lead || "nuevo"} disabled={guardandoEstado} onChange={(e) => cambiarEstado(e.target.value)}
+              <select value={etapaDe(lead.estado_lead)} disabled={guardandoEstado} onChange={(e) => cambiarEstado(e.target.value)}
                 className={`text-[10px] font-bold uppercase tracking-widest px-2.5 py-1.5 rounded-lg border outline-none cursor-pointer disabled:opacity-50 shrink-0 ${ESTADO_COLOR[lead.estado_lead] || ESTADO_COLOR.nuevo}`}>
                 {ESTADOS_LEAD.map((e) => (<option key={e.value} value={e.value}>{e.label}</option>))}
               </select>

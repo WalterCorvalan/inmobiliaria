@@ -10,6 +10,7 @@ import { agruparAlertas, type AlertaAgrupada } from "@/lib/panel/agruparAlertas"
 import { alertaApagada } from "@/lib/panel/nivelesAlertas";
 import ResumenAlertaModal from "./ResumenAlertaModal";
 import { primerRenglon } from "@/components/panel/VistaPreviaResumen";
+import { ESQUEMA } from "@/lib/supabase/esquema";
 
 interface AlertaRaw {
   id: string; tipo: string; prioridad: string; titulo: string; mensaje: string | null; link: string | null; leida: boolean; created_at: string;
@@ -61,7 +62,7 @@ export default function NotificationBell({ miId }: { miId: string }) {
       // INSERT aparte de "*" -- una alerta nueva de verdad dispara además un
       // toast visible (ToastHost), no solo el número de la campana. Un
       // UPDATE (ej: marcar leída) no debe volver a mostrar el toast.
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "alertas", filter: `destinatario_id=eq.${miId}` }, (payload: any) => {
+      .on("postgres_changes", { event: "INSERT", schema: ESQUEMA, table: "alertas", filter: `destinatario_id=eq.${miId}` }, (payload: any) => {
         const nueva = payload.new;
         // Antes solo se mandaba "titulo" (ej: "Nueva cotización — Juan
         // Pérez") y el toast se quedaba corto -- casi todas las alertas ya
@@ -75,7 +76,7 @@ export default function NotificationBell({ miId }: { miId: string }) {
         }
         cargar();
       })
-      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "alertas", filter: `destinatario_id=eq.${miId}` }, cargar)
+      .on("postgres_changes", { event: "UPDATE", schema: ESQUEMA, table: "alertas", filter: `destinatario_id=eq.${miId}` }, cargar)
       .subscribe();
     return () => { supabase2.removeChannel(canal); };
     // eslint-disable-next-line react-hooks/exhaustive-deps

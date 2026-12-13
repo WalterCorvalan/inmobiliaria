@@ -6,6 +6,8 @@ import { useTecladoAbierto } from "@/components/panel/useTecladoAbierto";
 import NotificationBell from "@/components/panel/NotificationBell";
 import AvisoNotificacionesPush from "@/components/panel/AvisoNotificacionesPush";
 import { esModoDemo } from "@/lib/demo/modo";
+import { ModoDemoContexto } from "@/lib/demo/contexto";
+import AvisoPlan from "@/components/panel/AvisoPlan";
 import ToastHost from "@/components/panel/ToastHost";
 import { puedeVerFinanzas, puedeVerModulo } from "@/lib/panel/permisosModulos";
 import { MODULOS_PRO } from "@/lib/planes";
@@ -28,6 +30,7 @@ import { useEffect, useRef, useState, ViewTransition } from "react";
 import { m } from "framer-motion";
 import { CURVA } from "@/components/ui/movimiento";
 import { CLASE_MODO_CLARO, clasesModoOscuro, temaOscuroValido, EVENTO_TEMA_OSCURO, type TemaOscuro } from "@/lib/panel/temasOscuros";
+import { ESQUEMA } from "@/lib/supabase/esquema";
 
 // Menú (rediseño 26/11/2026, Walter: "como un CRM de esos corporativos", con capturas de referencia). Barra lateral clara, el activo
 // lleno con el color de la marca, y los dibujos en color
@@ -53,6 +56,7 @@ const GRUPOS: { titulo: string; items: ItemMenu[] }[] = [
     titulo: "Cartera",
     items: [
       { href: "/panel/propiedades", label: "Propiedades", icon: "/icons/panel/consignaciones.png", modulo: "propiedades" },
+      { href: "/panel/alquileres", label: "Alquileres", icon: "/icons/panel/convenio.png", modulo: "alquileres" },
       { href: "/panel/finanzas", label: "Finanzas", icon: "/icons/panel/finanzas.png", modulo: "finanzas" },
     ],
   },
@@ -103,7 +107,13 @@ export type PanelInicial = {
   temaOscuro?: string | null;
   /** Modo oscuro prendido o apagado, guardado en el perfil (27/10/2026). null = nunca lo tocó: decide el navegador. */
   modoOscuro?: boolean | null;
+  /** Panel de ejemplo (sitio sin base o visitante que entró por /demo/panel). */
+  demo?: boolean;
+  /** Plan y prueba gratis de la inmobiliaria (fase 2). null en la demo o si la base todavía no tiene las columnas. */
+  plan?: EstadoPlanPanel | null;
 };
+
+export type EstadoPlanPanel = { plan: string; estado: "prueba" | "activo" | "vencido"; diasRestantes: number };
 
 /** Guarda en el perfil si el modo oscuro quedó prendido. Si falla, queda igual en este navegador. */
 function guardarModoOscuro(prendido: boolean) {
@@ -296,7 +306,7 @@ export default function PanelLayoutClient({
         "postgres_changes",
         {
           event: "INSERT",
-          schema: "public",
+          schema: ESQUEMA,
           table: "alertas",
           filter: `destinatario_id=eq.${miId}`,
         },
@@ -357,7 +367,7 @@ export default function PanelLayoutClient({
   }
 
   const rolPrincipal = roles[0] || "";
-  const demo = esModoDemo();
+  const demo = inicial?.demo ?? esModoDemo();
   const tituloPagina = itemDeLaRuta?.label ?? "Panel";
   const seccionPagina = GRUPOS.find((g) => g.items.includes(itemDeLaRuta as ItemMenu))?.titulo || "";
   const gruposVisibles = GRUPOS.map((g) => ({ ...g, items: g.items.filter(itemVisible) })).filter((g) => g.items.length > 0);
@@ -538,8 +548,11 @@ export default function PanelLayoutClient({
               <span className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0" aria-hidden="true" />
               <p className="truncate"><b className="font-semibold">Demo con datos de ejemplo.</b><span className="hidden sm:inline"> Probá todo: los cambios no se guardan.</span></p>
               <Link href="/demo" className="sm:hidden ml-auto shrink-0 font-semibold underline underline-offset-2">Probar el bot</Link>
+              {!esModoDemo() && <a href="/registro" className="ml-3 sm:ml-auto shrink-0 font-semibold underline underline-offset-2">Crear mi cuenta</a>}
             </div>
           )}
+
+          {!demo && inicial?.plan && <AvisoPlan plan={inicial.plan} />}
 
           <main className={`relative flex-1 min-w-0 overflow-y-auto bg-[#F4F5F7] dark:bg-[#0A0A0B] overscroll-y-contain ${tecladoAbierto ? "pb-0" : "pb-[calc(68px+env(safe-area-inset-bottom))]"} md:pb-0 print:overflow-visible print:pb-0 print:bg-white`}>
             {navegandoA && (
@@ -550,7 +563,7 @@ export default function PanelLayoutClient({
             {!demo && <AvisoNotificacionesPush />}
             {/* Cambio de módulo: el contenido viejo se desvanece mientras entra el nuevo (View Transitions, ver globals.css). */}
             <ViewTransition key={pathname} name="panel-contenido" share="auto" enter="auto" exit="auto" default="none">
-              {children}
+              <ModoDemoContexto.Provider value={demo}>{children}</ModoDemoContexto.Provider>
             </ViewTransition>
           </main>
         </div>

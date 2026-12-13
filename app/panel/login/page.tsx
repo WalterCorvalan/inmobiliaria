@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { supabase2 } from "@/lib/supabase/client";
+import { salirDeLaDemoEnNavegador } from "@/lib/demo/modo";
 import { useRouter } from "next/navigation";
 import { Loader2, Lock, User } from "lucide-react";
 
@@ -30,6 +31,7 @@ export default function LoginPageV2() {
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    salirDeLaDemoEnNavegador(); // si venía del panel de ejemplo, desde acá es su cuenta real
     setLoading(true);
     setError(null);
 
@@ -151,6 +153,10 @@ export default function LoginPageV2() {
             </button>
           </form>
         </div>
+
+        <p className="text-center text-[13px] text-slate-500 dark:text-slate-400 mt-5">
+          ¿Todavía no tenés cuenta? <a href="/registro" className="font-semibold hover:underline" style={{ color: colorMarca }}>Probalo gratis</a>
+        </p>
 
         <p className="text-center text-[11px] text-slate-400 dark:text-slate-600 mt-6">
           {nombreEmpresa} — Panel interno

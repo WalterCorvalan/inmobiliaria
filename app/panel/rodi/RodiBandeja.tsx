@@ -14,6 +14,7 @@ import { claveDia } from "@/lib/panel/ventana24h";
 import { ordenarPorLlegada } from "@/lib/panel/ordenBandeja";
 import { marcarChatVisto } from "@/lib/panel/chatsVistos";
 import SelectorWeb from "@/components/ui/SelectorWeb";
+import { ESQUEMA } from "@/lib/supabase/esquema";
 
 interface Perfil { id: string; nombre: string; roles: string[] }
 
@@ -56,7 +57,7 @@ export default function RodiBandeja({ conversacionesIniciales, vendedores, miId 
     const refrescarConDebounce = () => { clearTimeout(timeoutId); timeoutId = setTimeout(() => router.refresh(), 400); };
     const canalBandeja = supabase2
       .channel(`rodi-bandeja-${Math.random().toString(36).slice(2)}`)
-      .on("postgres_changes", { event: "*", schema: "public", table: "rodi_conversaciones" }, refrescarConDebounce)
+      .on("postgres_changes", { event: "*", schema: ESQUEMA, table: "rodi_conversaciones" }, refrescarConDebounce)
       .subscribe();
     return () => { clearTimeout(timeoutId); supabase2.removeChannel(canalBandeja); };
   }, [router]);
@@ -81,7 +82,7 @@ export default function RodiBandeja({ conversacionesIniciales, vendedores, miId 
 
     const canal = supabase2
       .channel(`rodi_mensajes:${seleccionada}`)
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "rodi_mensajes", filter: `conversacion_id=eq.${seleccionada}` }, (payload) => {
+      .on("postgres_changes", { event: "INSERT", schema: ESQUEMA, table: "rodi_mensajes", filter: `conversacion_id=eq.${seleccionada}` }, (payload) => {
         setMensajes((prev) => (prev.some((m) => m.id === payload.new.id) ? prev : [...prev, payload.new]));
       })
       .subscribe();

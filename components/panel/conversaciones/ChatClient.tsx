@@ -37,6 +37,7 @@ import { escucharTablas } from "@/lib/panel/escucharTablas";
 import { marcarChatVisto } from "@/lib/panel/chatsVistos";
 import { textoDeReemplazo } from "@/lib/meta/mensajeEntranteWhatsapp";
 import { tramosWhatsapp, sinMarcasWhatsapp } from "@/lib/panel/formatoWhatsapp";
+import { ESQUEMA } from "@/lib/supabase/esquema";
 
 // Badge con el origen real del lead, sobre el avatar -- pedido del 24/9:
 // "canal_origen" ya se clasifica solo en el webhook (WhatsApp directo, Meta
@@ -261,7 +262,7 @@ export default function ChatClient({
 
     const canalRealtime = supabase2
       .channel(`${tablaMensajes}:${seleccionada}`)
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: tablaMensajes, filter: `conversacion_id=eq.${seleccionada}` }, (payload) => {
+      .on("postgres_changes", { event: "INSERT", schema: ESQUEMA, table: tablaMensajes, filter: `conversacion_id=eq.${seleccionada}` }, (payload) => {
         const nuevo = payload.new as any;
         setMensajes((prev) => {
           if (prev.some((m) => m.id === nuevo.id)) return prev;
@@ -269,7 +270,7 @@ export default function ChatClient({
           return [...sinEcoLocal, nuevo];
         });
       })
-      .on("postgres_changes", { event: "UPDATE", schema: "public", table: tablaMensajes, filter: `conversacion_id=eq.${seleccionada}` }, (payload) => {
+      .on("postgres_changes", { event: "UPDATE", schema: ESQUEMA, table: tablaMensajes, filter: `conversacion_id=eq.${seleccionada}` }, (payload) => {
         const actualizado = payload.new as any;
         setMensajes((prev) => prev.map((m) => (m.id === actualizado.id ? actualizado : m)));
       })

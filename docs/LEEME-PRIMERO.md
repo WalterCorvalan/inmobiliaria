@@ -2,7 +2,7 @@
 
 Si abrís este proyecto desde un chat nuevo, **leé este archivo entero antes de tocar nada**. Resume la idea, lo que se decidió, cómo está construido, en qué estado está y cómo seguir. Es la puerta de entrada; el detalle está en los demás archivos de `docs/` (mapa al final).
 
-Última actualización: 5/12/2026.
+Última actualización: 7/12/2026.
 
 ## 1. Quién es Walter y cómo hay que hablarle
 
@@ -95,6 +95,12 @@ Resumen; el detalle está en `manual-de-arranque.md`.
 **Actualización 29/11/2026 (crédito hipotecario):** pantalla Hipotecario (`/panel/credito`) con situación del cliente en el BCRA, simulador UVA en varios bancos y precalificación; acceso desde la ficha del lead. Antes de usarla con una base real, Walter corre `migraciones/sql_012_consultas_credito.sql`. Detalle en `decisiones.md`.
 
 **Actualización 5/12/2026 (Propiedades terminado):** alquiler temporario (precio por noche, semana o mes) y hasta 20 fotos por propiedad con subida a R2, portada y orden. Antes de usarlo con una base real, Walter corre `migraciones/sql_013_propiedades_temporario_y_fotos.sql` (y para subir fotos, las variables `R2_*` con CORS). Detalle en `decisiones.md`.
+
+**Actualización 7/12/2026 (cruce automático):** tarjeta "Qué busca" en la ficha del lead con las propiedades que le sirven (puntaje y motivos) y "clientes que la buscan" en la propiedad. Antes de usarlo con una base real, Walter corre `migraciones/sql_014_busquedas_lead.sql`. También las etapas de venta del rubro (Nuevo, Contactado, Visita, Negociación, Reservado, Cerrado, Descartado) en el tablero y la ficha del lead: necesitan `migraciones/sql_015_etapas_venta.sql`. Además se agregó `"previews": {}` en `wrangler.jsonc`: Cloudflare arma una vista previa por rama con `wrangler preview` y sin ese bloque fallaban las compilaciones. Detalle en `decisiones.md`.
+
+**Actualización 7/12/2026 (alquileres):** pantalla Alquileres (`/panel/alquileres`, Pro) con los contratos, los ajustes por IPC que tocan (monto nuevo calculado con la serie del INDEC) y el aviso por WhatsApp al inquilino y al dueño. Antes de usarla con una base real, Walter corre `migraciones/sql_016_alquileres.sql`. Si la API del INDEC (datos.gob.ar) no contesta, se usa la tabla de `lib/alquileres/ipc.ts`: sumar el dato de cada mes ahí. Detalle en `decisiones.md`.
+
+**Actualización 8/12/2026 (base real creada):** la base de Inmobiliaria ya existe en el proyecto de Supabase **appsya** (organización MicroApps), en el esquema `inmobiliaria` (49 tablas, todas con seguridad por fila, migraciones 001 a 016 corridas; `inmobiliaria` agregado a "Exposed schemas" sin sacar los de las otras apps). Una sola base para todas las inmobiliarias: cada una es una fila de `empresas`. Para que el panel la use hay que cargar en Cloudflare `NEXT_PUBLIC_SUPABASE2_URL`, `NEXT_PUBLIC_SUPABASE2_PUBLISHABLE_KEY`, `SUPABASE2_SERVICE_ROLE_KEY` y `NEXT_PUBLIC_SUPABASE2_SCHEMA=inmobiliaria`; ojo: con eso la demo deja de ser demo (conviene un Worker aparte para la demo). Cada migración nueva se corre en appsya con `node scripts/migraciones-esquema.mjs inmobiliaria sql_0NN_nombre.sql` (la pasa al esquema).
 
 **NUNCA se probó contra un Supabase real ni contra Meta real.** La base se probó en memoria. Hasta que eso pase, la guía de canales y el manual figuran como "sin probar".
 

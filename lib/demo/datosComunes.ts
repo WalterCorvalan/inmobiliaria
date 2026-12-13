@@ -27,7 +27,7 @@ export type LeadEjemplo = {
   usuario?: string; // Instagram
   calificacion: "caliente" | "tibio" | "frio" | null;
   pipeline: "sin_contactar" | "contactado" | "visita" | "negociacion" | "cerrado" | "perdido";
-  estado: "nuevo" | "asignado" | "calificando" | "convertido" | "perdido";
+  estado: "nuevo" | "asignado" | "calificando" | "visita" | "negociacion" | "reservado" | "convertido" | "perdido";
   vendedor: number | null; // índice en el equipo
   oficina: number; // índice en oficinas
   haceMin: number;

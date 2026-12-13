@@ -7,6 +7,7 @@ import { decrypt } from "@/lib/crypto";
 import { listarConversacionesMessenger, type ConversacionHistorialMessenger } from "@/lib/meta/client";
 import { registrarError } from "@/lib/panel/logger";
 import { conEmpresaDeSesion } from "@/lib/empresa/sesion";
+import { DB } from "@/lib/supabase/esquema";
 
 // Trae a la bandeja y a Leads las conversaciones de Messenger de los últimos
 // días que llegaron ANTES de que el webhook funcionara (Meta no las reenvía).
@@ -24,7 +25,7 @@ async function esAdmin(): Promise<boolean> {
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE2_URL!,
     process.env.NEXT_PUBLIC_SUPABASE2_PUBLISHABLE_KEY!,
-    { cookies: { getAll: () => cookieStore.getAll() } }
+    { db: DB, cookies: { getAll: () => cookieStore.getAll() } }
   );
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return false;
