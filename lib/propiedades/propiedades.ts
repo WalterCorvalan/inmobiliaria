@@ -59,6 +59,33 @@ export interface Propiedad {
   asesor_id: string | null;
   created_at: string;
   propiedad_fotos?: FotoPropiedad[] | null;
+  // Ficha completa (sql_018, 13/12/2026). Opcionales: antes de correr la migración no vienen.
+  antiguedad?: number | null;
+  superficie_descubierta?: number | null;
+  piso?: string | null;
+  orientacion?: string | null;
+  comodidades?: string[] | null;
+  apto_credito?: boolean | null;
+  apto_profesional?: boolean | null;
+  acepta_mascotas?: boolean | null;
+  link_aviso?: string | null;
+}
+
+/** Comodidades que se marcan en la ficha (lo que más se pregunta en los portales). */
+export const COMODIDADES = ["Balcón", "Terraza", "Patio", "Jardín", "Parrilla", "Pileta", "Laundry", "SUM", "Gimnasio", "Seguridad 24 h", "Ascensor", "Aire acondicionado", "Calefacción central", "Amoblado", "Baulera", "Luminoso"] as const;
+export const ORIENTACIONES = ["Frente", "Contrafrente", "Interno", "Lateral"] as const;
+
+/** Lo que se muestra en la ficha además de lo básico: "Apto crédito", "A estrenar", "Piso 4", "Frente". */
+export function etiquetasFicha(p: Pick<Propiedad, "antiguedad" | "piso" | "orientacion" | "apto_credito" | "apto_profesional" | "acepta_mascotas" | "comodidades">): string[] {
+  const out: string[] = [];
+  if (p.apto_credito) out.push("Apto crédito");
+  if (p.apto_profesional) out.push("Apto profesional");
+  if (p.acepta_mascotas) out.push("Acepta mascotas");
+  if (p.antiguedad === 0) out.push("A estrenar");
+  else if (typeof p.antiguedad === "number") out.push(`${p.antiguedad} ${p.antiguedad === 1 ? "año" : "años"} de antigüedad`);
+  if (p.piso?.trim()) out.push(/^\d+$/.test(p.piso.trim()) ? `Piso ${p.piso.trim()}` : p.piso.trim());
+  if (p.orientacion?.trim()) out.push(p.orientacion.trim());
+  return [...out, ...(p.comodidades ?? [])];
 }
 
 const miles = new Intl.NumberFormat("es-AR", { maximumFractionDigits: 0 });
