@@ -51,10 +51,8 @@ export default function TasacionesClient({ iniciales, cartera, asesores, miId, h
   const perdidas = lista.filter((x) => x.estado === "perdida");
   const paraVisitar = lista.filter((x) => x.estado === "pendiente");
   const visibles = { abiertas, captada: captadas, perdida: perdidas, todas: lista }[pestana];
-  const tasa = useMemo(() => {
-    const def = captadas.length + perdidas.length;
-    return def ? Math.round((captadas.length / def) * 100) : null;
-  }, [captadas.length, perdidas.length]);
+  const definidas = captadas.length + perdidas.length;
+  const tasa = definidas ? Math.round((captadas.length / definidas) * 100) : null;
   const delChat = lista.filter((x) => x.canal_origen && x.estado === "pendiente").length;
 
   return (

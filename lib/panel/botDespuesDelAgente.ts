@@ -8,6 +8,7 @@ import { registrarError } from "@/lib/panel/logger";
 import { notificarPersona, notificarEncargados } from "@/lib/panel/notificaciones";
 import { resolverFechaVisitaConControl } from "@/lib/fechas";
 import { completarVisitaRepetida } from "@/lib/panel/visitaRepetida";
+import { registrarDelBot } from "@/lib/desdeChats/registrarDelBot";
 
 export type CanalDM = "instagram" | "messenger";
 
@@ -33,7 +34,7 @@ export async function guardarDatosDeContacto(supabase: SupabaseClient, canal: Ca
 //  - si dio día y horario, se agenda la visita en el módulo Visitas (y se avisa si choca con otra).
 // En Instagram el aviso general lo dispara el trigger de la base (instagram_notificar_handoff) al marcar handoff_at,
 // por eso acá se asigna el vendedor ANTES de marcarlo y no se manda un segundo aviso.
-export async function procesarDerivacion(supabase: SupabaseClient, canal: CanalDM, conversacionId: string, respuesta: Pick<AgentReplyV2, "pausar_sin_notificar" | "resumen_handoff" | "datos_detectados">) {
+export async function procesarDerivacion(supabase: SupabaseClient, canal: CanalDM, conversacionId: string, respuesta: Pick<AgentReplyV2, "pausar_sin_notificar" | "resumen_handoff" | "datos_detectados"> & { intencion?: AgentReplyV2["intencion"] }) {
   const { pausar_sin_notificar, resumen_handoff, datos_detectados } = respuesta;
   const tablaConv = `${canal}_conversaciones`;
 
@@ -76,6 +77,7 @@ export async function procesarDerivacion(supabase: SupabaseClient, canal: CanalD
     avisar.catch((err) => registrarError(`bot:${canal}:aviso-derivacion`, err, { conversacionId }));
   }
 
+  let visitaIdBot: string | null = null;
   if (datos_detectados?.dia_visita && datos_detectados?.horario_visita) {
     const nombreCliente = datos_detectados.nombre || contacto?.nombre_perfil || (contacto?.username ? `@${contacto.username}` : `Cliente de ${NOMBRE_CANAL[canal]}`);
     const { fecha: fechaVisita, dudosa: fechaDudosa } = resolverFechaVisitaConControl(datos_detectados.dia_visita);
@@ -87,7 +89,8 @@ export async function procesarDerivacion(supabase: SupabaseClient, canal: CanalD
     });
     const { data: ocupados } = visitaYaCargada ? { data: [] } : await supabase.rpc("visitas_horarios_ocupados", { p_sucursal: sucursalVisita, p_fecha: fechaVisita });
     const hayConflicto = (ocupados || []).some((o: { horario_visita: string }) => o.horario_visita === datos_detectados.horario_visita);
-    const { error } = visitaYaCargada ? { error: null } : await supabase.from("visitas").insert({
+    const { data: visitaNueva, error } = visitaYaCargada ? { data: null, error: null } : await supabase.from("visitas").insert({
+      canal_origen: canal,
       nombre_cliente: nombreCliente,
       telefono_cliente: datos_detectados.telefono || contacto?.telefono || "sin dato",
       fecha_visita: fechaVisita,
@@ -96,7 +99,8 @@ export async function procesarDerivacion(supabase: SupabaseClient, canal: CanalD
       estado: "Pendiente",
       propiedad_codigo: datos_detectados.propiedad_codigo || null,
       vendedor_id: vendedorAsignado,
-    });
+    }).select("id").maybeSingle();
+    visitaIdBot = visitaNueva?.id ?? null;
     if (error) registrarError(`bot:${canal}:crear-visita`, error, { conversacionId });
     else if (fechaDudosa && !visitaYaCargada) {
       const mensaje = `📅 ${nombreCliente} agendó por ${NOMBRE_CANAL[canal]} "${datos_detectados.dia_visita}", pero ese día de la semana no coincide con el número. Quedó el ${fechaVisita}: confirmar la fecha con el cliente.`;
@@ -113,4 +117,11 @@ export async function procesarDerivacion(supabase: SupabaseClient, canal: CanalD
       avisar.catch((err) => registrarError(`bot:${canal}:aviso-conflicto-visita`, err, { conversacionId }));
     }
   }
+
+  // Lo que el bot deja armado para el asesor: tasación, búsqueda, presupuesto (lib/desdeChats/registrarDelBot.ts).
+  await registrarDelBot(supabase, {
+    canal, conversacionId, respuesta, visitaId: visitaIdBot, asesorId: vendedorAsignado,
+    nombre: datos_detectados?.nombre || contacto?.nombre_perfil || (contacto?.username ? `@${contacto.username}` : null),
+    telefono: datos_detectados?.telefono || contacto?.telefono || null,
+  });
 }

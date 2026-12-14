@@ -6,9 +6,20 @@ import { precalificar, type Empleo } from "@/lib/credito/hipotecario";
 import { BANCOS_EJEMPLO, SUPUESTOS_EJEMPLO } from "@/lib/credito/bancos";
 import { INDICES_IPC, sumarMes } from "@/lib/alquileres/ipc";
 import { calcularAjuste, fechasDeAjuste, hoyAR, type Ajuste, type Contrato } from "@/lib/alquileres/alquileres";
+import { calcularPresupuesto, GASTOS_HABITUALES } from "@/lib/presupuestos/presupuesto";
 import { armarDatosDemo, enDias, fechaISO, haceMin, idFijo, EMPRESA_DEMO, USUARIO_DEMO, type RubroDatosDemo } from "./datosComunes";
 
 type P = [codigo: string, titulo: string, tipo: string, operacion: "venta" | "alquiler" | "temporario", precio: number, moneda: "USD" | "ARS", expensas: number | null, barrio: string, ciudad: string, amb: number | null, dorm: number | null, banos: number | null, coch: number, sup: number, estado: string, oficina: number, asesor: number];
+
+// Ficha completa de algunas propiedades (sql_018, 13/12/2026).
+const FICHA: Record<string, Record<string, unknown>> = {
+  A101: { antiguedad: 12, piso: "4", orientacion: "Frente", comodidades: ["Balcón", "Laundry"], apto_credito: false, apto_profesional: false, acepta_mascotas: true },
+  A103: { antiguedad: 6, piso: "8", orientacion: "Lateral", comodidades: ["Ascensor", "Pileta", "Gimnasio", "SUM", "Seguridad 24 h"], apto_credito: false, apto_profesional: true, acepta_mascotas: false, superficie_descubierta: 6 },
+  V201: { antiguedad: 25, piso: "3", orientacion: "Frente", comodidades: ["Balcón"], apto_credito: true, apto_profesional: true },
+  V202: { antiguedad: 8, piso: "6", orientacion: "Frente", comodidades: ["Ascensor", "Baulera", "Balcón", "Parrilla", "SUM"], apto_credito: true, apto_profesional: false, superficie_descubierta: 8 },
+  V206: { antiguedad: 30, orientacion: "Contrafrente", comodidades: ["Pileta", "Parrilla", "Jardín", "Luminoso", "Laundry"], apto_credito: false, apto_profesional: false, acepta_mascotas: true, superficie_descubierta: 120 },
+  V207: { antiguedad: 40, comodidades: ["Luminoso", "Patio", "Parrilla"], apto_credito: true, apto_profesional: false },
+};
 
 const PROPIEDADES: P[] = [
   ["A101", "Monoambiente con balcón cerca del subte", "departamento", "alquiler", 520000, "ARS", 85000, "Belgrano", "CABA", 1, 0, 1, 0, 32, "disponible", 0, 1],
@@ -165,6 +176,7 @@ const RUBRO: RubroDatosDemo = {
       id: idFijo(20, i + 1), empresa_id: EMPRESA_DEMO, sucursal_id: oficinaIds[p[15]], asesor_id: equipoIds[p[16]], codigo: p[0], titulo: p[1], tipo: p[2], operacion: p[3], precio_periodo: p[3] === "temporario" ? "noche" : null, estado: p[14],
       precio: p[4], moneda: p[5], expensas: p[6], direccion: null, barrio: p[7], ciudad: p[8], ambientes: p[9], dormitorios: p[10], banos: p[11], cocheras: p[12], superficie_total: p[13], superficie_cubierta: p[2] === "terreno" ? null : p[13],
       descripcion: `${p[1]}. ${p[13]} m² en ${p[7]}. Ideal para ver en el día: consultá por visitas.`, latitud: null, longitud: null, creado_por: USUARIO_DEMO, created_at: haceMin(60 * 24 * ((i * 13) % 110 + 3)), updated_at: haceMin(60 * 24 * i),
+      ...(FICHA[p[0]] ?? { comodidades: [], apto_credito: false, apto_profesional: false }),
     }));
     const prop = (codigo: string) => propiedades.find((p) => p.codigo === codigo)!;
     const visita = (n: number, lead: number, codigo: string, dias: number, hora: string, estado: string, asesor: number, notas: string | null = null) => {
@@ -172,7 +184,7 @@ const RUBRO: RubroDatosDemo = {
       const d = enDias(dias);
       return {
         id: idFijo(21, n), empresa_id: EMPRESA_DEMO, vehiculo_id: null, propiedad_id: prop(codigo).id, propiedad_codigo: codigo, nombre_cliente: l.nombre, telefono_cliente: l.telefono, fecha_visita: fechaISO(d), horario_visita: hora,
-        sucursal: prop(codigo).sucursal_id === oficinaIds[0] ? "Oficina Belgrano" : "Oficina Lomas", estado, vendedor_id: equipoIds[asesor], cliente_id: idFijo(12, lead + 1), creado_por: null, canal_origen: l.canal, notas,
+        sucursal: prop(codigo).sucursal_id === oficinaIds[0] ? "Oficina Belgrano" : "Oficina Lomas", estado, vendedor_id: equipoIds[asesor], cliente_id: idFijo(12, lead + 1), creado_por: null, canal_origen: l.canal, conversacion_id: l.canal === "manual" ? null : l.id, notas,
         created_at: haceMin(60 * 3), updated_at: haceMin(60 * 2), recordatorio_enviado_at: null, vehiculo_marca: null, vehiculo_modelo: null, vehiculo_patente: null,
       };
     };
@@ -255,7 +267,7 @@ const RUBRO: RubroDatosDemo = {
     ];
     const busquedas_lead = B.map(([li, operacion, tipos, zonas, presupuesto, moneda, amb, dorm, notas], i) => ({
       id: idFijo(28, i + 1), empresa_id: EMPRESA_DEMO, lead_origen: leads[li].canal, lead_id: leads[li].id, lead_nombre: leads[li].nombre, lead_telefono: leads[li].telefono,
-      operacion, tipos, zonas, presupuesto_max: presupuesto, moneda, ambientes_min: amb, dormitorios_min: dorm, notas, activa: true, asesor_id: null,
+      operacion, tipos, zonas, presupuesto_max: presupuesto, moneda, ambientes_min: amb, dormitorios_min: dorm, notas, activa: true, asesor_id: null, creada_por_bot: [1, 4, 9].includes(li),
       created_at: haceMin(60 * (i + 2)), updated_at: haceMin(60 * (i + 1)),
     }));
 
@@ -298,9 +310,58 @@ const RUBRO: RubroDatosDemo = {
       });
     });
 
+    // Tasaciones (13/12/2026): la de Valeria la armó el bot; la de Jorge ya está visitada con su valor.
+    const tasaciones = [
+      { n: 1, lead: 3, nombre: "Valeria Torres", tel: leads[3].telefono, op: "venta", tipo: "departamento", dir: null, barrio: "Núñez", amb: 3, dorm: 2, cub: 78, cons: null, sug: null, min: null, max: null, estado: "pendiente", canal: "whatsapp", conv: leads[3].id, ase: 0, horas: 2, notas: "3 ambientes, 78 metros, con cochera. Quiere vender." },
+      { n: 2, lead: 2, nombre: "Jorge Benítez", tel: leads[2].telefono, op: "venta", tipo: "departamento", dir: "Av. Meeks 450, 3° B", barrio: "Temperley", amb: 3, dorm: 2, cub: 72, cons: "bueno", sug: 96000, min: 91000, max: 101000, estado: "visitada", canal: "messenger", conv: leads[2].id, ase: 3, horas: 26, notas: "Lo entrega en parte de pago de la V206." },
+      { n: 3, lead: null, nombre: "Silvia Ramos", tel: "5491150031111", op: "alquiler", tipo: "ph", dir: "Pedernera 1120", barrio: "Villa Urquiza", amb: 2, dorm: 1, cub: 52, cons: "muy_bueno", sug: 650000, min: 620000, max: 680000, estado: "entregada", canal: null, conv: null, ase: 2, horas: 24 * 4, notas: null },
+      { n: 4, lead: null, nombre: "Oscar Paredes", tel: "5491150032222", op: "venta", tipo: "casa", dir: "Rosales 220", barrio: "Lomas de Zamora", amb: 4, dorm: 3, cub: 140, cons: "bueno", sug: 155000, min: 147000, max: 163000, estado: "captada", canal: null, conv: null, ase: 3, horas: 24 * 12, notas: "Firmó autorización de venta por 90 días." },
+    ].map((t) => ({
+      id: idFijo(31, t.n), empresa_id: EMPRESA_DEMO, propietario_nombre: t.nombre, propietario_telefono: t.tel, operacion: t.op, tipo: t.tipo, direccion: t.dir, barrio: t.barrio,
+      ciudad: t.barrio === "Temperley" || t.barrio === "Lomas de Zamora" ? "Lomas de Zamora" : "CABA", ambientes: t.amb, dormitorios: t.dorm, banos: 1, cocheras: null,
+      superficie_cubierta: t.cub, superficie_semicubierta: null, superficie_descubierta: null, antiguedad: null, conservacion: t.cons, moneda: t.op === "venta" ? "USD" : "ARS",
+      precio_m2_referencia: null, valor_sugerido: t.sug, valor_minimo: t.min, valor_maximo: t.max, comparables: null, fecha_visita: t.estado === "pendiente" ? dia(2) : dia(-1),
+      estado: t.estado, propiedad_id: null, canal_origen: t.canal, conversacion_id: t.conv, asesor_id: equipoIds[t.ase], notas: t.notas,
+      created_at: haceMin(60 * t.horas), updated_at: haceMin(60 * Math.max(1, t.horas - 1)),
+    }));
+    // Presupuestos (13/12/2026): el de Paula lo armó el bot al negociar; los otros, a mano.
+    const presu = (n: number, cliente: string, tel: string | null, cod: string, estado: string, ase: number, horas: number, canal: string | null, conv: string | null, notas: string | null) => {
+      const p = prop(cod);
+      const operacion = p.operacion === "venta" ? "venta" : "alquiler";
+      const g = operacion === "venta"
+        ? { honorarios_pct: GASTOS_HABITUALES.venta.honorariosPct, escritura_pct: GASTOS_HABITUALES.venta.escrituraPct, sellos_pct: GASTOS_HABITUALES.venta.sellosPct, deposito_meses: null, meses_contrato: null }
+        : { honorarios_pct: GASTOS_HABITUALES.alquiler.honorariosPct, escritura_pct: null, sellos_pct: null, deposito_meses: GASTOS_HABITUALES.alquiler.depositoMeses, meses_contrato: GASTOS_HABITUALES.alquiler.meses };
+      const precio = p.precio as number;
+      const moneda = p.moneda as "USD" | "ARS";
+      return {
+        id: idFijo(32, n), empresa_id: EMPRESA_DEMO, cliente_nombre: cliente, cliente_telefono: tel, propiedad_id: p.id, propiedad_descripcion: `${cod} · ${p.titulo}`,
+        operacion, precio, moneda, ...g, otros_gastos: null, otros_detalle: null, total: calcularPresupuesto({ operacion, precio, moneda, ...g }).total,
+        valido_hasta: dia(7), estado, canal_origen: canal, conversacion_id: conv, asesor_id: equipoIds[ase], notas, created_at: haceMin(60 * horas), updated_at: haceMin(60 * Math.max(1, horas - 1)),
+      };
+    };
+    const presupuestos = [
+      presu(1, "Jorge Benítez", leads[2].telefono, "V206", "enviado", 3, 20, "messenger", leads[2].id, "Entrega su departamento en parte de pago."),
+      presu(2, leads[1].nombre, leads[1].telefono, "V201", "borrador", 1, 3, leads[1].canal, leads[1].id, "El cliente habló de USD 110.000."),
+      presu(3, "Camila Torres", "5491150004444", "A102", "aceptado", 1, 24 * 5, null, null, "Garantía propietaria."),
+      presu(4, "Diego Sosa", "5491150033333", "V202", "rechazado", 2, 24 * 9, null, null, "Le pareció mucho el total con escritura."),
+    ];
+    // Campañas de marketing (13/12/2026): montos inventados pero creíbles.
+    const campanas = [
+      { n: 1, nombre: "Departamentos en Belgrano", canal: "instagram", inv: 180000, desde: -20, hasta: 10, leads: 34, ops: 2, estado: "activa", notas: "Anuncio con reels de A101 y V201." },
+      { n: 2, nombre: "Casas zona sur", canal: "facebook", inv: 120000, desde: -15, hasta: 15, leads: 21, ops: 1, estado: "activa", notas: null },
+      { n: 3, nombre: "Portales: destacados del mes", canal: "portales", inv: 420000, desde: -30, hasta: 0, leads: 48, ops: 3, estado: "terminada", notas: "Zonaprop y Argenprop." },
+      { n: 4, nombre: "Tasaciones sin cargo", canal: "google", inv: 90000, desde: 3, hasta: 33, leads: 0, ops: 0, estado: "planificada", notas: "Para captar propiedades en Núñez y Belgrano." },
+    ].map((c) => ({
+      id: idFijo(33, c.n), empresa_id: EMPRESA_DEMO, nombre: c.nombre, canal: c.canal, inversion: c.inv, desde: dia(c.desde), hasta: dia(c.hasta), leads: c.leads, operaciones: c.ops,
+      estado: c.estado, notas: c.notas, created_at: haceMin(60 * 24 * Math.max(1, -c.desde)), updated_at: haceMin(60),
+    }));
+
     return {
       propiedades,
       busquedas_lead,
+      tasaciones,
+      presupuestos,
+      campanas,
       contratos_alquiler,
       ajustes_alquiler,
       reservas,

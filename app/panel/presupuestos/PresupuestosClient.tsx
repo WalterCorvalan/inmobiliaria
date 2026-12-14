@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { X } from "lucide-react";
 import { supabase2 } from "@/lib/supabase/client";
 import FotoPropiedad from "@/components/inmo/FotoPropiedad";
@@ -48,10 +48,8 @@ export default function PresupuestosClient({ iniciales, propiedades, asesores, m
   const rechazados = lista.filter((x) => x.estado === "rechazado");
   const delBot = lista.filter((x) => x.canal_origen && x.estado === "borrador").length;
   const visibles = { abiertos, aceptado: aceptados, rechazado: rechazados, todos: lista }[pestana];
-  const tasa = useMemo(() => {
-    const cerrados = aceptados.length + rechazados.length;
-    return cerrados ? Math.round((aceptados.length / cerrados) * 100) : null;
-  }, [aceptados.length, rechazados.length]);
+  const cerrados = aceptados.length + rechazados.length;
+  const tasa = cerrados ? Math.round((aceptados.length / cerrados) * 100) : null;
 
   const cambiarEstado = async (x: Presupuesto, estado: EstadoPresupuesto) => {
     setError("");
