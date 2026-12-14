@@ -19,8 +19,13 @@ export const FUNCIONES: Funcion[] = [
   { grupo: "Ventas", nombre: "Visitas", detalle: "Agenda de la semana y recordatorios", basico: true, pro: true },
   { grupo: "Ventas", nombre: "Reservas y operaciones", detalle: "Cargar cada reserva y cada venta o alquiler cerrado", basico: true, pro: true },
   { grupo: "Ventas", nombre: "Crédito hipotecario", detalle: "Historial del cliente en el BCRA, simulador UVA en varios bancos y si califica", basico: false, pro: true },
+  { grupo: "Ventas", nombre: "Desde los chats", detalle: "Visitas, tasaciones, búsquedas y presupuestos que arma el bot, en una lista", basico: false, pro: true },
+  { grupo: "Ventas", nombre: "Presupuestos", detalle: "Cuánto necesita el cliente en total (honorarios, escribano, sellos o depósito) para mandar por WhatsApp", basico: false, pro: true },
   { grupo: "Ventas", nombre: "Seguimiento y tareas", detalle: "Embudo, tareas por lead y resumen de la IA", basico: false, pro: true },
   { grupo: "Cartera", nombre: "Propiedades", detalle: "Venta y alquiler con fotos, precio y estado", basico: true, pro: true },
+  { grupo: "Cartera", nombre: "Ficha y valor de mercado", detalle: "Ficha completa, precio por m² contra las parecidas y traer los datos de un aviso con el link", basico: true, pro: true },
+  { grupo: "Cartera", nombre: "Tasaciones", detalle: "Valor sugerido comparando con tu cartera y la propiedad cargada si la tomás", basico: false, pro: true },
+  { grupo: "Cartera", nombre: "Marketing", detalle: "De dónde vienen los clientes, costo por lead y el aviso de cada propiedad listo para publicar", basico: false, pro: true },
   { grupo: "Cartera", nombre: "Alquileres con ajuste por IPC", detalle: "Contratos, cuándo toca cada ajuste, el monto nuevo con el IPC del INDEC y el aviso al inquilino", basico: false, pro: true },
   { grupo: "Cartera", nombre: "Finanzas", detalle: "Lo que entra y sale en dólares y pesos, y los honorarios", basico: false, pro: true },
   { grupo: "Equipo", nombre: "Asesores", detalle: "Usuarios del panel", basico: "Hasta 2", pro: "Hasta 6" },
@@ -28,7 +33,7 @@ export const FUNCIONES: Funcion[] = [
 ];
 
 /** Módulos del menú que vienen solo en el Pro (se marcan con la etiqueta "Pro"). */
-export const MODULOS_PRO: ReadonlySet<string> = new Set(["instagram", "messenger", "rodi", "finanzas", "credito", "alquileres"]);
+export const MODULOS_PRO: ReadonlySet<string> = new Set(["instagram", "messenger", "rodi", "finanzas", "credito", "alquileres", "desde-chats", "presupuestos", "tasaciones", "marketing"]);
 
 export function moduloEnPlan(modulo: string | undefined, plan: Plan): boolean {
   return plan === "pro" || !modulo || !MODULOS_PRO.has(modulo);

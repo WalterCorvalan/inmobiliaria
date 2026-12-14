@@ -46,7 +46,9 @@ const GRUPOS: { titulo: string; items: ItemMenu[] }[] = [
     titulo: "Ventas",
     items: [
       { href: "/panel/leads", label: "Leads", icon: "/icons/panel/leads.png", modulo: "leads" },
+      { href: "/panel/desde-chats", label: "Desde los chats", icon: "/icons/panel/oportunidades.png", modulo: "desde-chats" },
       { href: "/panel/visitas", label: "Visitas", icon: "/icons/panel/calendario.png", modulo: "visitas" },
+      { href: "/panel/presupuestos", label: "Presupuestos", icon: "/icons/panel/cotizaciones.png", modulo: "presupuestos" },
       { href: "/panel/reservas", label: "Reservas", icon: "/icons/panel/senas.png", modulo: "reservas" },
       { href: "/panel/operaciones", label: "Operaciones", icon: "/icons/panel/ventas.png", modulo: "operaciones" },
       { href: "/panel/credito", label: "Hipotecario", icon: "/icons/panel/financiaciones.png", modulo: "credito" },
@@ -56,7 +58,9 @@ const GRUPOS: { titulo: string; items: ItemMenu[] }[] = [
     titulo: "Cartera",
     items: [
       { href: "/panel/propiedades", label: "Propiedades", icon: "/icons/panel/consignaciones.png", modulo: "propiedades" },
+      { href: "/panel/tasaciones", label: "Tasaciones", icon: "/icons/panel/peritajes.png", modulo: "tasaciones" },
       { href: "/panel/alquileres", label: "Alquileres", icon: "/icons/panel/convenio.png", modulo: "alquileres" },
+      { href: "/panel/marketing", label: "Marketing", icon: "/icons/panel/marketing.png", modulo: "marketing" },
       { href: "/panel/finanzas", label: "Finanzas", icon: "/icons/panel/finanzas.png", modulo: "finanzas" },
     ],
   },
