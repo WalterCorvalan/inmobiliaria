@@ -402,6 +402,22 @@ describe("propiedades: cada empresa ve y toca solo las suyas", () => {
     });
   });
 
+  it("tasaciones, presupuestos y campañas quedan en su empresa", async () => {
+    await db.exec(`insert into tasaciones (empresa_id, propietario_nombre, barrio) values ('${A}', 'Ana', 'Belgrano'), ('${B}', 'Beto', 'Palermo')`);
+    await db.exec(`insert into presupuestos (empresa_id, cliente_nombre, precio) values ('${A}', 'Ana', 120000), ('${B}', 'Beto', 98000)`);
+    await db.exec(`insert into campanas (empresa_id, nombre, inversion) values ('${A}', 'Instagram A', 300000), ('${B}', 'Portales B', 90000)`);
+    await como(U.asesorA1, async () => {
+      expect((await filas(`select propietario_nombre from tasaciones`)).map((r) => r.propietario_nombre)).toEqual(['Ana']);
+      expect((await filas(`select cliente_nombre from presupuestos`)).map((r) => r.cliente_nombre)).toEqual(['Ana']);
+      expect((await filas(`select nombre from campanas`)).map((r) => r.nombre)).toEqual(['Instagram A']);
+      await expect(db.query(`insert into tasaciones (empresa_id, propietario_nombre) values ('${B}', 'Intruso')`)).rejects.toThrow();
+      await expect(db.query(`insert into presupuestos (empresa_id, cliente_nombre, precio) values ('${B}', 'Intruso', 1)`)).rejects.toThrow();
+      const propia = await uno(`insert into presupuestos (cliente_nombre, precio, operacion) values ('Caro', 650000, 'alquiler') returning empresa_id`);
+      expect(propia.empresa_id).toBe(A);
+      await expect(db.query(`insert into tasaciones (propietario_nombre, conservacion) values ('Mal', 'impecable')`)).rejects.toThrow(/check/i);
+    });
+  });
+
   it("las consultas de crédito quedan en su empresa", async () => {
     await db.exec(`insert into consultas_credito (empresa_id, cliente_nombre, cuit, veredicto) values ('${A}', 'Ana', '27314567891', 'apto'), ('${B}', 'Beto', '20401112223', 'revisar')`);
     await como(U.asesorA1, async () => {
