@@ -554,7 +554,7 @@ async function ejecutarAgente(conversacionId: string, igUserId: string, mensajeI
   }
 
   // Derivación igual que WhatsApp: cliente ofensivo, ronda de la sucursal elegida, aviso y visita agendada.
-  if (handoff) await procesarDerivacion(supabase, "instagram", conversacionId, { pausar_sin_notificar, resumen_handoff, datos_detectados });
+  if (handoff) await procesarDerivacion(supabase, "instagram", conversacionId, { pausar_sin_notificar, resumen_handoff, datos_detectados, intencion: result.data.intencion });
 }
 
 async function enviarYActualizarMensaje(mensajeId: string, igUserId: string, texto: string, config: any) {

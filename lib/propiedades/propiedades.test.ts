@@ -131,3 +131,11 @@ describe("fotos", () => {
     });
   });
 });
+
+describe("etiquetas de la ficha", () => {
+  it("arma las etiquetas con lo cargado", async () => {
+    const { etiquetasFicha } = await import("./propiedades");
+    expect(etiquetasFicha({ antiguedad: 0, piso: "4", orientacion: "Frente", apto_credito: true, comodidades: ["Balcón"] })).toEqual(["Apto crédito", "A estrenar", "Piso 4", "Frente", "Balcón"]);
+    expect(etiquetasFicha({ antiguedad: 12, piso: "PB" })).toEqual(["12 años de antigüedad", "PB"]);
+  });
+});

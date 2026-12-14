@@ -344,7 +344,7 @@ async function ejecutarAgente(conversacionId: string, psid: string, mensajeId: s
   }
 
   // Derivación igual que WhatsApp: cliente ofensivo, ronda de la sucursal elegida, aviso y visita agendada.
-  if (handoff) await procesarDerivacion(supabase, "messenger", conversacionId, { pausar_sin_notificar, resumen_handoff, datos_detectados });
+  if (handoff) await procesarDerivacion(supabase, "messenger", conversacionId, { pausar_sin_notificar, resumen_handoff, datos_detectados, intencion: result.data.intencion });
 }
 
 async function enviarYActualizarMensaje(mensajeId: string, psid: string, texto: string, config: any) {

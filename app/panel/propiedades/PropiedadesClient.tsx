@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { LayoutGrid, List, Plus, Search } from "lucide-react";
 import IconoPanel from "@/components/panel/IconoPanel";
 import FotoPropiedad from "@/components/inmo/FotoPropiedad";
@@ -61,6 +62,7 @@ export default function PropiedadesClient({ iniciales, sucursales, asesores, miI
     const p = abrirId ? iniciales.find((x) => x.id === abrirId) : null;
     return p ? { propiedad: p } : null;
   });
+  const router = useRouter();
   const [vista, setVista] = useState<Vista>("tabla");
   const [soloSinMovimiento, setSoloSinMovimiento] = useState(false);
   // Hora fija mientras la pantalla está abierta, para contar los días publicada.
@@ -78,7 +80,8 @@ export default function PropiedadesClient({ iniciales, sucursales, asesores, miI
   const tiposConDatos = TIPOS.filter((t) => conteo[t] > 0);
   const nombreOficina = (id: string | null) => sucursales.find((x) => x.id === id)?.nombre ?? "Sin oficina";
   const nombreAsesor = (id: string | null) => asesores.find((x) => x.id === id)?.nombre ?? "Sin asesor";
-  const abrir = (p: Propiedad) => setModal({ propiedad: p });
+  // Abre la ficha completa (13/12/2026); editar se hace desde ahí.
+  const abrir = (p: Propiedad) => router.push(`/panel/propiedades/${p.id}`);
 
   const guardada = (p: Propiedad) => {
     setLista((prev) => (prev.some((x) => x.id === p.id) ? prev.map((x) => (x.id === p.id ? p : x)) : [p, ...prev]));

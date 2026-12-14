@@ -1,3 +1,4 @@
+import { registrarDelBot } from "@/lib/desdeChats/registrarDelBot";
 import { ESTADOS_QUE_PISA_EL_SISTEMA } from "@/lib/panel/etapasLead";
 import { asignarCharlaWhatsapp } from "@/lib/panel/asignacionWhatsapp";
 import { isAiConfiguredV2 } from "@/lib/ai/indexV2";
@@ -435,6 +436,7 @@ async function ejecutarAgente(conversacionId: string, mensajeId: string) {
 
     if (pausar_sin_notificar) return;
 
+    let visitaIdBot: string | null = null;
     const { data: convHandoff } = await supabase.from("whatsapp_conversaciones").select("vendedor_id, sucursal_id, contacto_id, whatsapp_contactos(telefono, nombre_perfil)").eq("id", conversacionId).single();
     const linkNoti = `/panel/whatsapp?conversacion=${conversacionId}`;
     const mensajeNoti = resumen_handoff || "El cliente pidió hablar con una persona — la IA dejó de responder.";
@@ -484,7 +486,8 @@ async function ejecutarAgente(conversacionId: string, mensajeId: string) {
       const { data: ocupados } = visitaYaCargada ? { data: [] } : await supabase.rpc("visitas_horarios_ocupados", { p_sucursal: sucursalVisita, p_fecha: fechaVisita });
       const hayConflicto = (ocupados || []).some((o: { horario_visita: string }) => o.horario_visita === datos_detectados.horario_visita);
 
-      const { error: errorVisita } = visitaYaCargada ? { error: null } : await supabase.from("visitas").insert({
+      const { data: visitaNueva, error: errorVisita } = visitaYaCargada ? { data: null, error: null } : await supabase.from("visitas").insert({
+        canal_origen: "whatsapp",
         nombre_cliente: nombreCliente,
         telefono_cliente: telefonoCliente || "sin dato",
         fecha_visita: fechaVisita,
@@ -493,7 +496,8 @@ async function ejecutarAgente(conversacionId: string, mensajeId: string) {
         estado: "Pendiente",
         propiedad_codigo: datos_detectados.propiedad_codigo || null,
         vendedor_id: vendedorAsignado,
-      });
+      }).select("id").maybeSingle();
+      visitaIdBot = visitaNueva?.id ?? null;
       if (errorVisita) registrarError("webhook-v2:crear-visita", errorVisita);
       else if (fechaDudosa && !visitaYaCargada) {
         const mensajeFecha = `📅 ${nombreCliente} agendó por WhatsApp "${datos_detectados.dia_visita}", pero ese día de la semana no coincide con el número. Quedó el ${fechaVisita}: confirmar la fecha con el cliente.`;
@@ -506,6 +510,14 @@ async function ejecutarAgente(conversacionId: string, mensajeId: string) {
         else notificarEncargados(supabase, mensajeConflicto, "/panel/visitas", "whatsapp_venta_zona", sucursalElegida?.id, "alta", { modulo: "visitas" }).catch((err) => console.error("[webhook-v2] error notificando conflicto de visita:", err));
       }
     }
+
+    // Lo que el bot deja armado para el asesor: tasación, búsqueda, presupuesto (lib/desdeChats/registrarDelBot.ts).
+    const contactoHandoff = convHandoff?.whatsapp_contactos as unknown as { nombre_perfil?: string | null; telefono?: string | null } | null;
+    await registrarDelBot(supabase, {
+      canal: "whatsapp", conversacionId, respuesta: result.data, visitaId: visitaIdBot, asesorId: vendedorAsignado,
+      nombre: datos_detectados?.nombre || contactoHandoff?.nombre_perfil || null,
+      telefono: contactoHandoff?.telefono || null,
+    });
   }
 }
 
