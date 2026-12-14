@@ -49,7 +49,7 @@ export default function DesdeChatsClient({ items }: { items: ItemDesdeChat[] }) 
             ))}
           </div>
           {canales.length > 1 && (
-            <select className="im-input ml-auto" style={{ width: "auto", height: 32 }} value={canal} onChange={(e) => setCanal(e.target.value)} aria-label="Canal">
+            <select className="im-input ml-auto" style={{ width: "auto", padding: "6px 10px" }} value={canal} onChange={(e) => setCanal(e.target.value)} aria-label="Canal">
               <option value="todos">Todos los canales</option>
               {canales.map((c) => <option key={c} value={c}>{CANAL_LABEL[c] ?? c}</option>)}
             </select>

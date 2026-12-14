@@ -8,7 +8,8 @@ export interface PasoEmbudo { clave: string; texto: string; cantidad: number; /*
 export function embudo(pasos: { clave: string; texto: string; cantidad: number }[]): PasoEmbudo[] {
   return pasos.map((p, i) => {
     const anterior = i > 0 ? pasos[i - 1].cantidad : null;
-    return { ...p, conversion: anterior ? Math.round((p.cantidad / anterior) * 1000) / 10 : null };
+    // Si el paso trae más que el anterior (operaciones de charlas viejas), el porcentaje no dice nada: no se muestra.
+    return { ...p, conversion: anterior && p.cantidad <= anterior ? Math.round((p.cantidad / anterior) * 1000) / 10 : null };
   });
 }
 

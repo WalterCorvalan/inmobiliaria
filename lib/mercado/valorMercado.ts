@@ -69,7 +69,7 @@ export function valorDeMercado(p: ParaComparar, cartera: ParaComparar[]): ValorM
     ["ciudad", p.ciudad, base.filter((c) => p.ciudad && norm(c.ciudad) === norm(p.ciudad))],
     ["tipo", null, base],
   ];
-  const elegido = niveles.find(([, , l]) => l.length >= MINIMO) ?? niveles.find(([, , l]) => l.length > 0);
+  const elegido = niveles.find(([, , l]) => l.length >= MINIMO) ?? niveles.find(([, , l]) => l.length >= 2); // con una sola no se compara: queda sin valor
   if (!elegido) return null;
   const [alcance, zona, lista] = elegido;
   const med0 = mediana(lista.map((c) => c.precioM2));
