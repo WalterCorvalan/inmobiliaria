@@ -21,12 +21,12 @@ export default async function FichaPropiedadPage({ params }: { params: Promise<{
   if (!prop) notFound();
 
   // Lo que no existe todavía (falta correr sql_018) vuelve vacío: la ficha se ve igual, sin esas partes.
-  let faltaMigracion = false;
+  const falta = { migracion: false };
   const lista = async (p: PromiseLike<{ data: unknown; error: { message: string } | null }>, nueva = false) => {
     const r = await p;
     if (r.error) {
       console.error("[ficha-propiedad]", r.error.message);
-      if (nueva) faltaMigracion = true;
+      if (nueva) falta.migracion = true;
     }
     return ((r.data as Fila[] | null) ?? []);
   };
@@ -68,7 +68,7 @@ export default async function FichaPropiedadPage({ params }: { params: Promise<{
     avisos: avisos as unknown as AvisoPropiedad[],
     visitas, reservas, operaciones, presupuestos,
     consultas: consultas.sort((a, b) => b.fecha.localeCompare(a.fecha)),
-    faltaMigracion,
+    faltaMigracion: falta.migracion,
   };
   return <FichaPropiedadClient datos={datos} miId={user?.id ?? ""} />;
 }

@@ -510,10 +510,11 @@ async function ejecutarAgente(conversacionId: string, mensajeId: string) {
       }
     }
     // Tasación, búsqueda o presupuesto que deja armados el bot (lib/panel/operacionesDelBot.ts).
+    const contactoBot = (convHandoff as { whatsapp_contactos?: { nombre_perfil?: string | null; telefono?: string | null } | null } | null)?.whatsapp_contactos ?? null;
     await registrarOperacionesDelBot(supabase, {
       respuesta: { intencion, datos_detectados }, canal: "whatsapp", conversacionId, visitaId: visitaIdBot, asesorId: vendedorAsignado,
-      nombre: datos_detectados?.nombre || (convHandoff?.whatsapp_contactos as any)?.nombre_perfil || "Cliente de WhatsApp",
-      telefono: (convHandoff?.whatsapp_contactos as any)?.telefono || null,
+      nombre: datos_detectados?.nombre || contactoBot?.nombre_perfil || "Cliente de WhatsApp",
+      telefono: contactoBot?.telefono || null,
     });
   }
 }

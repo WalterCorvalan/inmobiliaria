@@ -72,6 +72,8 @@ Resumen; el detalle está en `manual-de-arranque.md`.
 
 ## 6. Estado actual (5/11/2026)
 
+**13/12/2026:** sumadas las funciones de Automotora (ficha de la propiedad, valor de mercado, alta desde link, presupuestos, tasaciones, Desde los chats, Marketing). Rama `claude/project-thread-0bsoes`; falta correr sql_018 y el OK de Walter para publicar. Ver docs/funciones-automotora.md.
+
 **Hecho y verificado con tests:** todo lo de arriba hasta el punto 7. `tsc` sin errores, 253 tests pasan, el lint no sube, ninguna consulta apunta a una tabla que no exista.
 
 **Actualización 6/11/2026:** se relevó en solo lectura la app de Meta de Pfaffen (Publicada, sin App Review, negocio verificado) y con eso se completaron `receta-agente-meta.md` y `guia-conexion-canales.md`. Walter decidió **no probar con una empresa nueva por ahora**: se replica lo que anda en Pfaffen y se corrige en el primer alta real.

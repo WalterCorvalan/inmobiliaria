@@ -6,6 +6,7 @@ import { supabase2 } from "@/lib/supabase/client";
 import { mostrarToast as toast } from "@/lib/toast";
 import { Cifra, FONDOS, Pill, Vacio } from "@/components/inmo/PlataUI";
 import { CANAL_LABEL, TIPOS_ITEM, TIPO_ITEM_LABEL, resumenItems, type ItemChat, type TipoItem } from "@/lib/chats/desdeLosChats";
+import IconoPanel from "@/components/panel/IconoPanel";
 import { linkWhatsapp } from "@/lib/presupuestos/presupuesto";
 
 const ICONO_CANAL: Record<string, string> = {
@@ -66,8 +67,8 @@ export default function DesdeLosChatsClient({ items: iniciales, aviso }: { items
                 <li key={`${it.tipo}-${it.id}`} className="flex flex-col sm:flex-row sm:items-center gap-3 px-4 py-3.5">
                   <div className="flex items-start gap-3 min-w-0 flex-1">
                     <span className="relative shrink-0 w-10 h-10 rounded-xl bg-[#F3F5F8] dark:bg-white/[0.06] grid place-items-center">
-                      <img src={ICONO_TIPO[it.tipo]} alt="" className="w-6 h-6" />
-                      {ICONO_CANAL[it.canal] && <img src={ICONO_CANAL[it.canal]} alt={CANAL_LABEL[it.canal] ?? it.canal} className="absolute -bottom-1 -right-1 w-[18px] h-[18px] rounded-full ring-2 ring-white dark:ring-[#131316]" />}
+                      <IconoPanel src={ICONO_TIPO[it.tipo]} alt="" className="w-6 h-6" />
+                      {ICONO_CANAL[it.canal] && <IconoPanel src={ICONO_CANAL[it.canal]} alt={CANAL_LABEL[it.canal] ?? it.canal} className="absolute -bottom-1 -right-1 w-[18px] h-[18px] rounded-full ring-2 ring-white dark:ring-[#131316]" />}
                     </span>
                     <div className="min-w-0">
                       <p className="text-[13.5px] font-semibold text-slate-900 dark:text-white truncate">{it.titulo}</p>
@@ -81,7 +82,7 @@ export default function DesdeLosChatsClient({ items: iniciales, aviso }: { items
                       <button type="button" className="im-btn !py-1.5 !text-[12px]" onClick={() => void marcarSolicitud(it, "contactada")}>Ya lo contacté</button>
                       <button type="button" className="im-btn !py-1.5 !text-[12px]" onClick={() => void marcarSolicitud(it, "descartada")}>Descartar</button>
                     </>}
-                    {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className="im-btn !py-1.5 !text-[12px]"><img src="/icons/panel/whatsapp.png" alt="" className="w-4 h-4" />Escribir</a>}
+                    {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className="im-btn !py-1.5 !text-[12px]"><IconoPanel src="/icons/panel/whatsapp.png" alt="" className="w-4 h-4" />Escribir</a>}
                     {it.hrefCharla && <Link href={it.hrefCharla} className="im-btn !py-1.5 !text-[12px]">Ver la charla</Link>}
                     {it.tipo !== "solicitud" && it.tipo !== "busqueda" && <Link href={it.href} className="im-btn primary !py-1.5 !text-[12px]">Abrir</Link>}
                   </div>

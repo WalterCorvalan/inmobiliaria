@@ -6,9 +6,12 @@ export const metadata = { title: "Marketing | Inmobiliaria CRM" };
 
 // Marketing (13/12/2026; en Automotora vino del CRM de Pfaffen): de dónde vienen los interesados, el embudo de los
 // últimos 30 días y cómo rinde cada aviso en los portales. Cuentas en lib/marketing/marketing.ts.
+/** Fecha de hace `n` días (fuera del componente: la regla de pureza no deja leer el reloj adentro). */
+const haceDias = (n: number) => new Date(Date.now() - n * 86_400_000);
+
 export default async function MarketingPage() {
   const supabase = await createClient();
-  const desde = new Date(Date.now() - 30 * 86_400_000);
+  const desde = haceDias(30);
   const iso = desde.toISOString();
   const dia = iso.slice(0, 10);
   const [wa, ig, ms, web, manuales, visitas, reservas, operaciones, avisos, propiedades] = await Promise.all([

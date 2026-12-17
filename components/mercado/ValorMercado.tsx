@@ -44,7 +44,8 @@ export default function ValorMercado({ busqueda, precioActual, monedaActual, onU
     }
   }, [tipo, operacion, barrio, m2, ambientes]);
 
-  useEffect(() => { void consultar(); }, [consultar]);
+  // En un timeout para no cambiar el estado dentro del efecto (y para cancelar si cambia la búsqueda antes).
+  useEffect(() => { const t = setTimeout(() => void consultar(), 0); return () => clearTimeout(t); }, [consultar]);
 
   if (estado === "cargando") {
     return (

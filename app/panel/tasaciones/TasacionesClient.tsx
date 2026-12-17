@@ -8,7 +8,7 @@ import { supabase2 } from "@/lib/supabase/client";
 import { mostrarToast as toast } from "@/lib/toast";
 import Segmento from "@/components/inmo/Segmento";
 import IconoPanel from "@/components/panel/IconoPanel";
-import { Cifra, FONDOS, Pill, Vacio } from "@/components/inmo/PlataUI";
+import { Cifra, FONDOS, Vacio } from "@/components/inmo/PlataUI";
 import ValorMercado from "@/components/mercado/ValorMercado";
 import { CANAL_LABEL, diaCorto } from "@/lib/chats/desdeLosChats";
 import { TIPOS, TIPO_LABEL, type TipoPropiedad } from "@/lib/propiedades/propiedades";
@@ -20,7 +20,6 @@ import { ESTADOS_TASACION, ESTADO_TASACION_LABEL, resumenTasaciones, siguientePa
 
 interface Opcion { id: string; nombre: string }
 const COLUMNAS: EstadoTasacion[] = ["nueva", "visita", "tasada", "captada"];
-const COLOR: Record<EstadoTasacion, "azul" | "violeta" | "ambar" | "verde" | "gris"> = { nueva: "azul", visita: "violeta", tasada: "ambar", captada: "verde", perdida: "gris" };
 const PUNTO: Record<EstadoTasacion, string> = { nueva: "bg-sky-500", visita: "bg-violet-500", tasada: "bg-amber-500", captada: "bg-emerald-500", perdida: "bg-slate-400" };
 const miles = new Intl.NumberFormat("es-AR", { maximumFractionDigits: 0 });
 const plata = (n: number, m: string) => (m === "USD" ? `USD ${miles.format(n)}` : `$ ${miles.format(n)}`);
@@ -199,7 +198,7 @@ function TasacionModal({ base, asesores, miId, inmobiliaria, asesorNombre, onClo
               {verMercado && barrio.trim()
                 ? <ValorMercado compacto busqueda={{ tipo, operacion, barrio: barrio.trim(), m2: num(superficie), ambientes: num(ambientes) }} textoUsar="Usar como tasación"
                     onUsar={(v) => { setDesde(String(v.desde)); setHasta(String(v.hasta)); setSugerido(String(v.sugerido)); setMoneda(v.moneda); if (estado === "nueva" || estado === "visita") setEstado("tasada"); toast("Rango cargado", "success"); }} />
-                : <p className="text-[12.5px] text-slate-500 dark:text-slate-400">{barrio.trim() ? "Toca Calcular para ver lo que se pide en la zona." : "Cargá el barrio (y mejor los metros) para calcularlo."}</p>}
+                : <p className="text-[12.5px] text-slate-500 dark:text-slate-400">{barrio.trim() ? "Tocá Calcular para ver lo que se pide en la zona." : "Cargá el barrio (y mejor los metros) para calcularlo."}</p>}
             </div>
             <div className="rounded-xl bg-white dark:bg-[#131316] border border-[#E7E9EE] dark:border-white/[0.08] p-3.5">
               <p className="text-[12px] font-semibold uppercase tracking-wide text-slate-500 mb-2">Tasación</p>
@@ -226,4 +225,3 @@ function TasacionModal({ base, asesores, miId, inmobiliaria, asesorNombre, onClo
   );
 }
 
-export { Pill };

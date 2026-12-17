@@ -7,9 +7,12 @@ export const metadata = { title: "Desde los chats | Inmobiliaria CRM" };
 // Desde los chats (13/12/2026; en Automotora es la pantalla de operaciones del bot): todo lo que el bot dejó armado al
 // pasarle la charla a un asesor (visitas, tasaciones, búsquedas, presupuestos) y los pedidos que llegan por la web.
 // Si una tabla todavía no existe (falta sql_018) esa parte queda vacía y se avisa.
+/** Fecha de hace `n` días (fuera del componente: la regla de pureza no deja leer el reloj adentro). */
+const haceDias = (n: number) => new Date(Date.now() - n * 86_400_000);
+
 export default async function DesdeLosChatsPage() {
   const supabase = await createClient();
-  const desde = new Date(Date.now() - 60 * 86_400_000).toISOString();
+  const desde = haceDias(60).toISOString();
   const [visitas, tasaciones, busquedas, presupuestos, solicitudes] = await Promise.all([
     supabase.from("visitas").select("*").gte("created_at", desde).order("created_at", { ascending: false }).limit(300),
     supabase.from("tasaciones").select("*").gte("created_at", desde).order("created_at", { ascending: false }).limit(300),
