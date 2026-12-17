@@ -19,6 +19,8 @@ export const TABLAS_DE_EMPRESA: ReadonlySet<string> = new Set([
   "messenger_mensajes", "motivos_cierre", "movimientos", "operaciones", "perfiles", "propiedad_fotos", "propiedades", "push_subscriptions", "reservas", "rodi_conversaciones", "rodi_mensajes", "sucursales", "tareas_lead",
   "uso_ia_anthropic", "visitas", "whatsapp_configuracion", "whatsapp_contactos", "whatsapp_conversaciones", "whatsapp_memoria", "whatsapp_mensajes",
   "whatsapp_plantillas", "whatsapp_templates",
+  // Ficha de la propiedad, presupuestos, tasaciones, pedidos de la web y avisos (13/12/2026, sql_018_ficha_presupuestos_tasaciones.sql).
+  "propiedad_gastos", "propiedad_precios", "presupuestos", "tasaciones", "solicitudes_web", "propiedad_avisos",
 ]);
 
 // Funciones de la base que reciben la empresa como parámetro (p_empresa_id): se completa sola.

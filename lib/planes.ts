@@ -20,7 +20,12 @@ export const FUNCIONES: Funcion[] = [
   { grupo: "Ventas", nombre: "Reservas y operaciones", detalle: "Cargar cada reserva y cada venta o alquiler cerrado", basico: true, pro: true },
   { grupo: "Ventas", nombre: "Crédito hipotecario", detalle: "Historial del cliente en el BCRA, simulador UVA en varios bancos y si califica", basico: false, pro: true },
   { grupo: "Ventas", nombre: "Seguimiento y tareas", detalle: "Embudo, tareas por lead y resumen de la IA", basico: false, pro: true },
+  { grupo: "Ventas", nombre: "Presupuestos", detalle: "Lo que sale comprar o entrar a un alquiler, listo para mandar por WhatsApp", basico: true, pro: true },
+  { grupo: "Ventas", nombre: "Desde los chats", detalle: "Visitas, tasaciones y búsquedas que el bot deja armadas", basico: true, pro: true },
   { grupo: "Cartera", nombre: "Propiedades", detalle: "Venta y alquiler con fotos, precio y estado", basico: true, pro: true },
+  { grupo: "Cartera", nombre: "Ficha de la propiedad", detalle: "Valor de mercado, honorarios y gastos, historial de precio e informe al dueño", basico: true, pro: true },
+  { grupo: "Cartera", nombre: "Tasaciones", detalle: "Dueños que quieren vender o alquilar, con el rango de la zona", basico: true, pro: true },
+  { grupo: "Cartera", nombre: "Marketing", detalle: "De dónde vienen los interesados y cuánto rinde cada portal", basico: false, pro: true },
   { grupo: "Cartera", nombre: "Alquileres con ajuste por IPC", detalle: "Contratos, cuándo toca cada ajuste, el monto nuevo con el IPC del INDEC y el aviso al inquilino", basico: false, pro: true },
   { grupo: "Cartera", nombre: "Finanzas", detalle: "Lo que entra y sale en dólares y pesos, y los honorarios", basico: false, pro: true },
   { grupo: "Equipo", nombre: "Asesores", detalle: "Usuarios del panel", basico: "Hasta 2", pro: "Hasta 6" },
@@ -28,7 +33,7 @@ export const FUNCIONES: Funcion[] = [
 ];
 
 /** Módulos del menú que vienen solo en el Pro (se marcan con la etiqueta "Pro"). */
-export const MODULOS_PRO: ReadonlySet<string> = new Set(["instagram", "messenger", "rodi", "finanzas", "credito", "alquileres"]);
+export const MODULOS_PRO: ReadonlySet<string> = new Set(["instagram", "messenger", "rodi", "finanzas", "credito", "alquileres", "marketing"]);
 
 export function moduloEnPlan(modulo: string | undefined, plan: Plan): boolean {
   return plan === "pro" || !modulo || !MODULOS_PRO.has(modulo);

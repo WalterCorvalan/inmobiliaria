@@ -8,6 +8,9 @@ import { supabase2 } from "@/lib/supabase/client";
 import Segmento from "@/components/inmo/Segmento";
 import InteresadosPropiedad from "@/components/panel/busqueda/InteresadosPropiedad";
 import FotosEditor from "./FotosEditor";
+import TraerDeAviso from "./TraerDeAviso";
+import type { DatosTraidos } from "@/lib/propiedades/traerDeLink";
+import { HONORARIOS_PCT_POR_DEFECTO } from "@/lib/propiedades/ficha";
 import {
   ESTADOS, ESTADO_LABEL, MONEDAS, OPERACIONES, OPERACION_LABEL, PERIODOS, PERIODO_LABEL, TIPOS, TIPO_LABEL, cambiosDeFotos, fotosOrdenadas,
   type EstadoPropiedad, type FotoEnEdicion, type Moneda, type Operacion, type PeriodoPrecio, type Propiedad, type TipoPropiedad,
@@ -24,9 +27,12 @@ const aEntero = (v: string): number | null => { const n = aNumero(v); return n =
 const texto = (v: string): string | null => (v.trim() === "" ? null : v.trim());
 
 /** Alta y edición de una propiedad. Con `propiedad` edita; sin ella crea. */
-export default function PropiedadModal({ propiedad, sucursales, asesores, miId, onClose, onGuardada }: {
+type PropiedadConFicha = Propiedad & { propietario_nombre?: string | null; propietario_telefono?: string | null; honorarios_pct?: number | null; aviso_origen?: string | null };
+
+export default function PropiedadModal({ propiedad: propiedadBase, sucursales, asesores, miId, onClose, onGuardada }: {
   propiedad: Propiedad | null; sucursales: Opcion[]; asesores: Opcion[]; miId: string; onClose: () => void; onGuardada: (p: Propiedad) => void;
 }) {
+  const propiedad = propiedadBase as PropiedadConFicha | null;
   const edita = !!propiedad;
   const [titulo, setTitulo] = useState(propiedad?.titulo ?? "");
   const [codigo, setCodigo] = useState(propiedad?.codigo ?? "");
@@ -48,6 +54,11 @@ export default function PropiedadModal({ propiedad, sucursales, asesores, miId, 
   const [periodo, setPeriodo] = useState<PeriodoPrecio>(propiedad?.precio_periodo ?? "noche");
   const [fotos, setFotos] = useState<FotoEnEdicion[]>(() => (propiedad ? fotosOrdenadas(propiedad) : []));
   const [subiendoFotos, setSubiendoFotos] = useState(false);
+  // Dueño y honorarios (ficha de la propiedad, sql_018). Solo se mandan si se completan o si la base ya los tiene.
+  const [duenio, setDuenio] = useState(propiedad?.propietario_nombre ?? "");
+  const [telDuenio, setTelDuenio] = useState(propiedad?.propietario_telefono ?? "");
+  const [honorariosPct, setHonorariosPct] = useState(propiedad?.honorarios_pct != null ? String(propiedad.honorarios_pct) : "");
+  const [avisoOrigen, setAvisoOrigen] = useState<string | null>(null);
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState("");
   // "Más datos" arranca abierto solo si la propiedad ya tiene cargado algo de ahí.
@@ -67,6 +78,9 @@ export default function PropiedadModal({ propiedad, sucursales, asesores, miId, 
         direccion: texto(direccion), barrio: texto(barrio), ambientes: aEntero(ambientes), banos: aEntero(banos), cocheras: aEntero(cocheras),
         superficie_cubierta: aNumero(m2Cubiertos), superficie_total: aNumero(m2Totales), descripcion: texto(descripcion),
         asesor_id: asesorId || null, sucursal_id: sucursalId || null, updated_at: new Date().toISOString(),
+        ...(propiedad && "propietario_nombre" in propiedad) || duenio.trim() || telDuenio.trim() || honorariosPct.trim()
+          ? { propietario_nombre: texto(duenio), propietario_telefono: texto(telDuenio), honorarios_pct: aNumero(honorariosPct) } : {},
+        ...(avisoOrigen ? { aviso_origen: avisoOrigen.slice(0, 300) } : {}),
       };
       let id = propiedad?.id ?? "";
       if (edita) {
@@ -124,6 +138,22 @@ export default function PropiedadModal({ propiedad, sucursales, asesores, miId, 
               <IconoPanel src="/icons/panel/convenio.png" alt="" className="w-5 h-5" />Cargar el contrato para que el panel avise cada ajuste<span className="ml-auto text-slate-400">→</span>
             </Link></div>
           )}
+          {/* Traer los datos y las fotos de un aviso con un botón (13/12/2026, como el "aviso a stock" de Automotora). */}
+          {!edita && <TraerDeAviso onTraidos={(d: DatosTraidos) => {
+            setTitulo(d.titulo || titulo); setTipo(d.tipo === "otro" ? tipo : d.tipo); setOperacion(d.operacion);
+            if (d.precio) { setPrecio(String(d.precio)); setMoneda(d.moneda); }
+            if (d.barrio) setBarrio(d.barrio);
+            if (d.ambientes) setAmbientes(String(d.ambientes));
+            if (d.superficie_total) setM2Totales(String(d.superficie_total));
+            if (d.superficie_cubierta) setM2Cubiertos(String(d.superficie_cubierta));
+            if (d.banos) setBanos(String(d.banos));
+            if (d.cocheras) setCocheras(String(d.cocheras));
+            if (d.direccion) setDireccion(d.direccion);
+            if (d.descripcion) setDescripcion(d.descripcion);
+            if (d.fotos.length) setFotos(d.fotos.map((url) => ({ url })));
+            if (d.direccion || d.descripcion || d.banos) setMasAbierto(true);
+            setAvisoOrigen(d.publicacion);
+          }} />}
           <div className="im-field full">
             <span className="im-label">Operación</span>
             <Segmento valor={operacion} opciones={OPERACIONES.map((o) => [o, OPERACION_LABEL[o]])} onCambio={(v) => setOperacion(v as Operacion)} etiqueta="Operación" />
@@ -166,6 +196,9 @@ export default function PropiedadModal({ propiedad, sucursales, asesores, miId, 
               {sucursales.length > 0 && (
                 <div className="im-field"><label htmlFor="pr-suc">Oficina</label><select id="pr-suc" className="im-input" value={sucursalId} onChange={(e) => setSucursalId(e.target.value)}><option value="">Sin oficina</option>{sucursales.map((s) => <option key={s.id} value={s.id}>{s.nombre}</option>)}</select></div>
               )}
+              <div className="im-field"><label htmlFor="pr-duenio">Dueño</label><input id="pr-duenio" className="im-input" value={duenio} onChange={(e) => setDuenio(e.target.value)} placeholder="Nombre del propietario" /></div>
+              <div className="im-field"><label htmlFor="pr-tel-duenio">WhatsApp del dueño</label><input id="pr-tel-duenio" className="im-input" inputMode="tel" value={telDuenio} onChange={(e) => setTelDuenio(e.target.value)} placeholder="11 5555 0000" /></div>
+              <div className="im-field full"><label htmlFor="pr-hon">Honorarios {operacion === "alquiler" ? "(% de un mes; 100 = un mes)" : "(% del precio)"}</label><input id="pr-hon" className="im-input" inputMode="decimal" value={honorariosPct} onChange={(e) => setHonorariosPct(e.target.value)} placeholder={`${HONORARIOS_PCT_POR_DEFECTO[operacion]}`} /></div>
               <div className="im-field full"><label htmlFor="pr-desc">Descripción (la lee el bot)</label><textarea id="pr-desc" className="im-input" rows={3} value={descripcion} onChange={(e) => setDescripcion(e.target.value)} placeholder="Luminoso, al frente, con balcón corrido. Apto crédito." /></div>
             </div>
           </details>

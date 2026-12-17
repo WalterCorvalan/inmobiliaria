@@ -13,6 +13,7 @@ import { notificarPersona, notificarEncargados } from "@/lib/panel/notificacione
 import { resolverFechaVisitaConControl } from "@/lib/fechas";
 import { crearAlerta } from "@/lib/panel/alertas";
 import { avisoMensajeNoEnviado } from "@/lib/panel/ventana24h";
+import { registrarOperacionesDelBot } from "@/lib/panel/operacionesDelBot";
 import { completarVisitaRepetida } from "@/lib/panel/visitaRepetida";
 import { RESPUESTA_FALLBACK } from "@/lib/panel/textosBot";
 import { zonaActual, supabaseEmpresa as supabase, dentroDeEmpresa, empresaPorTokenDeWebhook } from "@/lib/empresa/db";
@@ -379,7 +380,7 @@ async function ejecutarAgente(conversacionId: string, mensajeId: string) {
     return;
   }
 
-  const { reply, handoff, pausar_sin_notificar, calificacion, resumen_handoff, datos_detectados } = result.data;
+  const { reply, handoff, pausar_sin_notificar, calificacion, resumen_handoff, datos_detectados, intencion } = result.data;
 
   const estadoSegunCalificacion = calificacion === "caliente" ? "calificando" : undefined;
   const patchConversacion: Record<string, unknown> = { calificacion };
@@ -464,6 +465,7 @@ async function ejecutarAgente(conversacionId: string, mensajeId: string) {
       notificarEncargados(supabase, mensajeNoti, linkNoti, "whatsapp_handoff", null, "media", { categoriaNotif: "leads", modulo: "leads" }).catch((err) => console.error("[webhook-v2] error notificando handoff:", err));
     }
 
+    let visitaIdBot: string | null = null;
     // Día/horario confirmado para acercarse: se agenda como visita real en
     // el módulo Visitas, no queda solo en el texto de la charla para que el
     // vendedor tenga que volver a preguntarlo.
@@ -484,7 +486,7 @@ async function ejecutarAgente(conversacionId: string, mensajeId: string) {
       const { data: ocupados } = visitaYaCargada ? { data: [] } : await supabase.rpc("visitas_horarios_ocupados", { p_sucursal: sucursalVisita, p_fecha: fechaVisita });
       const hayConflicto = (ocupados || []).some((o: { horario_visita: string }) => o.horario_visita === datos_detectados.horario_visita);
 
-      const { error: errorVisita } = visitaYaCargada ? { error: null } : await supabase.from("visitas").insert({
+      const { data: visitaNueva, error: errorVisita } = visitaYaCargada ? { data: null, error: null } : await supabase.from("visitas").insert({
         nombre_cliente: nombreCliente,
         telefono_cliente: telefonoCliente || "sin dato",
         fecha_visita: fechaVisita,
@@ -493,7 +495,8 @@ async function ejecutarAgente(conversacionId: string, mensajeId: string) {
         estado: "Pendiente",
         propiedad_codigo: datos_detectados.propiedad_codigo || null,
         vendedor_id: vendedorAsignado,
-      });
+      }).select("id").maybeSingle();
+      visitaIdBot = (visitaNueva as { id?: string } | null)?.id ?? null;
       if (errorVisita) registrarError("webhook-v2:crear-visita", errorVisita);
       else if (fechaDudosa && !visitaYaCargada) {
         const mensajeFecha = `📅 ${nombreCliente} agendó por WhatsApp "${datos_detectados.dia_visita}", pero ese día de la semana no coincide con el número. Quedó el ${fechaVisita}: confirmar la fecha con el cliente.`;
@@ -506,6 +509,12 @@ async function ejecutarAgente(conversacionId: string, mensajeId: string) {
         else notificarEncargados(supabase, mensajeConflicto, "/panel/visitas", "whatsapp_venta_zona", sucursalElegida?.id, "alta", { modulo: "visitas" }).catch((err) => console.error("[webhook-v2] error notificando conflicto de visita:", err));
       }
     }
+    // Tasación, búsqueda o presupuesto que deja armados el bot (lib/panel/operacionesDelBot.ts).
+    await registrarOperacionesDelBot(supabase, {
+      respuesta: { intencion, datos_detectados }, canal: "whatsapp", conversacionId, visitaId: visitaIdBot, asesorId: vendedorAsignado,
+      nombre: datos_detectados?.nombre || (convHandoff?.whatsapp_contactos as any)?.nombre_perfil || "Cliente de WhatsApp",
+      telefono: (convHandoff?.whatsapp_contactos as any)?.telefono || null,
+    });
   }
 }
 

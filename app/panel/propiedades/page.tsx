@@ -1,9 +1,12 @@
+import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import PropiedadesClient from "./PropiedadesClient";
 import type { Propiedad } from "@/lib/propiedades/propiedades";
 
 export default async function PropiedadesPage({ searchParams }: { searchParams: Promise<{ ver?: string }> }) {
   const { ver } = await searchParams;
+  // ?ver=<id> (viene de "Qué busca" en la ficha del lead y de otras pantallas): abre la ficha completa de esa propiedad.
+  if (ver && /^[0-9a-f-]{36}$/i.test(ver)) redirect(`/panel/propiedades/${ver}`);
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
 

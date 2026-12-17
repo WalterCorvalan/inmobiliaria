@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { LayoutGrid, List, Plus, Search } from "lucide-react";
 import IconoPanel from "@/components/panel/IconoPanel";
 import FotoPropiedad from "@/components/inmo/FotoPropiedad";
@@ -48,7 +49,7 @@ const SEGMENTO = "flex items-center gap-1 p-1 rounded-lg bg-white dark:bg-[#111]
 const activoSeg = (si: boolean) => (si ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900" : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5");
 type Vista = "tabla" | "tarjetas";
 
-export default function PropiedadesClient({ iniciales, sucursales, asesores, miId, aviso, abrirId = null }: {
+export default function PropiedadesClient({ iniciales, sucursales, asesores, miId, aviso }: {
   iniciales: Propiedad[]; sucursales: Opcion[]; asesores: Opcion[]; miId: string; aviso: string | null; abrirId?: string | null;
 }) {
   const [lista, setLista] = useState<Propiedad[]>(iniciales);
@@ -56,11 +57,9 @@ export default function PropiedadesClient({ iniciales, sucursales, asesores, miI
   const [operacion, setOperacion] = useState<Operacion | "todas">("todas");
   const [estado, setEstado] = useState<EstadoPropiedad | "todas">("todas");
   const [textoBusqueda, setTextoBusqueda] = useState("");
-  // ?ver=<id> abre esa propiedad (viene de "Qué busca" en la ficha del lead).
-  const [modal, setModal] = useState<{ propiedad: Propiedad | null } | null>(() => {
-    const p = abrirId ? iniciales.find((x) => x.id === abrirId) : null;
-    return p ? { propiedad: p } : null;
-  });
+  // Tocar una propiedad abre su ficha completa (13/12/2026). El formulario queda para cargar una nueva.
+  const [modal, setModal] = useState<{ propiedad: Propiedad | null } | null>(null);
+  const router = useRouter();
   const [vista, setVista] = useState<Vista>("tabla");
   const [soloSinMovimiento, setSoloSinMovimiento] = useState(false);
   // Hora fija mientras la pantalla está abierta, para contar los días publicada.
@@ -78,7 +77,7 @@ export default function PropiedadesClient({ iniciales, sucursales, asesores, miI
   const tiposConDatos = TIPOS.filter((t) => conteo[t] > 0);
   const nombreOficina = (id: string | null) => sucursales.find((x) => x.id === id)?.nombre ?? "Sin oficina";
   const nombreAsesor = (id: string | null) => asesores.find((x) => x.id === id)?.nombre ?? "Sin asesor";
-  const abrir = (p: Propiedad) => setModal({ propiedad: p });
+  const abrir = (p: Propiedad) => router.push(`/panel/propiedades/${p.id}`);
 
   const guardada = (p: Propiedad) => {
     setLista((prev) => (prev.some((x) => x.id === p.id) ? prev.map((x) => (x.id === p.id ? p : x)) : [p, ...prev]));

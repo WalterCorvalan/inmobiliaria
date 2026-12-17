@@ -457,6 +457,39 @@ describe("propiedades: cada empresa ve y toca solo las suyas", () => {
     await expect(db.query(`insert into leads_manuales (empresa_id, nombre, estado_lead) values ('${A}', 'Mal', 'cualquiera')`)).rejects.toThrow();
   });
 
+  it("ficha, presupuestos, tasaciones y avisos quedan en su empresa", async () => {
+    const pa = await uno(`insert into propiedades (empresa_id, titulo, precio, moneda) values ('${A}', 'Depto A', 100000, 'USD') returning id`);
+    const pb = await uno(`insert into propiedades (empresa_id, titulo, precio, moneda) values ('${B}', 'Casa B', 200000, 'USD') returning id`);
+    // El historial de precios lo anota la base sola: al cargarla y al cambiarle el precio.
+    await db.exec(`update propiedades set precio = 95000 where id = '${pa.id}'`);
+    expect((await filas(`select precio_anterior, precio_nuevo from propiedad_precios where propiedad_id = '${pa.id}' order by created_at, precio_nuevo desc`)).map((r) => [r.precio_anterior === null ? null : Number(r.precio_anterior), Number(r.precio_nuevo)]))
+      .toEqual([[null, 100000], [100000, 95000]]);
+    await db.exec(`insert into tasaciones (empresa_id, propietario_nombre) values ('${B}', 'Dueño B')`);
+    await db.exec(`insert into presupuestos (empresa_id, cliente_nombre, propiedad_descripcion, precio) values ('${B}', 'Cliente B', 'Casa B', 200000)`);
+    await db.exec(`insert into solicitudes_web (empresa_id, tipo, nombre) values ('${B}', 'tasacion', 'Web B')`);
+    await como(U.asesorA1, async () => {
+      expect((await filas(`select precio_nuevo from propiedad_precios where propiedad_id = '${pa.id}'`)).length).toBe(2);
+      expect(await filas(`select id from propiedad_precios where propiedad_id = '${pb.id}'`)).toEqual([]);
+      expect(await filas(`select id from tasaciones`)).toEqual([]);
+      expect(await filas(`select id from presupuestos`)).toEqual([]);
+      expect(await filas(`select id from solicitudes_web`)).toEqual([]);
+      // No puede colgar un gasto, un aviso ni un presupuesto de una propiedad de otra empresa.
+      await expect(db.query(`insert into propiedad_gastos (propiedad_id, detalle, monto) values ('${pb.id}', 'Intruso', 10)`)).rejects.toThrow();
+      await expect(db.query(`insert into propiedad_avisos (propiedad_id, portal) values ('${pb.id}', 'zonaprop')`)).rejects.toThrow();
+      await expect(db.query(`insert into presupuestos (cliente_nombre, propiedad_descripcion, precio, propiedad_id) values ('X', 'Casa B', 1, '${pb.id}')`)).rejects.toThrow();
+      // Ni escribir el historial de precios a mano.
+      await expect(db.query(`insert into propiedad_precios (empresa_id, propiedad_id, precio_nuevo, moneda) values ('${A}', '${pa.id}', 1, 'USD')`)).rejects.toThrow();
+      const g = await uno(`insert into propiedad_gastos (propiedad_id, categoria, detalle, monto) values ('${pa.id}', 'portales', 'Destacado en Zonaprop', 45000) returning empresa_id`);
+      expect(g.empresa_id).toBe(A);
+      const t = await uno(`insert into tasaciones (propietario_nombre, operacion, barrio) values ('Valeria', 'venta', 'Núñez') returning empresa_id, estado`);
+      expect(t).toEqual({ empresa_id: A, estado: "nueva" });
+      await uno(`insert into propiedad_avisos (propiedad_id, portal, url) values ('${pa.id}', 'zonaprop', 'https://www.zonaprop.com.ar/x.html') returning id`);
+      await expect(db.query(`insert into propiedad_avisos (propiedad_id, portal) values ('${pa.id}', 'zonaprop')`)).rejects.toThrow();
+      await expect(db.query(`insert into propiedad_avisos (propiedad_id, portal, url) values ('${pa.id}', 'argenprop', 'javascript:alert(1)')`)).rejects.toThrow();
+      await expect(db.query(`insert into tasaciones (propietario_nombre, estado) values ('Mal', 'cualquiera')`)).rejects.toThrow();
+    });
+  });
+
   it("al borrar una propiedad se borran sus fotos", async () => {
     const p = await uno(`insert into propiedades (empresa_id, titulo) values ('${A}', 'Para borrar') returning id`);
     await db.exec(`insert into propiedad_fotos (empresa_id, propiedad_id, url) values ('${A}', '${p.id}', 'https://ejemplo.test/x.jpg')`);

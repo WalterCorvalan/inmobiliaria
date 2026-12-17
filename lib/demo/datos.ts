@@ -53,6 +53,18 @@ const FOTOS_DEMO: Record<string, string[]> = {
   T401: ["studio_modern", "lounge_cosy", "kitchen_modern", "flat_balcony", "apartment_luxury"],
 };
 
+// Dueños de ejemplo de cada propiedad (inventados) para la ficha (13/12/2026).
+const DUENOS: Record<string, [string, string]> = {
+  A101: ["Héctor Lagos", "5491150031001"], A102: ["Silvia Paredes", "5491150031002"], A103: ["Inversiones Norte SA", "5491150031003"], A104: ["Ana Ledesma", "5491150031004"],
+  A107: ["Marta Iglesias", "5491150021111"], V201: ["Roberto Díaz", "5491150031201"], V202: ["Claudia Vera", "5491150031202"], V204: ["Pablo Quiroga", "5491150031204"],
+  V206: ["Familia Sosa", "5491150031206"], V207: ["Norma Gil", "5491150031207"], V209: ["Luis Ferrari", "5491150031209"], V210: ["Oscar Rivas", "5491150031210"],
+  L301: ["Inversiones Delta SA", "5491150031301"], L302: ["Carlos Medina", "5491150031302"], T401: ["Lorena Prado", "5491150031401"],
+};
+// Bajas de precio de ejemplo: [código, días atrás, precio anterior]
+const BAJAS: [string, number, number][] = [
+  ["V201", 40, 125000], ["V201", 18, 121000], ["V202", 30, 225000], ["V204", 25, 172000], ["V207", 50, 135000], ["V210", 60, 68000], ["A103", 20, 1100000], ["L302", 35, 155000],
+];
+
 const RUBRO: RubroDatosDemo = {
   negocio: {
     nombre: "Propiedades del Sur", color: "#B4532A", domicilio: "Av. Cabildo 2150, Belgrano, CABA", telefono: "5491155550100", email: "hola@propiedadesdelsur.demo", web: "propiedadesdelsur.demo", instagram: "@propiedadesdelsur", bot: "Lucía",
@@ -165,6 +177,8 @@ const RUBRO: RubroDatosDemo = {
       id: idFijo(20, i + 1), empresa_id: EMPRESA_DEMO, sucursal_id: oficinaIds[p[15]], asesor_id: equipoIds[p[16]], codigo: p[0], titulo: p[1], tipo: p[2], operacion: p[3], precio_periodo: p[3] === "temporario" ? "noche" : null, estado: p[14],
       precio: p[4], moneda: p[5], expensas: p[6], direccion: null, barrio: p[7], ciudad: p[8], ambientes: p[9], dormitorios: p[10], banos: p[11], cocheras: p[12], superficie_total: p[13], superficie_cubierta: p[2] === "terreno" ? null : p[13],
       descripcion: `${p[1]}. ${p[13]} m² en ${p[7]}. Ideal para ver en el día: consultá por visitas.`, latitud: null, longitud: null, creado_por: USUARIO_DEMO, created_at: haceMin(60 * 24 * ((i * 13) % 110 + 3)), updated_at: haceMin(60 * 24 * i),
+      honorarios_pct: null, honorarios_monto: null, propietario_nombre: DUENOS[p[0]]?.[0] ?? null, propietario_telefono: DUENOS[p[0]]?.[1] ?? null, fecha_captacion: fechaISO(new Date(Date.now() - 60_000 * 60 * 24 * ((i * 13) % 110 + 5))),
+      aviso_origen: null,
     }));
     const prop = (codigo: string) => propiedades.find((p) => p.codigo === codigo)!;
     const visita = (n: number, lead: number, codigo: string, dias: number, hora: string, estado: string, asesor: number, notas: string | null = null) => {
@@ -172,7 +186,7 @@ const RUBRO: RubroDatosDemo = {
       const d = enDias(dias);
       return {
         id: idFijo(21, n), empresa_id: EMPRESA_DEMO, vehiculo_id: null, propiedad_id: prop(codigo).id, propiedad_codigo: codigo, nombre_cliente: l.nombre, telefono_cliente: l.telefono, fecha_visita: fechaISO(d), horario_visita: hora,
-        sucursal: prop(codigo).sucursal_id === oficinaIds[0] ? "Oficina Belgrano" : "Oficina Lomas", estado, vendedor_id: equipoIds[asesor], cliente_id: idFijo(12, lead + 1), creado_por: null, canal_origen: l.canal, notas,
+        sucursal: prop(codigo).sucursal_id === oficinaIds[0] ? "Oficina Belgrano" : "Oficina Lomas", estado, vendedor_id: equipoIds[asesor], cliente_id: idFijo(12, lead + 1), creado_por: null, canal_origen: l.canal, conversacion_id: l.canal === "manual" ? null : l.id, notas,
         created_at: haceMin(60 * 3), updated_at: haceMin(60 * 2), recordatorio_enviado_at: null, vehiculo_marca: null, vehiculo_modelo: null, vehiculo_patente: null,
       };
     };
@@ -298,8 +312,93 @@ const RUBRO: RubroDatosDemo = {
       });
     });
 
+    // Ficha de la propiedad, presupuestos, tasaciones, pedidos de la web y avisos (13/12/2026). Todo inventado.
+    const propiedad_precios: Record<string, unknown>[] = [];
+    propiedades.forEach((p, i) => {
+      const bajas = BAJAS.filter((b) => b[0] === p.codigo).sort((a, b) => b[1] - a[1]);
+      const inicial = bajas[0]?.[2] ?? p.precio;
+      propiedad_precios.push({ id: idFijo(31, i * 10 + 1), empresa_id: EMPRESA_DEMO, propiedad_id: p.id, precio_anterior: null, precio_nuevo: inicial, moneda: p.moneda, usuario_id: USUARIO_DEMO, created_at: p.created_at });
+      bajas.forEach((b, k) => {
+        const nuevo = bajas[k + 1]?.[2] ?? p.precio;
+        propiedad_precios.push({ id: idFijo(31, i * 10 + k + 2), empresa_id: EMPRESA_DEMO, propiedad_id: p.id, precio_anterior: b[2], precio_nuevo: nuevo, moneda: p.moneda, usuario_id: USUARIO_DEMO, created_at: haceMin(60 * 24 * b[1]) });
+      });
+    });
+    // [código, días atrás, categoría, detalle, monto, moneda]
+    const G: [string, number, string, string, number, string][] = [
+      ["V201", 60, "fotos", "Fotos profesionales y plano", 180000, "ARS"], ["V201", 55, "portales", "Aviso destacado en Zonaprop (2 meses)", 240000, "ARS"], ["V201", 50, "cartel", "Cartel en el balcón", 45000, "ARS"],
+      ["V202", 40, "fotos", "Fotos y video para redes", 220000, "ARS"], ["V202", 38, "portales", "Destacado en Argenprop", 150000, "ARS"], ["V202", 10, "documentacion", "Informe de dominio", 35000, "ARS"],
+      ["V206", 70, "fotos", "Video con drone", 120, "USD"], ["V206", 65, "portales", "Súper destacado en Zonaprop", 320000, "ARS"], ["V206", 20, "mantenimiento", "Limpieza de la pileta antes de las visitas", 60000, "ARS"],
+      ["A102", 20, "fotos", "Fotos", 90000, "ARS"], ["A103", 30, "portales", "Destacado en Mercado Libre", 80000, "ARS"], ["V207", 45, "cartel", "Cartel y folletos", 55000, "ARS"],
+    ];
+    const propiedad_gastos = G.map(([cod, d, categoria, detalle, monto, moneda], i) => ({
+      id: idFijo(32, i + 1), empresa_id: EMPRESA_DEMO, propiedad_id: prop(cod).id, fecha: dia(-d), categoria, detalle, monto, moneda, creado_por: USUARIO_DEMO, created_at: haceMin(60 * 24 * d), updated_at: haceMin(60 * 24 * d),
+    }));
+    // Avisos en portales: [código, portal, días publicado, visitas, consultas, contactos, costo mensual ARS]
+    const AV: [string, string, number, number, number, number, number | null][] = [
+      ["V201", "zonaprop", 58, 1840, 21, 9, 120000], ["V201", "argenprop", 58, 920, 8, 3, 60000], ["V201", "mercadolibre", 55, 2350, 14, 6, null], ["V201", "instagram", 50, 4100, 12, 0, null],
+      ["V202", "zonaprop", 40, 1210, 6, 2, 120000], ["V202", "mercadolibre", 38, 1650, 4, 1, null],
+      ["V204", "zonaprop", 35, 260, 2, 1, 120000], ["V204", "argenprop", 35, 140, 1, 0, 60000],
+      ["V206", "zonaprop", 68, 2950, 24, 11, 160000], ["V206", "mercadolibre", 66, 3100, 19, 7, null], ["V206", "instagram", 60, 6800, 30, 0, null],
+      ["V207", "zonaprop", 48, 980, 14, 6, 120000], ["V207", "mercadolibre", 45, 1320, 9, 4, null],
+      ["V210", "mercadolibre", 62, 90, 0, 0, null],
+      ["A101", "zonaprop", 25, 1450, 26, 12, 90000], ["A101", "argenprop", 25, 700, 10, 4, 45000],
+      ["A103", "zonaprop", 30, 2100, 9, 2, 90000], ["A103", "mercadolibre", 28, 1700, 5, 1, null],
+      ["A104", "argenprop", 20, 620, 11, 5, 45000], ["L301", "mercadolibre", 33, 880, 3, 1, null], ["T401", "instagram", 15, 2300, 18, 0, null],
+    ];
+    const propiedad_avisos = AV.map(([cod, portal, d, visitas, consultas, contactos, costo], i) => ({
+      id: idFijo(33, i + 1), empresa_id: EMPRESA_DEMO, propiedad_id: prop(cod).id, portal, url: null, estado: "publicado", costo_mensual: costo, visitas, consultas, contactos,
+      publicado_at: haceMin(60 * 24 * d), created_at: haceMin(60 * 24 * d), updated_at: haceMin(60 * 3),
+    }));
+    // Tasaciones: [dueño, tel, tipo, operación, dirección, barrio, amb, m², estado, desde, hasta, sugerido, moneda, visita en días, lead (charla) o null, horas atrás, asesor, detalle]
+    const T: [string, string, string, string, string | null, string, number | null, number | null, string, number | null, number | null, number | null, string, number | null, number | null, number, number, string | null][] = [
+      ["Valeria Torres", "5491150004004", "departamento", "venta", null, "Núñez", 3, 78, "nueva", null, null, null, "USD", null, 3, 2, 2, "3 ambientes con cochera. Quiere vender para mudarse."],
+      ["Jorge Benítez", "5491150003003", "departamento", "venta", "Av. Meeks 300", "Lomas de Zamora", 2, 52, "visita", null, null, null, "USD", 2, 2, 5, 3, "Lo entrega en parte de pago de la casa de Banfield (V206)."],
+      ["Mirta Salvatierra", "5491150032001", "ph", "venta", "Plaza 3200", "Villa Urquiza", 3, 88, "tasada", 190000, 212000, 201000, "USD", -4, null, 24 * 6, 2, "PH con terraza, sin expensas. Pide USD 230.000."],
+      ["Ernesto Bravo", "5491150032002", "departamento", "alquiler", "Cuba 2100", "Belgrano", 2, 46, "tasada", 640000, 720000, 680000, "ARS", -2, null, 24 * 3, 1, "Lo deja amoblado. Quiere administración."],
+      ["Carla Montes", "5491150032003", "casa", "venta", "Rosales 800", "Adrogué", 4, 210, "captada", 245000, 270000, 258000, "USD", -15, null, 24 * 20, 3, "Firmó la autorización exclusiva por 120 días."],
+      ["Gustavo Peralta", "5491150032004", "departamento", "venta", null, "Palermo", 2, 55, "perdida", 165000, 180000, 172000, "USD", -25, null, 24 * 30, 1, "La publicó con otra inmobiliaria."],
+    ];
+    const tasaciones = T.map(([nom, tel, tipo, op, dir, barrio, amb, m2, estado, desde, hasta, sug, moneda, visita, lead, horas, ase, detalle], i) => ({
+      id: idFijo(34, i + 1), empresa_id: EMPRESA_DEMO, propietario_nombre: nom, propietario_telefono: lead == null ? tel : leads[lead].telefono, tipo, operacion: op, direccion: dir, barrio, ciudad: /Lomas|Adrogué|Banfield/.test(barrio) ? "Buenos Aires" : "CABA",
+      ambientes: amb, superficie: m2, detalle, valor_desde: desde, valor_hasta: hasta, valor_sugerido: sug, moneda, estado, fecha_visita: visita == null ? null : dia(visita),
+      canal_origen: lead == null ? (i === 5 ? "web" : "manual") : leads[lead].canal, conversacion_id: lead == null ? null : leads[lead].id, propiedad_id: null, asesor_id: equipoIds[ase],
+      created_at: haceMin(60 * horas), updated_at: haceMin(60 * Math.max(1, horas - 1)),
+    }));
+    // Presupuestos: [n, tipo, cliente, tel, código, descuento, crédito, estado, lead o null, horas atrás, asesor, notas]
+    const PR: [number, "compra" | "alquiler", string, string, string, number | null, number | null, string, number | null, number, number, string | null][] = [
+      [1, "compra", "Martín Ruiz", "5491150002002", "V201", null, null, "borrador", 1, 1, 1, "Lo armó el bot: quiere negociar el precio. Revisalo y mandalo."],
+      [2, "compra", "Camila Torres", "5491150004444", "V201", 3000, 80000, "enviado", null, 26, 1, "Va con crédito hipotecario del Banco Nación."],
+      [3, "alquiler", "Carolina Méndez", "5491150001001", "A102", null, null, "enviado", 0, 5, 1, null],
+      [4, "compra", "Federico Herrera", "5491150005555", "V206", 10000, null, "aceptado", null, 24 * 12, 3, "Aceptó: firmó la reserva."],
+      [5, "alquiler", "Andrea López", "5491150010010", "A101", null, null, "perdido", 10, 24 * 9, 1, "Alquiló en otro lado."],
+    ];
+    const presupuestos = PR.map(([n, tipo, cliente, tel, cod, desc, cred, estado, lead, horas, ase, notas]) => {
+      const p = prop(cod);
+      return {
+        id: idFijo(35, n), empresa_id: EMPRESA_DEMO, tipo, cliente_nombre: cliente, cliente_telefono: lead == null ? tel : leads[lead].telefono, propiedad_id: p.id, propiedad_descripcion: `${p.titulo}, ${p.barrio} (${cod})`,
+        precio: p.precio, moneda: p.moneda, descuento: desc, honorarios_pct: null, escribania_pct: null, sellos_pct: null, otros_gastos: null, credito_monto: cred,
+        deposito_meses: tipo === "alquiler" ? 1 : null, contrato_meses: tipo === "alquiler" ? 24 : null, expensas: tipo === "alquiler" ? p.expensas : null, seguro_caucion: null,
+        valido_hasta: dia(Math.round(7 - horas / 24)), estado, canal_origen: lead == null ? null : leads[lead].canal, conversacion_id: lead == null ? null : leads[lead].id,
+        asesor_id: equipoIds[ase], notas, created_at: haceMin(60 * horas), updated_at: haceMin(60 * Math.max(1, horas - 1)),
+      };
+    });
+    const solicitudes_web = [
+      { n: 1, tipo: "tasacion", nombre: "Beatriz Olmos", tel: "5491150033001", msg: "Quiero tasar mi casa en Temperley, 3 dormitorios.", horas: 4, estado: "nueva" },
+      { n: 2, tipo: "visita", nombre: "Nicolás Ferro", tel: "5491150033002", msg: "¿Puedo ver el PH de Villa Urquiza el sábado?", horas: 20, estado: "contactada", cod: "V204" },
+      { n: 3, tipo: "credito", nombre: "Julieta Sanz", tel: "5491150033003", msg: "¿El 2 ambientes de Belgrano es apto crédito? Cobro en blanco.", horas: 50, estado: "nueva", cod: "V201" },
+    ].map((w) => ({
+      id: idFijo(36, w.n), empresa_id: EMPRESA_DEMO, tipo: w.tipo, nombre: w.nombre, telefono: w.tel, email: null, mensaje: w.msg, propiedad_id: w.cod ? prop(w.cod).id : null, datos: {},
+      estado: w.estado, asesor_id: null, created_at: haceMin(60 * w.horas), updated_at: haceMin(60 * w.horas),
+    }));
+
     return {
       propiedades,
+      propiedad_precios,
+      propiedad_gastos,
+      propiedad_avisos,
+      tasaciones,
+      presupuestos,
+      solicitudes_web,
       busquedas_lead,
       contratos_alquiler,
       ajustes_alquiler,
@@ -319,6 +418,7 @@ const RUBRO: RubroDatosDemo = {
         visita(4, 4, "A101", 2, "18:00", "Pendiente", 1),
         visita(5, 8, "V209", -3, "10:00", "Asistió", 3, "Reservó en el momento."),
         visita(6, 5, "A103", -1, "15:00", "Cancelada", 2, "Se le iba de presupuesto."),
+        visita(7, 1, "V201", 2, "17:30", "Pendiente", 1, "Es para inversión: quiere saber cuánto se alquila."),
       ],
     };
   },

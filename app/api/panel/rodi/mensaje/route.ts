@@ -9,6 +9,7 @@ import { OrigenWebSchema, columnasDeOrigen, type OrigenWeb } from "@/lib/panel/o
 import { notificarEncargados, notificarPersona } from "@/lib/panel/notificaciones";
 import { resolverFechaVisitaConControl } from "@/lib/fechas";
 import { NOMBRE_ASISTENTE_WEB } from "@/lib/asistenteWeb";
+import { registrarOperacionesDelBot } from "@/lib/panel/operacionesDelBot";
 import { completarVisitaRepetida } from "@/lib/panel/visitaRepetida";
 import { cookiesPixel, enviarEventoMeta, type ContextoPedido } from "@/lib/conversionesMeta";
 import { RESPUESTA_FALLBACK } from "@/lib/panel/textosBot";
@@ -159,7 +160,7 @@ async function procesarMensaje({ sessionId, texto, origenPagina, nombre, telefon
     return NextResponse.json({ replies: [RESPUESTA_FALLBACK], handoff: false });
   }
 
-  const { reply, handoff, pausar_sin_notificar, calificacion, resumen_handoff, datos_detectados } = result.data;
+  const { reply, handoff, pausar_sin_notificar, calificacion, resumen_handoff, datos_detectados, intencion } = result.data;
   const partes = dividirRespuestaEnMensajes(reply);
 
   for (const parte of partes) {
@@ -239,6 +240,7 @@ async function procesarMensaje({ sessionId, texto, origenPagina, nombre, telefon
       }
     }
 
+    let visitaIdBot: string | null = null;
     // Día/horario confirmado: agenda visita real.
     if (datos_detectados?.dia_visita && datos_detectados?.horario_visita) {
       const nombreCliente = datos_detectados?.nombre || conversacion.nombre_contacto || "Visitante del chat web";
@@ -257,7 +259,7 @@ async function procesarMensaje({ sessionId, texto, origenPagina, nombre, telefon
       const { data: ocupados } = visitaYaCargada ? { data: [] } : await supabase.rpc("visitas_horarios_ocupados", { p_sucursal: sucursalVisita, p_fecha: fechaVisita });
       const hayConflicto = (ocupados || []).some((o: { horario_visita: string }) => o.horario_visita === datos_detectados.horario_visita);
 
-      const { error: errorVisita } = visitaYaCargada ? { error: null } : await supabase.from("visitas").insert({
+      const { data: visitaNueva, error: errorVisita } = visitaYaCargada ? { data: null, error: null } : await supabase.from("visitas").insert({
         nombre_cliente: nombreCliente,
         telefono_cliente: telefonoCliente,
         fecha_visita: fechaVisita,
@@ -266,7 +268,8 @@ async function procesarMensaje({ sessionId, texto, origenPagina, nombre, telefon
         estado: "Pendiente",
         propiedad_codigo: datos_detectados.propiedad_codigo || null,
         vendedor_id: vendedorAsignado,
-      });
+      }).select("id").maybeSingle();
+      visitaIdBot = (visitaNueva as { id?: string } | null)?.id ?? null;
       if (errorVisita) registrarError("api/panel/rodi/mensaje:crear-visita", errorVisita);
       else if (fechaDudosa && !visitaYaCargada) {
         const mensajeFecha = `📅 ${nombreCliente} agendó por el chat del sitio "${datos_detectados.dia_visita}", pero ese día de la semana no coincide con el número. Quedó el ${fechaVisita}: confirmar la fecha con el cliente.`;
@@ -279,6 +282,12 @@ async function procesarMensaje({ sessionId, texto, origenPagina, nombre, telefon
         else notificarEncargados(supabase, mensajeConflicto, "/panel/visitas", "rodi_venta_zona", sucursalElegida?.id, "alta", { modulo: "visitas" }).catch((err) => console.error("[rodi] error notificando conflicto de visita:", err));
       }
     }
+    // Tasación, búsqueda o presupuesto que deja armados el bot (lib/panel/operacionesDelBot.ts).
+    await registrarOperacionesDelBot(supabase, {
+      respuesta: { intencion, datos_detectados }, canal: "rodi", conversacionId: conversacion.id, visitaId: visitaIdBot, asesorId: vendedorAsignado,
+      nombre: datos_detectados?.nombre || conversacion.nombre_contacto || "Visitante del chat web",
+      telefono: datos_detectados?.telefono || conversacion.telefono_contacto || null,
+    });
   }
 
   return NextResponse.json({ replies: partes, handoff, ...(consultaNueva ? { consulta: true } : {}) });
