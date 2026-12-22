@@ -14,6 +14,7 @@ import AvisoPropiedad from "@/components/panel/AvisoPropiedad";
 import CopiarTexto from "@/components/panel/CopiarTexto";
 import InteresadosPropiedad from "@/components/panel/busqueda/InteresadosPropiedad";
 import PropiedadModal from "../PropiedadModal";
+import { AvisosPortales, HistorialPrecio, HonorariosYGastos, InformeDuenio, type DatosExtras, type PropiedadExtras } from "@/components/panel/ficha/ExtrasFicha";
 import { armarAviso } from "@/lib/marketing/marketing";
 import { valorDeMercado, type ParaComparar } from "@/lib/mercado/valorMercado";
 import {
@@ -29,11 +30,14 @@ const miles = new Intl.NumberFormat("es-AR", { maximumFractionDigits: 0 });
 const COLOR_ESTADO: Record<string, "verde" | "ambar" | "azul" | "gris" | "rojo"> = { disponible: "verde", reservada: "ambar", vendida: "azul", alquilada: "azul", pausada: "gris" };
 const fechaCorta = (f: string) => new Date(`${f.slice(0, 10)}T12:00:00Z`).toLocaleDateString("es-AR", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }).replace(/\./g, "");
 
-export default function FichaPropiedadClient({ inicial, cartera, visitas, presupuestos, sucursales, asesores, miId, empresa }: {
-  inicial: Propiedad; cartera: ParaComparar[]; visitas: VisitaFicha[]; presupuestos: PresupuestoFicha[]; sucursales: Opcion[]; asesores: Opcion[]; miId: string; empresa: string | null;
+export default function FichaPropiedadClient({ inicial, cartera, extras, visitas, presupuestos, sucursales, asesores, miId, empresa }: {
+  inicial: Propiedad; cartera: ParaComparar[]; extras: DatosExtras; visitas: VisitaFicha[]; presupuestos: PresupuestoFicha[]; sucursales: Opcion[]; asesores: Opcion[]; miId: string; empresa: string | null;
 }) {
   const router = useRouter();
-  const [p, setP] = useState(inicial);
+  const [p, setP] = useState<PropiedadExtras>(inicial);
+  const [gastos, setGastos] = useState(extras.gastos);
+  const [avisos, setAvisos] = useState(extras.avisos);
+  const proxima = visitas.filter((v) => v.estado !== "Cancelada" && v.fecha_visita >= new Date().toISOString().slice(0, 10)).sort((a, b) => a.fecha_visita.localeCompare(b.fecha_visita))[0];
   const [editar, setEditar] = useState(false);
   const fotos = fotosOrdenadas(p);
   const [foto, setFoto] = useState(0);
@@ -120,6 +124,9 @@ export default function FichaPropiedadClient({ inicial, cartera, visitas, presup
             </div>
           </section>
 
+          <HonorariosYGastos p={p} setP={setP} gastos={gastos} setGastos={setGastos} miId={miId} falta={extras.falta} />
+          <HistorialPrecio p={p} precios={extras.precios} />
+
           <Tarjeta titulo="Aviso para publicar" icono="/icons/panel/marketing.png">
             <div className="px-4 py-4 md:px-5"><AvisoPropiedad propiedad={p} empresa={empresa} /></div>
           </Tarjeta>
@@ -127,6 +134,10 @@ export default function FichaPropiedadClient({ inicial, cartera, visitas, presup
 
         <div className="space-y-4 min-w-0">
           <ValorMercado valor={valor} moneda={p.moneda} precio={p.precio} onAbrir={(id) => router.push(`/panel/propiedades/${id}`)} />
+
+          <AvisosPortales p={p} avisos={avisos} setAvisos={setAvisos} falta={extras.falta} />
+          <InformeDuenio p={p} setP={setP} avisos={avisos} visitas={visitas.filter((v) => v.estado !== "Cancelada").length} empresa={empresa} falta={extras.falta}
+            proximaVisita={proxima ? `${fechaCorta(proxima.fecha_visita)} a las ${proxima.horario_visita?.slice(0, 5)}` : null} />
 
           <div className="[&>.im-field]:bg-white [&>.im-field]:dark:bg-[#131316] [&>.im-field]:rounded-xl"><InteresadosPropiedad propiedad={p} /></div>
 

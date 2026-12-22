@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import type { Propiedad } from "@/lib/propiedades/propiedades";
 import type { ParaComparar } from "@/lib/mercado/valorMercado";
+import type { DatosExtras } from "@/components/panel/ficha/ExtrasFicha";
 import FichaPropiedadClient, { type VisitaFicha, type PresupuestoFicha } from "./FichaPropiedadClient";
 
 export const metadata = { title: "Ficha de la propiedad | Inmobiliaria CRM" };
@@ -31,8 +32,18 @@ export default async function FichaPropiedadPage({ params }: { params: Promise<{
     lista<{ id: string; nombre: string }>(supabase.from("perfiles").select("id, nombre").eq("activo", true).order("nombre")),
     supabase.from("configuracion_empresa").select("branding_nombre").maybeSingle(),
   ]);
+  // Extras de sql_019 (gastos, historial de precio y avisos por portal): si todavía no se corrió, quedan vacíos y la ficha lo dice.
+  const [gastos, precios, avisosPortal] = await Promise.all([
+    supabase.from("propiedad_gastos").select("*").eq("propiedad_id", p.id).order("fecha", { ascending: false }).limit(200),
+    supabase.from("propiedad_precios").select("*").eq("propiedad_id", p.id).order("created_at", { ascending: true }).limit(200),
+    supabase.from("propiedad_avisos").select("*").eq("propiedad_id", p.id).order("publicado_at", { ascending: true }).limit(20),
+  ]);
+  const extras: DatosExtras = {
+    gastos: (gastos.data ?? []) as DatosExtras["gastos"], precios: (precios.data ?? []) as DatosExtras["precios"], avisos: (avisosPortal.data ?? []) as DatosExtras["avisos"],
+    falta: !!(gastos.error || precios.error || avisosPortal.error),
+  };
   return (
-    <FichaPropiedadClient inicial={p} cartera={cartera} visitas={visitas} presupuestos={presupuestos} sucursales={sucursales} asesores={asesores}
+    <FichaPropiedadClient inicial={p} cartera={cartera} extras={extras} visitas={visitas} presupuestos={presupuestos} sucursales={sucursales} asesores={asesores}
       miId={user?.id ?? ""} empresa={(cfg.data as { branding_nombre?: string | null } | null)?.branding_nombre ?? null} />
   );
 }

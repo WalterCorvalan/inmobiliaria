@@ -13,11 +13,11 @@ type P = [codigo: string, titulo: string, tipo: string, operacion: "venta" | "al
 
 // Ficha completa de algunas propiedades (sql_018, 13/12/2026).
 const FICHA: Record<string, Record<string, unknown>> = {
-  A101: { antiguedad: 12, piso: "4", orientacion: "Frente", comodidades: ["Balcón", "Laundry"], apto_credito: false, apto_profesional: false, acepta_mascotas: true },
+  A101: { propietario_nombre: "Rosa Benítez", propietario_telefono: "5491150043333", honorarios_pct: 100, antiguedad: 12, piso: "4", orientacion: "Frente", comodidades: ["Balcón", "Laundry"], apto_credito: false, apto_profesional: false, acepta_mascotas: true },
   A103: { antiguedad: 6, piso: "8", orientacion: "Lateral", comodidades: ["Ascensor", "Pileta", "Gimnasio", "SUM", "Seguridad 24 h"], apto_credito: false, apto_profesional: true, acepta_mascotas: false, superficie_descubierta: 6 },
-  V201: { antiguedad: 25, piso: "3", orientacion: "Frente", comodidades: ["Balcón"], apto_credito: true, apto_profesional: true },
+  V201: { antiguedad: 25, piso: "3", orientacion: "Frente", comodidades: ["Balcón"], apto_credito: true, apto_profesional: true, propietario_nombre: "Marta Giménez", propietario_telefono: "5491150041111", honorarios_pct: 3 },
   V202: { antiguedad: 8, piso: "6", orientacion: "Frente", comodidades: ["Ascensor", "Baulera", "Balcón", "Parrilla", "SUM"], apto_credito: true, apto_profesional: false, superficie_descubierta: 8 },
-  V206: { antiguedad: 30, orientacion: "Contrafrente", comodidades: ["Pileta", "Parrilla", "Jardín", "Luminoso", "Laundry"], apto_credito: false, apto_profesional: false, acepta_mascotas: true, superficie_descubierta: 120 },
+  V206: { propietario_nombre: "Héctor Ruiz", propietario_telefono: "5491150042222", honorarios_pct: 3, antiguedad: 30, orientacion: "Contrafrente", comodidades: ["Pileta", "Parrilla", "Jardín", "Luminoso", "Laundry"], apto_credito: false, apto_profesional: false, acepta_mascotas: true, superficie_descubierta: 120 },
   V207: { antiguedad: 40, comodidades: ["Luminoso", "Patio", "Parrilla"], apto_credito: true, apto_profesional: false },
 };
 
@@ -356,8 +356,40 @@ const RUBRO: RubroDatosDemo = {
       estado: c.estado, notas: c.notas, created_at: haceMin(60 * 24 * Math.max(1, -c.desde)), updated_at: haceMin(60),
     }));
 
+    // Extras de la ficha (sql_019, 22/12/2026): gastos, historial de precio y avisos por portal. Montos inventados pero creíbles.
+    const GASTOS: [string, number, string, string, number, "ARS" | "USD"][] = [
+      ["V201", 40, "fotos", "Fotos profesionales y plano", 95000, "ARS"], ["V201", 35, "portales", "Destacado en Zonaprop por 30 días", 68000, "ARS"],
+      ["V201", 30, "cartel", "Cartel en el balcón", 25000, "ARS"], ["V201", 5, "portales", "Renovación destacado Zonaprop", 68000, "ARS"],
+      ["V206", 60, "fotos", "Fotos con dron y video", 180000, "ARS"], ["V206", 50, "documentacion", "Plano municipal actualizado", 150, "USD"], ["V206", 20, "portales", "Súper destacado Argenprop", 90000, "ARS"],
+      ["A101", 15, "portales", "Destacado Mercado Libre", 32000, "ARS"],
+    ];
+    const propiedad_gastos = GASTOS.map(([cod, d, categoria, detalle, monto, moneda], i) => ({
+      id: idFijo(34, i + 1), empresa_id: EMPRESA_DEMO, propiedad_id: prop(cod).id, fecha: dia(-d), categoria, detalle, monto, moneda, creado_por: USUARIO_DEMO, created_at: haceMin(60 * 24 * d), updated_at: haceMin(60 * 24 * d),
+    }));
+    const PRECIOS: [string, number, number | null, number][] = [
+      ["V201", 75, null, 128000], ["V201", 40, 128000, 124000], ["V201", 12, 124000, 118000],
+      ["V206", 90, null, 175000], ["V206", 30, 175000, 165000],
+      ["A101", 45, null, 480000], ["A101", 10, 480000, 520000],
+    ];
+    const propiedad_precios = PRECIOS.map(([cod, d, antes, nuevo], i) => ({
+      id: idFijo(35, i + 1), empresa_id: EMPRESA_DEMO, propiedad_id: prop(cod).id, precio_anterior: antes, precio_nuevo: nuevo, moneda: prop(cod).moneda, usuario_id: USUARIO_DEMO, created_at: haceMin(60 * 24 * d),
+    }));
+    const AVISOS: [string, string, number, number, number, number | null, string][] = [
+      ["V201", "zonaprop", 70, 2840, 41, 68000, "publicado"], ["V201", "argenprop", 70, 960, 12, null, "publicado"], ["V201", "mercadolibre", 40, 1650, 9, null, "publicado"], ["V201", "instagram", 20, 3100, 11, null, "publicado"],
+      ["V206", "zonaprop", 85, 3900, 22, 90000, "publicado"], ["V206", "argenprop", 85, 70, 1, 45000, "publicado"], ["V206", "mercadolibre", 60, 2100, 30, null, "publicado"],
+      ["A101", "mercadolibre", 40, 1900, 52, 32000, "publicado"], ["A101", "zonaprop", 40, 1250, 25, 45000, "publicado"], ["A101", "facebook", 30, 600, 4, null, "pausado"],
+      ["V207", "zonaprop", 50, 1800, 20, 68000, "publicado"], ["V202", "argenprop", 25, 900, 14, 45000, "publicado"], ["A103", "zonaprop", 35, 2600, 33, 68000, "publicado"],
+    ];
+    const propiedad_avisos = AVISOS.map(([cod, portal, d, visitas, consultas, costo, estado], i) => ({
+      id: idFijo(36, i + 1), empresa_id: EMPRESA_DEMO, propiedad_id: prop(cod).id, portal, url: null, estado, costo_mensual: costo, visitas, consultas, contactos: 0,
+      publicado_at: haceMin(60 * 24 * d), created_at: haceMin(60 * 24 * d), updated_at: haceMin(60 * 24),
+    }));
+
     return {
       propiedades,
+      propiedad_gastos,
+      propiedad_precios,
+      propiedad_avisos,
       busquedas_lead,
       tasaciones,
       presupuestos,

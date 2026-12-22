@@ -31,12 +31,15 @@ export default async function MarketingPage() {
     supabase.from("campanas").select("*").order("desde", { ascending: false }).limit(300),
     supabase.from("configuracion_empresa").select("branding_nombre").maybeSingle(),
   ]);
+  // Avisos por portal (sql_019): si todavía no se corrió, la tarjeta queda vacía.
+  const avisosPortal = await supabase.from("propiedad_avisos").select("portal, estado, visitas, consultas, contactos, costo_mensual").limit(3000);
   const consultas: Record<string, number> = {};
   for (const v of [...visitas, ...reservas]) if (v.propiedad_id) consultas[v.propiedad_id] = (consultas[v.propiedad_id] ?? 0) + 1;
   const datos: DatosMarketing = {
     canales: [...wa.map(() => "WhatsApp"), ...ig.map(() => "Instagram"), ...ms.map(() => "Messenger"), ...rodi.map(() => "Chat de la web"), ...manuales.map(() => "Cargado a mano")],
     charlas: wa.length + ig.length + ms.length + rodi.length + manuales.length, visitas: visitas.length, reservas: reservas.length, operaciones: operaciones.length,
     propiedades, consultas,
+    avisos: (avisosPortal.data ?? []) as DatosMarketing["avisos"],
   };
   const aviso = campanas.error ? `No se pudieron cargar las campañas (${campanas.error.message}). Si es la primera vez, falta correr la migración sql_018_ficha_tasaciones_presupuestos.sql.` : null;
   return <MarketingClient datos={datos} campanas={(campanas.data as Campana[] | null) ?? []} hoy={hoy} aviso={aviso} empresa={(cfg.data as { branding_nombre?: string | null } | null)?.branding_nombre ?? null} />;

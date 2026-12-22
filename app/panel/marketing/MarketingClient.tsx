@@ -9,11 +9,15 @@ import Segmento from "@/components/inmo/Segmento";
 import { Cifra, FONDOS, Pill, Tarjeta, Vacio } from "@/components/inmo/PlataUI";
 import AvisoPropiedad from "@/components/panel/AvisoPropiedad";
 import { costoPorLead, embudo, faltantesAviso, masConsultadas, porCanal, sinConsultas } from "@/lib/marketing/marketing";
+import { PORTAL_LABEL, costoPorConsulta, tasaConsulta, type Portal } from "@/lib/marketing/avisosPortal";
+import { SelloPortal } from "@/components/panel/ficha/ExtrasFicha";
 import { formatearPrecio, type Propiedad } from "@/lib/propiedades/propiedades";
 
 export interface DatosMarketing {
   canales: string[]; charlas: number; visitas: number; reservas: number; operaciones: number;
   propiedades: Propiedad[]; consultas: Record<string, number>;
+  /** Avisos en cada portal (sql_019), para "Cuánto rinde cada portal". */
+  avisos: { portal: Portal; estado: string; visitas: number; consultas: number; contactos: number; costo_mensual: number | null }[];
 }
 export interface Campana {
   id: string; nombre: string; canal: string; inversion: number; desde: string; hasta: string | null; leads: number; operaciones: number; estado: "planificada" | "activa" | "pausada" | "terminada"; notas: string | null;
@@ -100,6 +104,7 @@ function Resumen({ datos, campanas, onAvisos }: { datos: DatosMarketing; campana
             ))}
           </ul>
         </Tarjeta>
+        <RindePortal avisos={datos.avisos} />
         <Tarjeta titulo="Las más consultadas" icono="/icons/panel/reportes.png">
           {top.length === 0 ? <p className="px-4 py-4 md:px-5 text-[13px] text-slate-500 dark:text-slate-400">Cuando pidan visitas o reserven, vas a ver qué propiedades llaman más.</p> : (
             <ul className="divide-y divide-slate-100 dark:divide-white/[0.06]">
@@ -116,6 +121,39 @@ function Resumen({ datos, campanas, onAvisos }: { datos: DatosMarketing; campana
         </Tarjeta>
       </div>
     </>
+  );
+}
+
+/** Por portal: avisos, vistas, consultas y lo que cuesta cada consulta (con lo que se paga por mes en los avisos activos). */
+function RindePortal({ avisos }: { avisos: DatosMarketing["avisos"] }) {
+  const m = new Map<Portal, { avisos: number; vistas: number; consultas: number; gasto: number }>();
+  for (const a of avisos) {
+    const x = m.get(a.portal) ?? { avisos: 0, vistas: 0, consultas: 0, gasto: 0 };
+    x.avisos++; x.vistas += a.visitas; x.consultas += a.consultas + a.contactos; if (a.estado === "publicado") x.gasto += Number(a.costo_mensual ?? 0);
+    m.set(a.portal, x);
+  }
+  const filas = [...m.entries()].map(([portal, x]) => ({ portal, ...x, cpc: costoPorConsulta(x.gasto, x.consultas), tasa: tasaConsulta({ visitas: x.vistas, preguntas: x.consultas, contactos: 0 }) })).sort((a, b) => b.consultas - a.consultas);
+  const gasto = filas.reduce((s, f) => s + f.gasto, 0);
+  return (
+    <Tarjeta className="lg:col-span-2" titulo="Cuánto rinde cada portal" icono="/icons/panel/marketing.png" extra={gasto > 0 ? <span className="text-[12px] text-slate-500 dark:text-slate-400">{pesos(gasto)} por mes</span> : undefined}>
+      {filas.length === 0 ? <p className="px-4 py-4 md:px-5 text-[13px] text-slate-500 dark:text-slate-400">Entrá a una propiedad y en Avisos en portales sumá dónde está publicada, con sus vistas y consultas.</p> : (
+        <ul className="divide-y divide-slate-100 dark:divide-white/[0.06]">
+          {filas.map((f) => (
+            <li key={f.portal} className="flex items-center gap-3 px-4 py-2.5 md:px-5">
+              <SelloPortal sitio={f.portal} />
+              <span className="min-w-0 flex-1">
+                <span className="block text-[13px] font-semibold text-slate-900 dark:text-white">{PORTAL_LABEL[f.portal]}</span>
+                <span className="block truncate text-[12px] text-slate-500 dark:text-slate-400">{f.avisos} {f.avisos === 1 ? "aviso" : "avisos"} · {miles.format(f.vistas)} vistas · {String(f.tasa).replace(".", ",")} consultas c/100</span>
+              </span>
+              <span className="text-right">
+                <span className="block text-[14px] font-semibold tabular-nums text-slate-900 dark:text-white">{miles.format(f.consultas)}</span>
+                <span className="block text-[11.5px] text-slate-500 dark:text-slate-400">{f.cpc !== null ? `${pesos(f.cpc)} c/u` : "consultas"}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Tarjeta>
   );
 }
 
