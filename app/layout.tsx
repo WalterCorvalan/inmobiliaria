@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Plus_Jakarta_Sans, Figtree, Fraunces } from "next/font/google";
 import "./globals.css";
+import Script from "next/script";
 import DialogosHost from "@/components/panel/Dialogos";
 import MovimientoDiferido from "@/components/MovimientoDiferido";
 
@@ -34,6 +35,7 @@ export default function RootLayout({
           {children}
           <DialogosHost />
         </MovimientoDiferido>
+        <Script src="/pulsar.js" strategy="afterInteractive" />
       </body>
     </html>
   );
