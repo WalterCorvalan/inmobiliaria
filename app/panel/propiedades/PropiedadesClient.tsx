@@ -63,7 +63,8 @@ export default function PropiedadesClient({ iniciales, sucursales, asesores, miI
     return p ? { propiedad: p } : null;
   });
   const router = useRouter();
-  const [vista, setVista] = useState<Vista>("tabla");
+  // Diseño propio (26/12/2026): la cartera arranca en tarjetas con la foto grande, como una revista de propiedades.
+  const [vista, setVista] = useState<Vista>("tarjetas");
   const [soloSinMovimiento, setSoloSinMovimiento] = useState(false);
   // Hora fija mientras la pantalla está abierta, para contar los días publicada.
   const [ahora] = useState(() => Date.now());
@@ -111,12 +112,12 @@ export default function PropiedadesClient({ iniciales, sucursales, asesores, miI
         {franja.map((k) => (
           <div key={k.titulo} className="shrink-0 md:flex-1 px-4 py-3">
             <span className="flex items-center gap-2 whitespace-nowrap text-[12px] font-medium text-slate-600 dark:text-slate-300"><span className={`w-7 h-7 rounded-lg grid place-items-center ${k.tono}`}><IconoPanel nombre={k.icono} medida="sm" /></span>{k.titulo}</span>
-            <span className="mt-1.5 flex items-baseline gap-2 text-[22px] font-semibold leading-tight tracking-tight tabular-nums text-slate-900 dark:text-white whitespace-nowrap">{k.valor}{k.extra && <span className="text-[11.5px] font-medium text-amber-600 dark:text-amber-300">{k.extra}</span>}</span>
+            <span className="inmo-cifra mt-1.5 flex items-baseline gap-2 text-[24px] leading-tight text-slate-900 dark:text-white whitespace-nowrap">{k.valor}{k.extra && <span className="text-[11.5px] font-medium text-amber-600 dark:text-amber-300">{k.extra}</span>}</span>
           </div>
         ))}
         <button type="button" onClick={() => setSoloSinMovimiento((v) => !v)} aria-pressed={soloSinMovimiento} className={`text-left shrink-0 md:flex-1 px-4 py-3 transition-colors ${soloSinMovimiento ? "bg-rose-50 dark:bg-rose-500/15" : "hover:bg-slate-50 dark:hover:bg-white/[0.03]"}`}>
           <span className="flex items-center gap-2 whitespace-nowrap text-[12px] font-medium text-slate-600 dark:text-slate-300"><span className="w-7 h-7 rounded-lg grid place-items-center bg-rose-50 dark:bg-rose-500/15"><IconoPanel nombre="dormidos" medida="sm" /></span>Sin movimiento (+{DIAS_SIN_MOVIMIENTO} días)</span>
-          <span className="block mt-1.5 text-[22px] font-semibold leading-tight tracking-tight tabular-nums text-rose-600 dark:text-rose-300">{sinMovimiento}</span>
+          <span className="inmo-cifra block mt-1.5 text-[24px] leading-tight text-rose-600 dark:text-rose-300">{sinMovimiento}</span>
         </button>
       </div>
 
@@ -169,7 +170,7 @@ export default function PropiedadesClient({ iniciales, sucursales, asesores, miI
                   </span>
                   <span className="px-1 pt-2 pb-1 flex flex-col min-w-0">
                     <span className={`self-start text-[10px] font-semibold px-2 py-0.5 rounded-full whitespace-nowrap ${OPERACION_PILL[p.operacion]}`}>{OPERACION_LABEL[p.operacion]}</span>
-                    <span className="mt-1 text-[15px] font-bold tracking-tight tabular-nums text-slate-900 dark:text-white">{precio.monto}{precio.sufijo && <span className="text-[11px] font-medium text-slate-500"> {precio.sufijo}</span>}</span>
+                    <span className="inmo-cifra mt-1 text-[17px] text-slate-900 dark:text-white">{precio.monto}{precio.sufijo && <span className="text-[11px] font-medium text-slate-500"> {precio.sufijo}</span>}</span>
                     <span className="text-[12.5px] font-semibold leading-tight text-slate-800 dark:text-slate-100 line-clamp-2">{p.titulo}</span>
                     <span className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400 truncate">{p.barrio || p.ciudad || "Sin barrio"}</span>
                     <span className="mt-2 grid grid-cols-3 gap-1 text-center rounded-lg bg-slate-50 dark:bg-white/[0.04] py-1.5">
@@ -232,19 +233,21 @@ export default function PropiedadesClient({ iniciales, sucursales, asesores, miI
                 const dias = diasPublicada(p.created_at, ahora);
                 const precio = formatearPrecio(p);
                 return (
-                  <button type="button" key={p.id} onClick={() => abrir(p)} className="group flex flex-col text-left p-2 bg-white dark:bg-[#111] border border-[#E8E9ED] dark:border-white/10 rounded-xl overflow-hidden hover:shadow-md transition">
-                    <span className="relative block rounded-lg overflow-hidden">
+                  <button type="button" key={p.id} onClick={() => abrir(p)} className="group flex flex-col text-left bg-white dark:bg-[#111] border border-[#E8E9ED] dark:border-white/10 rounded-[18px] overflow-hidden hover:shadow-[0_14px_30px_-18px_rgba(60,45,25,.45)] active:scale-[0.99] transition-all">
+                    <span className="relative block overflow-hidden [&_.im-photo]:rounded-none [&_.im-photo]:aspect-[4/3] [&_img]:transition-transform [&_img]:duration-500 group-hover:[&_img]:scale-[1.03]">
                       <FotoPropiedad propiedad={p} sinCartel />
-                      {cantidadFotos(p) > 1 && <span className="absolute bottom-2 right-2 text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-900/70 text-white tabular-nums">{cantidadFotos(p)} fotos</span>}
-                      <span className={`absolute top-2 left-2 text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${ESTADO_PILL[p.estado]}`}>{ESTADO_LABEL[p.estado]}</span>
-                      <span className="absolute top-2 right-2 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-900/75 text-white">{OPERACION_LABEL[p.operacion]}</span>
+                      <span className="pointer-events-none absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/70 via-black/25 to-transparent" />
+                      <span className={`absolute top-3 left-3 text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${ESTADO_PILL[p.estado]}`}>{ESTADO_LABEL[p.estado]}</span>
+                      <span className="absolute top-3 right-3 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#F5F1EA]/95 text-[#15231F]">{OPERACION_LABEL[p.operacion]}</span>
+                      <span className="absolute inset-x-0 bottom-0 p-3.5 text-white">
+                        <span className="inmo-cifra block text-[22px] leading-none drop-shadow-sm">{precio.monto}{precio.sufijo && <span className="text-[13px] font-medium text-white/80"> {precio.sufijo}</span>}</span>
+                        <span className="mt-1 flex items-center justify-between gap-2 text-[12px] text-white/85"><span className="truncate">{ubicacion(p) || TIPO_LABEL[p.tipo]}</span>{cantidadFotos(p) > 1 && <span className="shrink-0 tabular-nums">{cantidadFotos(p)} fotos</span>}</span>
+                      </span>
                     </span>
-                    <span className="flex-1 flex flex-col px-1.5 pt-3 pb-1">
-                      <span className="text-[15px] font-semibold text-slate-900 dark:text-white leading-snug line-clamp-1">{p.titulo}</span>
-                      <span className="text-[12px] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">{ubicacion(p) || TIPO_LABEL[p.tipo]}</span>
-                      <span className="text-[19px] font-semibold tracking-tight text-slate-900 dark:text-white mt-1.5 tabular-nums">{precio.monto}{precio.sufijo && <span className="text-[12px] font-medium text-slate-500"> {precio.sufijo}</span>}</span>
-                      <span className="text-[11.5px] text-slate-500 dark:text-slate-400">{especificaciones(p).join(" · ")}</span>
-                      <span className="mt-auto pt-2.5"><span className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-white/5 text-[11px] text-slate-500 dark:text-slate-400">
+                    <span className="flex-1 flex flex-col px-3.5 pt-3 pb-3">
+                      <span className="text-[14.5px] font-semibold text-slate-900 dark:text-white leading-snug line-clamp-1">{p.titulo}</span>
+                      <span className="text-[12px] text-slate-500 dark:text-slate-400 mt-0.5">{especificaciones(p).join(" · ") || TIPO_LABEL[p.tipo]}{p.codigo && <span className="font-mono text-slate-400"> · {p.codigo}</span>}</span>
+                      <span className="mt-auto pt-3"><span className="flex items-center justify-between gap-2 pt-2.5 border-t border-slate-100 dark:border-white/5 text-[11px] text-slate-500 dark:text-slate-400">
                         <span className="min-w-0"><Asesor nombre={`${nombreAsesor(p.asesor_id)} · ${nombreOficina(p.sucursal_id)}`} chico /></span>
                         <span className="flex items-center gap-1 shrink-0 font-semibold" title="Días publicada"><span className={`w-2 h-2 rounded-full ${PUNTO[antiguedad(dias)]}`} />{dias}d</span>
                       </span></span>

@@ -3,6 +3,7 @@
 @import "./panel-tema-oscuro.css";
 @import "./panel-limpio.css";
 @import "./inmo.css";
+@import "./inmo-identidad.css";
 @tailwind base;
 @tailwind components;
 @tailwind utilities;

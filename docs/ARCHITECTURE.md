@@ -7,6 +7,7 @@ Cliente (WhatsApp / Instagram / Messenger / chat web) → webhooks de Meta y `/a
 | Área | Herramienta | Costo |
 |---|---|---|
 | Frontend y servidor | Next.js 16, React 19, TypeScript | gratis |
+| Íconos del panel | Phosphor Icons a dos tonos (`@phosphor-icons/react`, MIT) — diseño propio 26/12/2026 | gratis |
 | Base de datos y login | Supabase (Postgres con seguridad por fila, Auth, pg_cron, pg_net) | plan gratis; USD 25/mes con varios clientes |
 | IA | Claude Haiku 5.5 (Anthropic), respaldo OpenRouter | por uso, con tope en la consola |
 | Canales | API de Meta (WhatsApp Cloud, Instagram, Messenger) | respuestas gratis; plantillas ~USD 0,03 |

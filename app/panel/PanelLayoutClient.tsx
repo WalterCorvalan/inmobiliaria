@@ -20,7 +20,7 @@ import {
   RotateCw,
   Sun,
   X,
-  LayoutGrid,
+  Plus,
 } from "lucide-react";
 import Link from "next/link";
 import IconoPanel from "@/components/panel/IconoPanel";
@@ -32,9 +32,9 @@ import { CURVA } from "@/components/ui/movimiento";
 import { CLASE_MODO_CLARO, clasesModoOscuro, temaOscuroValido, EVENTO_TEMA_OSCURO, type TemaOscuro } from "@/lib/panel/temasOscuros";
 import { ESQUEMA } from "@/lib/supabase/esquema";
 
-// Menú (rediseño 26/11/2026, Walter: "como un CRM de esos corporativos", con capturas de referencia). Barra lateral clara, el activo
-// lleno con el color de la marca, y los dibujos en color
-// del panel de Pfaffen: Walter no quiere los íconos de línea simples ("iconitos de IA").
+// Menú. Diseño propio de Inmobiliaria (26/12/2026, Walter: "dejar atrás el diseño parecido a Automotora"): barra lateral
+// flotante color tinta verde, el activo en una píldora marfil y los íconos a dos tonos de IconoPanel (nada de íconos de
+// línea simples: "iconitos de IA"). Colores y letras en app/inmo-identidad.css.
 // Todo item necesita "modulo" para que la visibilidad por sector (visibilidad_sector) pueda apagarlo.
 type ItemMenu = { href: string; label: string; icon: string; modulo?: string; /** Rutas que lo marcan como activo, si no es su href. */ prefijo?: string; };
 
@@ -82,12 +82,20 @@ const GRUPOS: { titulo: string; items: ItemMenu[] }[] = [
   },
 ];
 
-// Barra de abajo del celular: lo que se usa todo el día. El resto (canales, ajustes) está en "Menú".
+// Barra de abajo del celular (flotante): lo que se usa todo el día, con el botón "+" en el medio para cargar algo nuevo.
+// El resto (canales, ajustes) está en el menú de arriba a la izquierda.
 const NAV_MOBILE: ItemMenu[] = [
   INICIO,
   { href: "/panel/leads", label: "Leads", icon: "/icons/panel/leads.png" },
-  { href: "/panel/propiedades", label: "Propiedades", icon: "/icons/panel/consignaciones.png" },
+  { href: "/panel/propiedades", label: "Cartera", icon: "/icons/panel/consignaciones.png" },
   { href: "/panel/visitas", label: "Agenda", icon: "/icons/panel/calendario.png" },
+];
+
+// Lo que ofrece el "+" de la barra de abajo (las mismas puertas que los botones de Inicio).
+const ACCIONES_RAPIDAS: { href: string; titulo: string; detalle: string; icon: string }[] = [
+  { href: "/panel/leads", titulo: "Nuevo lead", detalle: "Alguien que llamó o vino a la oficina", icon: "/icons/panel/leads.png" },
+  { href: "/panel/propiedades", titulo: "Cargar propiedad", detalle: "Venta, alquiler o temporario", icon: "/icons/panel/consignaciones.png" },
+  { href: "/panel/visitas?nuevo=1", titulo: "Agendar visita", detalle: "Mostrar una propiedad", icon: "/icons/panel/calendario.png" },
 ];
 
 const esActivo = (href: string, ruta: string | null, prefijo?: string) => (href === "/panel" ? ruta === "/panel" : !!ruta?.startsWith(prefijo ?? href));
@@ -146,6 +154,7 @@ export default function PanelLayoutClient({
   const pathname = usePathname();
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
+  const [accionesAbiertas, setAccionesAbiertas] = useState(false);
   const swipeInicioX = useRef<number | null>(null);
   // Compu: el menú está cerrado (solo íconos) y se abre al pasar el mouse, empujando la página igual que hacía el botón
   // de abrir/cerrar, que se sacó (Walter, 27/10/2026). Cerrado, las pantallas usan todo el ancho. En el celular no cuenta.
@@ -188,6 +197,7 @@ export default function PanelLayoutClient({
 
   useEffect(() => {
     setNavegandoA(null);
+    setAccionesAbiertas(false);
   }, [pathname]);
 
   useEffect(() => {
@@ -383,8 +393,8 @@ export default function PanelLayoutClient({
         <div key={grupo.titulo || gi} className={gi > 0 ? "mt-5" : ""}>
           {grupo.titulo && (
             angosto
-              ? <div className="mx-3 mb-2 border-t border-slate-100 dark:border-white/[0.07]" />
-              : <p className="px-3 pb-2 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-slate-400 dark:text-slate-500">{grupo.titulo}</p>
+              ? <div className="mx-3 mb-2 border-t border-white/[0.08]" />
+              : <p className="px-3 pb-2 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#8E9A93]">{grupo.titulo}</p>
           )}
           <div className="space-y-0.5">
             {grupo.items.map((item) => {
@@ -397,23 +407,23 @@ export default function PanelLayoutClient({
                   title={angosto ? item.label : undefined}
                   aria-current={activo ? "page" : undefined}
                   onClick={() => { setIsOpen(false); if (!activo) setNavegandoA(item.href); }}
-                  className={`relative flex items-center gap-3 rounded-lg ${celular ? "py-2.5" : "py-2"} ${angosto ? "justify-center px-0" : "px-3"} text-[13.5px] transition-colors ${
-                    activo ? "font-semibold text-white" : "font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-white/[0.04] hover:text-slate-900 dark:hover:text-slate-100"
+                  className={`relative flex items-center gap-3 rounded-xl ${celular ? "py-2.5" : "py-2"} ${angosto ? "justify-center px-0" : "px-3"} text-[13.5px] transition-colors active:scale-[0.98] ${
+                    activo ? "font-semibold text-[#15231F]" : "font-medium text-[#C9C3B8] hover:bg-white/[0.06] hover:text-white"
                   }`}
                 >
-                  {activo && <m.span layoutId={celular ? "menu-activo-cel" : "menu-activo"} transition={{ duration: 0.16, ease: CURVA }} className="absolute inset-0 rounded-lg menu-activo shadow-sm" />}
+                  {activo && <m.span layoutId={celular ? "menu-activo-cel" : "menu-activo"} transition={{ duration: 0.16, ease: CURVA }} className="absolute inset-0 rounded-xl menu-inmo-activo" />}
                                     <span className="relative flex items-center gap-3 min-w-0 flex-1">
                     <span className="relative shrink-0">
                       {cargando
-                        ? <RotateCw className="w-5 h-5 animate-spin text-slate-500" />
-                        : <span className={activo ? "flex w-6 h-6 -m-0.5 items-center justify-center rounded-md bg-white" : ""}><IconoPanel src={item.icon} alt="" className="w-5 h-5" /></span>}
+                        ? <RotateCw className="w-5 h-5 animate-spin text-[#C9C3B8]" />
+                        : <IconoPanel src={item.icon} alt="" className="w-5 h-5" />}
                     </span>
                     {!angosto && <span className="truncate">{item.label}</span>}
                     {!angosto && item.modulo && MODULOS_PRO.has(item.modulo) && (
-                      <span className={`ml-auto shrink-0 rounded px-1.5 py-px text-[9.5px] font-bold uppercase tracking-wider ${activo ? "bg-white/20 text-white" : "bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300"}`} title="Viene en el plan Pro">Pro</span>
+                      <span className={`ml-auto shrink-0 rounded-full px-1.5 py-px text-[9.5px] font-bold uppercase tracking-wider ${activo ? "bg-[#A87B2F]/15 text-[#7A5820]" : "bg-[#A87B2F]/20 text-[#E2C48C]"}`} title="Viene en el plan Pro">Pro</span>
                     )}
                   </span>
-                  {celular && !activo && <ChevronRight className="relative ml-auto w-4 h-4 text-slate-300 dark:text-slate-600" aria-hidden="true" />}
+                  {celular && !activo && <ChevronRight className="relative ml-auto w-4 h-4 text-white/25" aria-hidden="true" />}
                 </Link>
               );
             })}
@@ -425,11 +435,11 @@ export default function PanelLayoutClient({
 
   const marcaEmpresa = (angosto: boolean) => (
     <Link href="/" target="_blank" title="Ver la web pública" className={`flex items-center gap-3 min-w-0 ${angosto ? "justify-center" : ""}`}>
-      <IconoPanel src={branding.logoUrl || "/logo-placeholder.svg"} alt="" className="w-9 h-9 rounded-lg object-cover shrink-0 ring-1 ring-slate-200 dark:ring-white/10 bg-white" />
+      <IconoPanel src={branding.logoUrl || "/logo-placeholder.svg"} alt="" className="w-9 h-9 rounded-xl object-cover shrink-0 ring-1 ring-white/15 bg-[#F5F1EA]" />
       {!angosto && (
         <div className="min-w-0">
-          <p className="text-[14px] font-semibold leading-tight tracking-tight truncate text-slate-900 dark:text-white">{nombreEmpresa}</p>
-          <p className="text-[11px] font-medium text-slate-400 leading-tight mt-0.5">CRM de ventas</p>
+          <p className="inmo-display text-[15.5px] leading-tight truncate text-[#F5F1EA]">{nombreEmpresa}</p>
+          <p className="text-[11px] font-medium text-[#8E9A93] leading-tight mt-0.5">CRM inmobiliario</p>
         </div>
       )}
     </Link>
@@ -437,18 +447,18 @@ export default function PanelLayoutClient({
 
   const iniciales = nombre.split(" ").filter(Boolean).slice(0, 2).map((p) => p.charAt(0).toUpperCase()).join("") || "?";
   const usuario = (angosto: boolean) => (
-    <div className={`flex items-center gap-3 rounded-lg ${angosto ? "justify-center" : "p-2 bg-slate-50 dark:bg-white/[0.04] ring-1 ring-inset ring-slate-100 dark:ring-white/[0.06]"}`} title={angosto ? nombre : undefined}>
+    <div className={`flex items-center gap-3 rounded-xl ${angosto ? "justify-center" : "p-2 bg-white/[0.05] ring-1 ring-inset ring-white/[0.07]"}`} title={angosto ? nombre : undefined}>
       <div className="w-8 h-8 rounded-full menu-avatar text-white flex items-center justify-center text-[12px] font-semibold shrink-0">
         {iniciales}
       </div>
       {!angosto && (
         <div className="min-w-0 flex-1">
-          <p className="text-[13px] font-semibold truncate text-slate-900 dark:text-slate-100">{nombre}</p>
-          <p className="text-[11px] text-slate-500 truncate">{ROL_LABEL[rolPrincipal] || rolPrincipal || "Equipo"}</p>
+          <p className="text-[13px] font-semibold truncate text-[#F5F1EA]">{nombre}</p>
+          <p className="text-[11px] text-[#8E9A93] truncate">{ROL_LABEL[rolPrincipal] || rolPrincipal || "Equipo"}</p>
         </div>
       )}
       {!angosto && (
-        <button onClick={handleLogout} title="Cerrar sesión" aria-label="Cerrar sesión" className="p-1.5 rounded-md text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-white/10 transition-colors">
+        <button onClick={handleLogout} title="Cerrar sesión" aria-label="Cerrar sesión" className="p-1.5 rounded-md text-[#8E9A93] hover:text-white hover:bg-white/10 transition-colors">
           <LogOut className="w-4 h-4" />
         </button>
       )}
@@ -466,13 +476,13 @@ export default function PanelLayoutClient({
         <aside
           onMouseEnter={() => moverMenu(true)}
           onMouseLeave={() => moverMenu(false)}
-          className={`menu-oscuro hidden md:flex print:hidden relative h-full ${colapsado ? "w-[72px]" : "w-[248px]"} flex-col shrink-0 transition-[width] duration-150 ease-out z-40`}
+          className={`menu-inmo hidden md:flex print:hidden relative m-3 mr-0 h-[calc(100%-24px)] rounded-[22px] ${colapsado ? "w-[72px]" : "w-[252px]"} flex-col shrink-0 transition-[width] duration-150 ease-out z-40 overflow-hidden`}
         >
-          <div className={`h-16 flex items-center border-b border-slate-100 dark:border-white/[0.06] shrink-0 ${colapsado ? "justify-center px-2" : "px-4"}`}>
+          <div className={`h-[68px] flex items-center border-b border-white/[0.07] shrink-0 ${colapsado ? "justify-center px-2" : "px-4"}`}>
             {marcaEmpresa(colapsado)}
           </div>
           {listaMenu(colapsado, false)}
-          <div className={`shrink-0 ${colapsado ? "p-3 border-t border-slate-100 dark:border-white/[0.06]" : "p-3"}`}>
+          <div className={`shrink-0 ${colapsado ? "p-3 border-t border-white/[0.07]" : "p-3"}`}>
             {usuario(colapsado)}
           </div>
         </aside>
@@ -490,17 +500,17 @@ export default function PanelLayoutClient({
               const fin = e.changedTouches[0]?.clientX;
               if (isOpen && inicio !== null && fin !== undefined && inicio - fin > 60) setIsOpen(false);
             }}
-            className={`menu-oscuro absolute inset-y-0 left-0 w-[86%] max-w-[320px] shadow-2xl flex flex-col transition-transform duration-200 ease-out ${isOpen ? "translate-x-0" : "-translate-x-full"}`}
+            className={`menu-inmo absolute inset-y-0 left-0 w-[86%] max-w-[320px] rounded-r-[24px] shadow-2xl flex flex-col transition-transform duration-200 ease-out ${isOpen ? "translate-x-0" : "-translate-x-full"}`}
           >
-            <div className="h-16 flex items-center justify-between gap-2 pl-4 pr-3 border-b border-slate-100 dark:border-white/[0.06] shrink-0">
+            <div className="h-16 flex items-center justify-between gap-2 pl-4 pr-3 border-b border-white/[0.07] shrink-0">
               {marcaEmpresa(false)}
-              <button onClick={() => setIsOpen(false)} aria-label="Cerrar menú" className="p-2 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-white/10">
+              <button onClick={() => setIsOpen(false)} aria-label="Cerrar menú" className="p-2 rounded-lg text-[#8E9A93] hover:bg-white/10 active:scale-95">
                 <X className="w-5 h-5" />
               </button>
             </div>
             {listaMenu(false, true)}
-            <div className="border-t border-slate-100 dark:border-white/[0.06] p-3 space-y-2 shrink-0 pb-[max(12px,env(safe-area-inset-bottom))]">
-              <button onClick={toggleDarkMode} className="w-full flex items-center gap-3 px-3 py-1.5 text-[13.5px] font-medium text-slate-600 dark:text-slate-400">
+            <div className="border-t border-white/[0.07] p-3 space-y-2 shrink-0 pb-[max(12px,env(safe-area-inset-bottom))]">
+              <button onClick={toggleDarkMode} className="w-full flex items-center gap-3 px-3 py-1.5 text-[13.5px] font-medium text-[#C9C3B8]">
                 {darkMode ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
                 {darkMode ? "Modo claro" : "Modo oscuro"}
               </button>
@@ -512,8 +522,8 @@ export default function PanelLayoutClient({
         {/* CONTENIDO */}
         <div className="flex-1 min-w-0 h-full flex flex-col print:h-auto print:block">
           {/* Barra de arriba: en el celular, menú + nombre de la pantalla; en la compu, nombre de la pantalla y accesos. */}
-          <header className="print:hidden h-14 md:h-16 flex items-center gap-2 px-2 md:px-8 bg-white dark:bg-[#111113] border-b border-[#E7E9EE] dark:border-white/[0.07] shrink-0 z-30">
-            <button onClick={() => setIsOpen(true)} aria-label="Abrir menú" className="md:hidden p-2.5 rounded-lg text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/10">
+          <header className="print:hidden h-14 md:h-[76px] md:mt-0 flex items-center gap-2 px-2 md:px-8 bg-[#F5F1EA]/90 dark:bg-[#111916]/90 backdrop-blur border-b border-[#E8E1D5] md:border-transparent dark:border-white/[0.06] md:dark:border-transparent shrink-0 z-30">
+            <button onClick={() => setIsOpen(true)} aria-label="Abrir menú" className="md:hidden p-2.5 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/10 active:scale-95">
               <Menu className="w-5 h-5" />
             </button>
             <div className="min-w-0 flex-1">
@@ -521,23 +531,23 @@ export default function PanelLayoutClient({
                 <span className="md:hidden">{nombreEmpresa}</span>
                 <span className="hidden md:inline">{nombreEmpresa}{seccionPagina ? <><span className="mx-1.5 text-slate-300 dark:text-slate-600">/</span>{seccionPagina}</> : null}</span>
               </p>
-              <h1 className="mt-1 text-[16px] md:text-[18px] font-semibold tracking-tight leading-tight truncate text-slate-900 dark:text-white">{tituloPagina}</h1>
+              <h1 className="inmo-display mt-1 md:mt-1.5 text-[18px] md:text-[25px] leading-tight truncate text-slate-900 dark:text-white">{tituloPagina}</h1>
             </div>
             {demo && (
-              <Link href="/demo" className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-[#E2E5EA] dark:border-white/10 px-3 h-9 text-[13px] font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-white/5">
+              <Link href="/demo" className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-[#E2E5EA] bg-white dark:bg-white/5 dark:border-white/10 px-3.5 h-9 text-[13px] font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-white/10 active:scale-[0.97] transition-transform">
                 <IconoPanel src="/icons/panel/whatsapp.png" alt="" className="w-4 h-4" /> Probar el bot
               </Link>
             )}
             <button
               onClick={toggleDarkMode}
-              className="hidden md:inline-flex p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-white/10 text-slate-500 dark:text-slate-300"
+              className="hidden md:inline-flex p-2 rounded-full bg-white border border-[#E2E5EA] dark:bg-white/5 dark:border-white/10 hover:bg-slate-50 dark:hover:bg-white/10 text-slate-500 dark:text-slate-300 active:scale-95 transition-transform"
               title={darkMode ? "Modo claro" : "Modo oscuro"}
               aria-label={darkMode ? "Modo claro" : "Modo oscuro"}
             >
               {darkMode ? <Sun className="w-[18px] h-[18px]" /> : <Moon className="w-[18px] h-[18px]" />}
             </button>
             <NotificationBell miId={miId || ""} />
-            <span className="hidden md:block w-px h-6 bg-[#E7E9EE] dark:bg-white/10 mx-1" aria-hidden="true" />
+            <span className="hidden md:block w-px h-6 bg-[#E8E1D5] dark:bg-white/10 mx-1" aria-hidden="true" />
             <span className="hidden md:flex items-center gap-2.5" title={nombre}>
               <span className="w-8 h-8 rounded-full menu-avatar text-white flex items-center justify-center text-[12px] font-semibold">{iniciales}</span>
               <span className="hidden lg:block leading-tight">
@@ -558,7 +568,7 @@ export default function PanelLayoutClient({
 
           {!demo && inicial?.plan && <AvisoPlan plan={inicial.plan} />}
 
-          <main className={`relative flex-1 min-w-0 overflow-y-auto bg-[#F4F5F7] dark:bg-[#0A0A0B] overscroll-y-contain ${tecladoAbierto ? "pb-0" : "pb-[calc(68px+env(safe-area-inset-bottom))]"} md:pb-0 print:overflow-visible print:pb-0 print:bg-white`}>
+          <main className={`relative flex-1 min-w-0 overflow-y-auto bg-[#F4F5F7] dark:bg-[#0A0A0B] overscroll-y-contain ${tecladoAbierto ? "pb-0" : "pb-[calc(92px+env(safe-area-inset-bottom))]"} md:pb-0 print:overflow-visible print:pb-0 print:bg-white`}>
             {navegandoA && (
               <div className="absolute top-0 left-0 right-0 h-0.5 z-50 overflow-hidden bg-indigo-100 dark:bg-indigo-500/10">
                 <div className="h-full w-1/3 bg-indigo-600 dark:bg-indigo-400 animate-barra-carga" />
@@ -572,9 +582,24 @@ export default function PanelLayoutClient({
           </main>
         </div>
 
-        {/* CELULAR: barra de abajo con lo de todos los días + "Menú" para el resto. */}
-        <nav aria-label="Accesos rápidos" className={`panel-nav-abajo md:hidden print:hidden fixed bottom-0 left-0 right-0 bg-white/95 dark:bg-[#111]/95 backdrop-blur border-t border-slate-200 dark:border-white/10 z-40 ${tecladoAbierto ? "hidden" : "grid"} grid-cols-5`}>
-          {NAV_MOBILE.filter(itemVisible).map((item) => {
+        {/* CELULAR: barra de abajo flotante (tinta verde) con lo de todos los días y el "+" en el medio. */}
+        <nav aria-label="Accesos rápidos" className={`panel-nav-abajo md:hidden print:hidden fixed bottom-3 left-3 right-3 rounded-[24px] inmo-dock z-40 ${tecladoAbierto ? "hidden" : "grid"} grid-cols-5 items-center`} style={{ marginBottom: "env(safe-area-inset-bottom)", paddingBottom: 0 }}>
+          {[...NAV_MOBILE.slice(0, 2), null, ...NAV_MOBILE.slice(2)].map((item, i) => {
+            if (!item) {
+              return (
+                <div key="mas" className="flex justify-center">
+                  <button
+                    onClick={() => setAccionesAbiertas((v) => !v)}
+                    aria-expanded={accionesAbiertas}
+                    aria-label={accionesAbiertas ? "Cerrar" : "Cargar algo nuevo"}
+                    className="inmo-dock-mas -mt-7 flex items-center justify-center w-14 h-14 rounded-full text-white active:scale-90 transition-transform"
+                  >
+                    <Plus className={`w-6 h-6 transition-transform duration-200 ${accionesAbiertas ? "rotate-45" : ""}`} strokeWidth={2.5} />
+                  </button>
+                </div>
+              );
+            }
+            if (!itemVisible(item)) return <span key={i} />;
             const activo = esActivo(item.href, pathname);
             return (
               <Link
@@ -582,22 +607,36 @@ export default function PanelLayoutClient({
                 href={item.href}
                 aria-current={activo ? "page" : undefined}
                 onClick={() => { if (!activo) setNavegandoA(item.href); }}
-                className="flex flex-col items-center justify-center gap-1 h-[64px]"
+                className="flex flex-col items-center justify-center gap-1 h-[62px] active:scale-95 transition-transform"
               >
-                <span className={`flex items-center justify-center w-12 h-7 rounded-full transition-colors ${activo ? "bg-indigo-50 dark:bg-indigo-500/20" : ""}`}>
-                  <IconoPanel src={item.icon} alt="" className="w-[22px] h-[22px]" />
+                <span className={`flex items-center justify-center w-11 h-7 rounded-full transition-colors ${activo ? "bg-[#F5F1EA]" : ""}`}>
+                  {navegandoA === item.href && !activo
+                    ? <RotateCw className="w-[18px] h-[18px] animate-spin text-[#C9C3B8]" />
+                    : <IconoPanel src={item.icon} alt="" className="w-[21px] h-[21px]" />}
                 </span>
-                <span className={`text-[11px] leading-none ${activo ? "font-semibold text-indigo-700 dark:text-indigo-300" : "font-medium text-slate-500 dark:text-slate-400"}`}>{item.label}</span>
+                <span className={`text-[10.5px] leading-none ${activo ? "font-semibold text-white" : "font-medium text-[#A9B2AC]"}`}>{item.label}</span>
               </Link>
             );
           })}
-          <button onClick={() => setIsOpen(true)} className="flex flex-col items-center justify-center gap-1 h-[64px]" aria-label="Abrir menú con todas las secciones">
-            <span className="flex items-center justify-center w-12 h-7 rounded-full">
-              <LayoutGrid className="w-[20px] h-[20px] text-slate-500 dark:text-slate-400" strokeWidth={1.75} />
-            </span>
-            <span className="text-[11px] leading-none font-medium text-slate-500 dark:text-slate-400">Menú</span>
-          </button>
         </nav>
+
+        {/* CELULAR: lo que se puede cargar desde el "+". */}
+        <div className={`md:hidden print:hidden fixed inset-0 z-[35] ${accionesAbiertas ? "" : "pointer-events-none"}`} aria-hidden={!accionesAbiertas}>
+          <div className={`absolute inset-0 bg-[#15231F]/40 backdrop-blur-[2px] transition-opacity duration-200 ${accionesAbiertas ? "opacity-100" : "opacity-0"}`} onClick={() => setAccionesAbiertas(false)} />
+          <div className={`absolute left-3 right-3 bottom-[calc(96px+env(safe-area-inset-bottom))] rounded-[22px] bg-white dark:bg-[#18211D] border border-[#E8E1D5] dark:border-white/10 p-2 shadow-2xl transition-all duration-200 ${accionesAbiertas ? "opacity-100 translate-y-0" : "opacity-0 translate-y-3"}`}>
+            <p className="px-3 pt-2 pb-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400">Cargar</p>
+            {ACCIONES_RAPIDAS.map((a) => (
+              <Link key={a.href} href={a.href} onClick={() => { setAccionesAbiertas(false); setNavegandoA(a.href); }} className="flex items-center gap-3 rounded-2xl px-3 py-3 hover:bg-slate-50 dark:hover:bg-white/5 active:scale-[0.98] transition-transform">
+                <span className="flex w-11 h-11 items-center justify-center rounded-xl bg-[#F5F1EA] dark:bg-white/5"><IconoPanel src={a.icon} alt="" className="w-6 h-6" /></span>
+                <span className="min-w-0">
+                  <span className="block text-[14.5px] font-semibold text-slate-900 dark:text-white">{a.titulo}</span>
+                  <span className="block text-[12px] text-slate-500 dark:text-slate-400">{a.detalle}</span>
+                </span>
+                <ChevronRight className="ml-auto w-4 h-4 text-slate-300" aria-hidden="true" />
+              </Link>
+            ))}
+          </div>
+        </div>
       </div>
 
       {toast && (

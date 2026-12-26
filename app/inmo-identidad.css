@@ -1,0 +1,122 @@
+/* ===== Identidad propia de Inmobiliaria (26/12/2026) =====
+   Walter: "dejar atrás el diseño similar a Automotora y darle un diseño propio, más orientado a un CRM de inmobiliaria".
+   Automotora es frío (grises azulados, violeta, letra Plus Jakarta, dibujos 3D). Inmobiliaria pasa a ser cálido y de
+   revista de propiedades:
+   - Papel marfil de fondo, tarjetas blancas con borde arena, grises cálidos (la escala slate de Tailwind se redefine acá,
+     así las ~2.300 clases slate-* de los módulos toman el tono sin tocarlos uno por uno).
+   - Barra lateral "tinta verde" (#15231F) flotante, con esquinas redondeadas.
+   - Letra Figtree para el texto y Fraunces (con serifa) para títulos y números grandes.
+   - Íconos a dos tonos (components/panel/IconoPanel.tsx), nada de dibujos 3D ni íconos de línea sueltos.
+   - Acento: el color de la empresa (--marca). Sin color elegido: verde inmobiliario #1F6B57. Bronce #A87B2F para
+     detalles (Pro, destacadas).
+   Cargado al final de globals.css, después de panel-limpio.css e inmo.css, para que gane. */
+
+.panel-v2-root {
+  --marca: #1F6B57;
+  --inmo-tinta: #15231F;
+  --inmo-tinta-2: #1C2E29;
+  --inmo-papel: #F5F1EA;
+  --inmo-arena: #E8E1D5;
+  --inmo-arena-2: #F0EBE2;
+  --inmo-bronce: #A87B2F;
+  --inmo-bronce-suave: #F6EEDD;
+  --inmo-display: var(--font-fraunces), Georgia, "Times New Roman", serif;
+  font-family: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+}
+.panel-v2-root h1, .panel-v2-root h2 { font-family: var(--font-figtree), ui-sans-serif, system-ui, sans-serif; }
+
+/* Títulos con serifa: la barra de arriba, el saludo de Inicio y las cifras grandes. */
+.panel-v2-root .inmo-display { font-family: var(--inmo-display); font-weight: 600; letter-spacing: -0.01em; font-variation-settings: "SOFT" 50, "WONK" 0; }
+.panel-v2-root .inmo-cifra { font-family: var(--inmo-display); font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: lining-nums tabular-nums; }
+
+/* ----- Modo claro: grises cálidos en lugar de los slate fríos de Automotora ----- */
+.tema-softcars .panel-v2-root {
+  --color-slate-50: #FAF8F4; --color-slate-100: #F3EFE8; --color-slate-200: #E7E0D4; --color-slate-300: #D4CBBC;
+  --color-slate-400: #A0978A; --color-slate-500: #776F64; --color-slate-600: #5A5249; --color-slate-700: #433C35;
+  --color-slate-800: #2C2721; --color-slate-900: #1D1915;
+  --im-bg: var(--inmo-papel); --im-surface: #ffffff; --im-surface-2: #F3EFE8; --im-line: var(--inmo-arena); --im-fg: #1D1915; --im-muted: #776F64;
+  --im-shadow: 0 1px 2px rgba(60, 45, 25, .05), 0 2px 6px -2px rgba(60, 45, 25, .05);
+  background-color: var(--inmo-papel);
+}
+.tema-softcars .panel-v2-root .im-page { --im-bg: var(--inmo-papel); }
+/* Fondos y bordes grises escritos a mano en los módulos (venían del panel de Pfaffen). */
+.tema-softcars .panel-v2-root .bg-\[\#F4F5F7\], .tema-softcars .panel-v2-root .bg-\[\#F3F4F7\], .tema-softcars .panel-v2-root .bg-\[\#F1F2F5\] { background-color: var(--inmo-papel) !important; }
+.tema-softcars .panel-v2-root .bg-\[\#FAFAFB\], .tema-softcars .panel-v2-root .bg-\[\#F7F7F8\], .tema-softcars .panel-v2-root .bg-\[\#fafafa\] { background-color: #FAF8F4 !important; }
+.tema-softcars .panel-v2-root .border-\[\#E4E6EB\], .tema-softcars .panel-v2-root .border-\[\#E8E9ED\], .tema-softcars .panel-v2-root .border-\[\#E7E9EE\],
+.tema-softcars .panel-v2-root .border-\[\#E2E5EA\], .tema-softcars .panel-v2-root .border-\[\#E3E5EA\] { border-color: var(--inmo-arena) !important; }
+.tema-softcars .panel-v2-root .border-\[\#EEEFF2\], .tema-softcars .panel-v2-root .divide-\[\#EEEFF2\] > * + * { border-color: var(--inmo-arena-2) !important; }
+.tema-softcars .panel-v2-root .border-\[\#D9DCE2\], .tema-softcars .panel-v2-root .border-\[\#DCDFE6\], .tema-softcars .panel-v2-root .border-\[\#CBD2DD\] { border-color: #D9D0C2 !important; }
+
+/* Tarjetas: esquinas de 14 px y una sombra cálida apenas visible. */
+.panel-v2-root main .rounded-xl { border-radius: 14px; }
+.tema-softcars .panel-v2-root main .shadow-\[0_1px_2px_rgba\(16\,24\,40\,0\.04\)\],
+.tema-softcars .panel-v2-root main .shadow-\[0_1px_2px_rgba\(15\,23\,42\,0\.04\)\] { box-shadow: 0 1px 2px rgba(60, 45, 25, .05), 0 2px 6px -2px rgba(60, 45, 25, .05); }
+
+/* El brillo azul del botón principal (herencia de Pfaffen) pasa a una sombra del color de la empresa. */
+.panel-v2-root .boton-principal { box-shadow: 0 6px 16px -8px color-mix(in srgb, var(--marca) 80%, transparent); }
+.panel-v2-root .boton-principal:hover { box-shadow: 0 8px 20px -8px var(--marca); }
+
+/* Botones del sistema im-*: un poco más redondos y con la sombra cálida. */
+.panel-v2-root .im-btn { border-radius: 11px; }
+.panel-v2-root .im-btn.primary { box-shadow: 0 6px 16px -8px color-mix(in srgb, var(--im-brand) 80%, transparent); }
+.panel-v2-root .im-chip[aria-pressed="true"] { background: var(--inmo-tinta); border-color: var(--inmo-tinta); color: #F5F1EA; }
+.dark .panel-v2-root .im-chip[aria-pressed="true"] { background: #F5F1EA; border-color: #F5F1EA; color: var(--inmo-tinta); }
+.panel-v2-root .im-kpi strong { font-family: var(--inmo-display); font-weight: 600; }
+
+/* ----- Íconos a dos tonos ----- */
+.ico-inmo { color: var(--ico, var(--marca)); flex-shrink: 0; }
+.dark .ico-inmo { color: color-mix(in srgb, var(--ico, var(--marca)) 60%, white); }
+
+/* ----- Barra lateral "tinta verde", flotante ----- */
+.panel-v2-root .menu-inmo {
+  background: linear-gradient(180deg, var(--inmo-tinta) 0%, #122019 100%);
+  color: #E9E3D8;
+  border: 0;
+}
+.dark .panel-v2-root .menu-inmo { background: linear-gradient(180deg, #121A17 0%, #0D1311 100%); box-shadow: inset 0 0 0 1px rgba(255,255,255,.05); }
+.menu-inmo .ico-inmo { color: color-mix(in srgb, var(--ico, #E9E3D8) 45%, #F5EFE3); }
+.menu-inmo .menu-inmo-activo { background: #F5F1EA; box-shadow: 0 6px 18px -10px rgba(0,0,0,.6); }
+.menu-inmo .menu-inmo-activo ~ * .ico-inmo, .menu-inmo [aria-current="page"] .ico-inmo { color: var(--ico, var(--marca)); }
+.menu-inmo-sello { background: linear-gradient(135deg, color-mix(in srgb, var(--marca) 85%, white), var(--marca)); }
+
+/* Avatar con el color de la empresa. */
+.panel-v2-root .menu-avatar { background: linear-gradient(135deg, var(--inmo-bronce), color-mix(in srgb, var(--inmo-bronce) 60%, black)); }
+
+/* ----- Celular: barra de abajo flotante con el botón "+" en el medio ----- */
+.inmo-dock { background: rgba(21, 35, 31, .96); box-shadow: 0 14px 34px -14px rgba(21, 35, 31, .7), inset 0 0 0 1px rgba(255,255,255,.06); }
+.dark .inmo-dock { background: rgba(18, 26, 23, .96); }
+.inmo-dock .ico-inmo { color: color-mix(in srgb, var(--ico, #E9E3D8) 40%, #F5EFE3); }
+.inmo-dock [aria-current="page"] .ico-inmo { color: var(--ico, var(--marca)); }
+.inmo-dock-mas { background: var(--marca); box-shadow: 0 8px 20px -8px var(--marca), 0 0 0 4px rgba(21, 35, 31, .96); }
+
+/* ----- Modo oscuro por defecto ("negro"): tinta verde muy oscura en vez de negro puro ----- */
+.dark:not(.tema-oscuro) .panel-v2-root { --im-bg: #111916; --im-surface: #18211D; --im-surface-2: #1F2A25; --im-line: rgba(233, 227, 216, .09); }
+.dark:not(.tema-oscuro) .panel-v2-root .im-page { --im-bg: #111916; }
+.dark:not(.tema-oscuro) .panel-v2-root.dark\:bg-\[\#0A0A0B\], .dark:not(.tema-oscuro) .panel-v2-root .dark\:bg-\[\#0A0A0B\], .dark:not(.tema-oscuro) .panel-v2-root .dark\:bg-\[\#0A0A0A\], .dark:not(.tema-oscuro) .panel-v2-root .dark\:bg-\[\#0a0a0f\] { background-color: #111916 !important; }
+.dark:not(.tema-oscuro) .panel-v2-root .dark\:bg-\[\#131316\], .dark:not(.tema-oscuro) .panel-v2-root .dark\:bg-\[\#111113\], .dark:not(.tema-oscuro) .panel-v2-root .dark\:bg-\[\#111\],
+.dark:not(.tema-oscuro) .panel-v2-root .dark\:bg-\[\#141414\], .dark:not(.tema-oscuro) .panel-v2-root .dark\:bg-\[\#16161b\] { background-color: #18211D !important; }
+.dark:not(.tema-oscuro) .panel-v2-root .dark\:bg-\[\#1A1A1A\], .dark:not(.tema-oscuro) .panel-v2-root .dark\:bg-\[\#1a1a1a\] { background-color: #1F2A25 !important; }
+
+/* Portada de Inicio: tinta verde con un brillo del color de la empresa. */
+.inmo-portada {
+  background:
+    radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--marca) 45%, transparent) 0%, transparent 55%),
+    radial-gradient(90% 120% at 0% 100%, rgba(168, 123, 47, .28) 0%, transparent 60%),
+    linear-gradient(135deg, var(--inmo-tinta) 0%, #1B2D27 100%);
+}
+.dark .inmo-portada { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); }
+
+/* Etapas del embudo (Inicio): flecha entre etapas. */
+.inmo-etapa + .inmo-etapa::before {
+  content: ""; position: absolute; left: -7px; top: 50%; width: 12px; height: 12px; transform: translateY(-50%) rotate(45deg);
+  border-top: 1.5px solid var(--inmo-arena); border-right: 1.5px solid var(--inmo-arena); background: inherit;
+}
+.dark .inmo-etapa + .inmo-etapa::before { border-color: rgba(233, 227, 216, .12); }
+
+/* Segundo tono de los íconos un poco más lleno que el de fábrica (0.2): se ven a dos tonos y no como íconos de línea. */
+.ico-inmo [opacity] { opacity: .34; }
+.menu-inmo .ico-inmo [opacity], .inmo-dock .ico-inmo [opacity] { opacity: .42; }
+
+/* Menú: cada ícono en su ficha de color (cuadradito con el tono del ícono), como un sello. */
+.menu-inmo nav .ico-inmo { width: 28px !important; height: 28px !important; padding: 5px; border-radius: 9px; background: color-mix(in srgb, var(--ico) 26%, transparent); color: color-mix(in srgb, var(--ico) 35%, #FBF6EC); }
+.menu-inmo nav [aria-current="page"] .ico-inmo { background: color-mix(in srgb, var(--ico) 16%, white); color: var(--ico); }
