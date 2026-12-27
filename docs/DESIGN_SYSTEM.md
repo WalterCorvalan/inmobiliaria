@@ -18,6 +18,9 @@
 > - **Propiedades:** arranca en tarjetas grandes con foto (la tabla queda a un toque).
 > - Modo oscuro por defecto: tinta verde muy oscura (`#111916`), no negro puro.
 > - Todo lo que se toca se hunde un poco (`active:scale-*`).
+> - **Más minimalista (27/12/2026, Walter):** menú con íconos de un solo tono claro (sin fichas de color, "Pro" en texto
+>   chico), portada lisa sin brillos, números del día sin gráficos ni íconos, embudo en una fila con línea fina, títulos de
+>   tarjeta sin ícono y "Ver…" como texto. Menos adornos: ante la duda, sacar.
 
 
 Rediseño del 25/11/2026 (pedido de Walter): el panel toma el aspecto del panel completo de Pfaffen. Limpio, claro y con

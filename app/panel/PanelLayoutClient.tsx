@@ -420,7 +420,7 @@ export default function PanelLayoutClient({
                     </span>
                     {!angosto && <span className="truncate">{item.label}</span>}
                     {!angosto && item.modulo && MODULOS_PRO.has(item.modulo) && (
-                      <span className={`ml-auto shrink-0 rounded-full px-1.5 py-px text-[9.5px] font-bold uppercase tracking-wider ${activo ? "bg-[#A87B2F]/15 text-[#7A5820]" : "bg-[#A87B2F]/20 text-[#E2C48C]"}`} title="Viene en el plan Pro">Pro</span>
+                      <span className={`ml-auto shrink-0 text-[9.5px] font-semibold uppercase tracking-[0.12em] ${activo ? "text-[#8A6424]" : "text-[#8E9A93]"}`} title="Viene en el plan Pro">Pro</span>
                     )}
                   </span>
                   {celular && !activo && <ChevronRight className="relative ml-auto w-4 h-4 text-white/25" aria-hidden="true" />}

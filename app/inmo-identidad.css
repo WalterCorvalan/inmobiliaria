@@ -97,13 +97,8 @@
 .dark:not(.tema-oscuro) .panel-v2-root .dark\:bg-\[\#141414\], .dark:not(.tema-oscuro) .panel-v2-root .dark\:bg-\[\#16161b\] { background-color: #18211D !important; }
 .dark:not(.tema-oscuro) .panel-v2-root .dark\:bg-\[\#1A1A1A\], .dark:not(.tema-oscuro) .panel-v2-root .dark\:bg-\[\#1a1a1a\] { background-color: #1F2A25 !important; }
 
-/* Portada de Inicio: tinta verde con un brillo del color de la empresa. */
-.inmo-portada {
-  background:
-    radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--marca) 45%, transparent) 0%, transparent 55%),
-    radial-gradient(90% 120% at 0% 100%, rgba(168, 123, 47, .28) 0%, transparent 60%),
-    linear-gradient(135deg, var(--inmo-tinta) 0%, #1B2D27 100%);
-}
+/* Portada de Inicio: tinta verde lisa (minimalista, 27/12/2026). */
+.inmo-portada { background: var(--inmo-tinta); }
 .dark .inmo-portada { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); }
 
 /* Etapas del embudo (Inicio): flecha entre etapas. */
@@ -117,6 +112,10 @@
 .ico-inmo [opacity] { opacity: .34; }
 .menu-inmo .ico-inmo [opacity], .inmo-dock .ico-inmo [opacity] { opacity: .42; }
 
-/* Menú: cada ícono en su ficha de color (cuadradito con el tono del ícono), como un sello. */
-.menu-inmo nav .ico-inmo { width: 28px !important; height: 28px !important; padding: 5px; border-radius: 9px; background: color-mix(in srgb, var(--ico) 26%, transparent); color: color-mix(in srgb, var(--ico) 35%, #FBF6EC); }
-.menu-inmo nav [aria-current="page"] .ico-inmo { background: color-mix(in srgb, var(--ico) 16%, white); color: var(--ico); }
+/* Menú minimalista (27/12/2026, Walter: "un poquito más minimalista"): íconos de un solo tono claro, sin fichas de color;
+   solo el activo toma su color. */
+.menu-inmo nav .ico-inmo { color: #CFC8BB; }
+.menu-inmo nav .ico-inmo [opacity] { opacity: .28; }
+.menu-inmo nav [aria-current="page"] .ico-inmo { color: var(--inmo-tinta); }
+.inmo-dock .ico-inmo { color: #CFC8BB; }
+.inmo-dock [aria-current="page"] .ico-inmo { color: var(--inmo-tinta); }

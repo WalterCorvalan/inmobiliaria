@@ -1,5 +1,4 @@
 import Link from "next/link";
-import IconoPanel from "@/components/panel/IconoPanel";
 import FotoPropiedad from "@/components/inmo/FotoPropiedad";
 import type { ReactNode } from "react";
 import { createClient } from "@/lib/supabase/server";
@@ -88,10 +87,6 @@ export default async function InicioPage() {
   const autoDe = (id: string | null) => vehiculos.find((v) => v.id === id) ?? null;
   const precioTexto = (p: AutoInicio) => { const f = formatearPrecio(p); return `${f.monto}${f.sufijo ? ` ${f.sufijo}` : ""}`; };
 
-  // Mini gráficos de las tarjetas de números: últimos 7 días.
-  const leadsPorDia = cuentaPorDia(leads.filter((l) => !l.es_basura).map((l) => l.created_at), hoy);
-  const sinLeerPorDia = cuentaPorDia(leads.filter((l) => (l.unread_count ?? 0) > 0).map((l) => l.last_message_at || l.created_at), hoy);
-
   // Semana de lunes a domingo, con la cantidad de citas de cada día.
   const semana = Array.from({ length: 7 }, (_, i) => {
     const fecha = sumarDiasISO(lunes, i);
@@ -129,7 +124,7 @@ export default async function InicioPage() {
       <section className="inmo-portada relative overflow-hidden rounded-[24px] p-5 md:p-8 text-[#F5F1EA]" aria-label="Resumen">
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div className="min-w-0">
-            <p className="text-[11.5px] font-semibold uppercase tracking-[0.16em] text-[#E2C48C] first-letter:uppercase">{fechaCorta}</p>
+            <p className="text-[12px] font-medium text-[#8FA197] first-letter:uppercase">{fechaCorta}</p>
             <h2 className="inmo-display mt-2 text-[28px] md:text-[38px] leading-[1.08] text-[#FBF8F2]">{saludo()}{primerNombre ? `, ${primerNombre}` : ""}</h2>
             <p className="mt-2 max-w-[520px] text-[14px] leading-relaxed text-[#C9D1CB]">
               {r.sinLeer > 0 ? `${r.sinLeer} ${r.sinLeer === 1 ? "charla espera" : "charlas esperan"} respuesta` : "Todas las charlas respondidas"}
@@ -142,11 +137,11 @@ export default async function InicioPage() {
             <Accion href="/panel/leads" primaria>+ Nuevo lead</Accion>
           </div>
         </div>
-        <div className="mt-5 md:mt-7 grid grid-cols-2 gap-2.5 md:gap-3 lg:grid-cols-4">
-          <Numero href="/panel/leads" icono="/icons/panel/leads.png" titulo="Leads activos" valor={r.leadsActivos} extra={<MiniBarras valores={leadsPorDia} titulo="Leads nuevos por día, últimos 7 días" />} detalle={r.leadsNuevosHoy > 0 ? `${r.leadsNuevosHoy} ${r.leadsNuevosHoy === 1 ? "nuevo" : "nuevos"} hoy` : "en seguimiento"} />
-          <Numero href="/panel/leads" icono="/icons/panel/mensajes.png" titulo="Esperan respuesta" valor={r.sinLeer} extra={<MiniBarras valores={sinLeerPorDia} tono="#F2A38A" titulo="Charlas sin leer por día" />} detalle={`${r.calientes} ${r.calientes === 1 ? "caliente" : "calientes"}`} />
+        <div className="mt-6 md:mt-8 pt-5 md:pt-6 border-t border-white/10 grid grid-cols-2 gap-x-4 gap-y-4 lg:grid-cols-4 lg:divide-x lg:divide-white/10 [&>*]:lg:pl-6 [&>*:first-child]:lg:pl-0">
+          <Numero href="/panel/leads" icono="/icons/panel/leads.png" titulo="Leads activos" valor={r.leadsActivos} detalle={r.leadsNuevosHoy > 0 ? `${r.leadsNuevosHoy} ${r.leadsNuevosHoy === 1 ? "nuevo" : "nuevos"} hoy` : "en seguimiento"} />
+          <Numero href="/panel/leads" icono="/icons/panel/mensajes.png" titulo="Esperan respuesta" valor={r.sinLeer} detalle={`${r.calientes} ${r.calientes === 1 ? "caliente" : "calientes"}`} />
           <Numero href="/panel/visitas" icono="/icons/panel/calendario.png" titulo="Visitas esta semana" valor={r.visitasSemana} detalle={`${r.visitasHoy} hoy`} />
-          <Numero href="/panel/propiedades" icono="/icons/panel/consignaciones.png" titulo="Propiedades disponibles" valor={r.disponibles} extra={<Proporcion partes={[[r.disponibles, "#7FD1B0", "Disponibles"], [r.reservadas, "#E2C48C", "Reservadas"]]} />} detalle={`${r.reservadas} ${r.reservadas === 1 ? "reservada" : "reservadas"} · ${r.enVenta} venta · ${r.enAlquiler} alquiler`} />
+          <Numero href="/panel/propiedades" icono="/icons/panel/consignaciones.png" titulo="Propiedades disponibles" valor={r.disponibles} detalle={`${r.reservadas} ${r.reservadas === 1 ? "reservada" : "reservadas"} · ${r.enVenta} venta · ${r.enAlquiler} alquiler`} />
         </div>
       </section>
 
@@ -155,20 +150,15 @@ export default async function InicioPage() {
         {embudo.total === 0 ? (
           <Vacio texto="Todavía no hay leads con etapa cargada." />
         ) : (
-          <ol className="flex md:grid md:grid-cols-5 gap-2 overflow-x-auto p-3 md:p-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden snap-x">
+          <ol className="grid grid-cols-2 sm:grid-cols-5 gap-x-4 gap-y-5 px-4 pb-5 pt-3 md:px-5">
             {embudo.etapas.map((e, i) => {
               const pct = Math.round((e.llegaron / etapaMax) * 100);
-              const ultima = i === embudo.etapas.length - 1;
               return (
-                <li key={e.etapa} className={`snap-start min-w-[138px] md:min-w-0 rounded-2xl p-3.5 md:p-4 ${ultima ? "text-white" : "bg-[#FAF8F4] dark:bg-white/[0.04] border border-[#F0EBE2] dark:border-white/[0.06]"}`} style={ultima ? { background: "var(--marca)" } : undefined}>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className={`text-[11px] font-semibold uppercase tracking-[0.12em] ${ultima ? "text-white/75" : "text-slate-400"}`}>Paso {i + 1}</span>
-                    <span className={`text-[11.5px] tabular-nums ${ultima ? "text-white/80" : "text-slate-500"}`}>{pct}%</span>
-                  </div>
-                  <p className={`inmo-cifra mt-2 text-[30px] leading-none ${ultima ? "text-white" : "text-slate-900 dark:text-white"}`}>{e.llegaron}</p>
-                  <p className={`mt-1.5 text-[13px] font-medium ${ultima ? "text-white/90" : "text-slate-600 dark:text-slate-300"}`}>{ETAPA_TEXTO[e.etapa]}</p>
-                  <div className={`mt-3 h-1.5 rounded-full overflow-hidden ${ultima ? "bg-white/25" : "bg-[#EFE9DF] dark:bg-white/10"}`}>
-                    <div className="h-full rounded-full" style={{ width: `${Math.max(pct, 4)}%`, background: ultima ? "#fff" : `color-mix(in srgb, var(--marca) ${100 - i * 12}%, #E2C48C)` }} />
+                <li key={e.etapa} className="min-w-0">
+                  <p className="text-[12.5px] text-slate-500 dark:text-slate-400 truncate">{ETAPA_TEXTO[e.etapa]}</p>
+                  <p className="mt-1 flex items-baseline gap-2"><span className="inmo-cifra text-[28px] leading-none text-slate-900 dark:text-white">{e.llegaron}</span><span className="text-[11.5px] tabular-nums text-slate-400">{pct}%</span></p>
+                  <div className="mt-2.5 h-1 rounded-full bg-[#EFE9DF] dark:bg-white/10 overflow-hidden">
+                    <div className="h-full rounded-full" style={{ width: `${Math.max(pct, 3)}%`, background: "var(--marca)", opacity: 1 - i * 0.12 }} />
                   </div>
                 </li>
               );
@@ -196,12 +186,12 @@ export default async function InicioPage() {
           {agenda.length === 0 ? (
             <Vacio texto="No hay visitas en los próximos días." />
           ) : (
-            <ul className="p-3 md:p-4 space-y-2">
+            <ul className="p-2 md:p-3 space-y-0.5">
               {agenda.map((v) => {
                 const auto = autoDe(v.propiedad_id);
                 const esHoy = v.fecha_visita === hoy;
                 return (
-                  <li key={v.id} className={`flex items-center gap-3 rounded-2xl border p-2.5 ${esHoy ? "border-[color-mix(in_srgb,var(--marca)_30%,transparent)] bg-[color-mix(in_srgb,var(--marca)_6%,white)] dark:bg-white/[0.04]" : "border-[#F0EBE2] dark:border-white/[0.06]"}`}>
+                  <li key={v.id} className={`flex items-center gap-3 rounded-2xl p-2 ${esHoy ? "bg-[#FAF8F4] dark:bg-white/[0.04]" : ""}`}>
                     <div className="w-[50px] md:w-[64px] shrink-0 text-center">
                       <p className="inmo-cifra text-[16px] text-slate-900 dark:text-white">{(v.horario_visita || "").slice(0, 5) || "—"}</p>
                       <p className="text-[11px] text-slate-500 dark:text-slate-400">{esHoy ? "Hoy" : DIAS_CORTOS[new Date(`${v.fecha_visita}T12:00:00Z`).getUTCDay()]}</p>
@@ -237,9 +227,8 @@ export default async function InicioPage() {
               <Link key={v.id} href={`/panel/propiedades/${v.id}`} className="group block overflow-hidden rounded-[18px] bg-white dark:bg-white/[0.03] border border-[#F0EBE2] dark:border-white/[0.06] hover:shadow-[0_14px_30px_-18px_rgba(60,45,25,.45)] active:scale-[0.99] transition-all">
                 <div className="relative [&_.im-photo]:rounded-none [&_.im-photo]:aspect-[4/3] [&_img]:transition-transform [&_img]:duration-500 group-hover:[&_img]:scale-[1.03]">
                   <FotoPropiedad propiedad={v} sinCartel />
-                  <span className="pointer-events-none absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/70 via-black/25 to-transparent" />
+                  <span className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/60 to-transparent" />
                   <span className="absolute top-3 left-3 rounded-full bg-[#F5F1EA]/95 px-2.5 py-1 text-[11px] font-semibold text-[#15231F]">{OPERACION_LABEL[v.operacion]}</span>
-                  <span className="absolute top-3 right-3 rounded-full bg-[#15231F]/80 px-2.5 py-1 text-[10.5px] font-semibold tracking-wide text-[#E2C48C] font-mono">{v.codigo}</span>
                   <div className="absolute inset-x-0 bottom-0 p-3.5 text-white">
                     <p className="inmo-cifra text-[22px] leading-none drop-shadow-sm">{precioTexto(v)}</p>
                     <p className="mt-1 text-[12px] text-white/85 truncate">{ubicacion(v)}</p>
@@ -298,7 +287,7 @@ export default async function InicioPage() {
               {citasProximas.map((n, i) => (
                 <div key={i} className="flex-1 flex flex-col items-center justify-end gap-1 h-full">
                   <span className="text-[11px] font-semibold tabular-nums text-slate-600 dark:text-slate-300">{n}</span>
-                  <span className="w-full max-w-[30px] rounded-t-lg" style={{ height: `${Math.max(4, (n / maxCitas) * 60)}px`, background: i === 0 ? "var(--marca)" : n > 0 ? "color-mix(in srgb, var(--marca) 45%, #E2C48C)" : "#EFE9DF" }} />
+                  <span className="w-full max-w-[30px] rounded-t-lg" style={{ height: `${Math.max(4, (n / maxCitas) * 60)}px`, background: n > 0 ? "var(--marca)" : "#EFE9DF", opacity: i === 0 || n === 0 ? 1 : 0.45 }} />
                   <span className="text-[10.5px] text-slate-400">{i === 0 ? "Hoy" : DIAS_CORTOS[new Date(`${sumarDiasISO(hoy, i)}T12:00:00Z`).getUTCDay()]}</span>
                 </div>
               ))}
@@ -318,43 +307,14 @@ function Accion({ href, children, primaria = false }: { href: string; children: 
   );
 }
 
-/** Número del día dentro de la portada: tarjeta de vidrio sobre la tinta verde. */
-function Numero({ href, icono, titulo, valor, detalle, extra }: { href: string; icono: string; titulo: string; valor: number; detalle: string; extra?: ReactNode }) {
+/** Número del día dentro de la portada: solo la cifra, el nombre y un detalle, separados por una línea fina. */
+function Numero({ href, titulo, valor, detalle }: { href: string; icono?: string; titulo: string; valor: number; detalle: string }) {
   return (
-    <Link href={href} className="group rounded-[18px] bg-white/[0.07] ring-1 ring-inset ring-white/[0.10] backdrop-blur-sm p-3.5 md:p-4 transition-all hover:bg-white/[0.11] active:scale-[0.98]">
-      <div className="flex items-center justify-between gap-2">
-        <span className="flex w-9 h-9 shrink-0 items-center justify-center rounded-xl bg-[#F5F1EA]"><IconoPanel src={icono} alt="" className="w-[20px] h-[20px]" /></span>
-        <span className="hidden sm:block">{extra}</span>
-      </div>
-      <p className="inmo-cifra mt-3 text-[30px] md:text-[34px] leading-none text-[#FBF8F2]">{valor}</p>
-      <p className="mt-1.5 text-[12.5px] font-medium text-[#DCE3DE] truncate">{titulo}</p>
-      <p className="mt-0.5 truncate text-[11.5px] text-[#9FB0A7]">{detalle}</p>
+    <Link href={href} className="group block rounded-2xl px-1 py-2 md:px-0 transition-opacity hover:opacity-80 active:scale-[0.98]">
+      <p className="text-[12.5px] font-medium text-[#C9D1CB] truncate">{titulo}</p>
+      <p className="inmo-cifra mt-1.5 text-[32px] md:text-[38px] leading-none text-[#FBF8F2]">{valor}</p>
+      <p className="mt-1.5 truncate text-[11.5px] text-[#8FA197]">{detalle}</p>
     </Link>
-  );
-}
-
-/** Siete barritas: el día de hoy resaltado. */
-function MiniBarras({ valores, titulo, tono = "#E2C48C" }: { valores: number[]; titulo: string; tono?: string }) {
-  const max = Math.max(1, ...valores);
-  return (
-    <span className="flex items-end gap-[3px] h-6 shrink-0" role="img" aria-label={`${titulo}: ${valores.join(", ")}`} title={titulo}>
-      {valores.map((v, i) => <span key={i} className="w-[6px] rounded-[2px]" style={{ height: `${Math.max(3, (v / max) * 24)}px`, background: tono, opacity: i === valores.length - 1 ? 1 : v > 0 ? 0.35 : 0.15 }} />)}
-    </span>
-  );
-}
-
-/** Barra partida con la leyenda abajo. */
-function Proporcion({ partes }: { partes: [number, string, string][] }) {
-  const total = partes.reduce((a, [n]) => a + n, 0) || 1;
-  return (
-    <span className="block w-[84px] shrink-0">
-      <span className="flex h-2 rounded-full overflow-hidden bg-white/15">
-        {partes.map(([n, color, nombre]) => <span key={nombre} style={{ width: `${(n / total) * 100}%`, background: color }} />)}
-      </span>
-      <span className="mt-1.5 flex justify-between text-[10.5px] text-[#C9D1CB] tabular-nums">
-        {partes.map(([n, color, nombre]) => <span key={nombre} className="flex items-center gap-1" title={nombre}><span className="w-1.5 h-1.5 rounded-full" style={{ background: color }} />{n}</span>)}
-      </span>
-    </span>
   );
 }
 
@@ -365,17 +325,14 @@ function Estado({ texto }: { texto: string }) {
   return <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ring-1 ring-inset ${clase}`}>{texto}</span>;
 }
 
-function Tarjeta({ titulo, icono, href, verTodo, extra, className = "", children }: { titulo: string; icono?: string; href?: string; verTodo?: string; extra?: ReactNode; className?: string; children: ReactNode }) {
+function Tarjeta({ titulo, href, verTodo, extra, className = "", children }: { titulo: string; icono?: string; href?: string; verTodo?: string; extra?: ReactNode; className?: string; children: ReactNode }) {
   return (
-    <div className={`overflow-hidden rounded-[20px] bg-white border border-[#E8E1D5] shadow-[0_1px_2px_rgba(60,45,25,0.05)] dark:bg-[#18211D] dark:border-white/[0.07] ${className}`}>
-      <div className="flex items-center justify-between gap-3 px-4 pt-4 pb-1 md:px-5">
-        <h3 className="flex items-center gap-2.5 min-w-0">
-          {icono && <span className="flex w-8 h-8 shrink-0 items-center justify-center rounded-xl bg-[#F5F1EA] dark:bg-white/[0.06]"><IconoPanel src={icono} alt="" className="w-[18px] h-[18px]" /></span>}
-          <span className="inmo-display truncate text-[17px] md:text-[18px] text-slate-900 dark:text-white">{titulo}</span>
-        </h3>
+    <div className={`overflow-hidden rounded-[20px] bg-white border border-[#EDE7DD] dark:bg-[#18211D] dark:border-white/[0.06] ${className}`}>
+      <div className="flex items-center justify-between gap-3 px-4 pt-4 pb-1 md:px-5 md:pt-5">
+        <h3 className="inmo-display truncate text-[17px] md:text-[18px] text-slate-900 dark:text-white">{titulo}</h3>
         <div className="flex items-center gap-3 shrink-0">
           {extra}
-          {href && verTodo && <Link href={href} className="shrink-0 rounded-full px-3 h-8 inline-flex items-center text-[12.5px] font-semibold text-slate-600 bg-[#F5F1EA] hover:bg-[#EFE9DF] dark:bg-white/[0.06] dark:text-slate-300 dark:hover:bg-white/10 active:scale-[0.97] transition-transform">{verTodo}</Link>}
+          {href && verTodo && <Link href={href} className="shrink-0 text-[12.5px] font-medium text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white underline-offset-4 hover:underline">{verTodo}</Link>}
         </div>
       </div>
       {children}
