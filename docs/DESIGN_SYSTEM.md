@@ -6,11 +6,11 @@
 > - **Colores:** papel marfil `#F5F1EA` de fondo, tarjetas blancas con borde arena `#E8E1D5`, grises cálidos (la escala
 >   `slate-*` se redefine en modo claro, no hace falta tocar módulos). Barra lateral "tinta verde" `#15231F`. Bronce
 >   `#A87B2F` / `#E2C48C` para detalles (Pro, fecha, barras). Acento = color de la empresa (`--marca`); sin color: verde `#1F6B57`.
-> - **Letras:** Figtree para el texto; Fraunces (con serifa) para títulos, saludo y cifras grandes (clases `inmo-display`
->   e `inmo-cifra`).
+> - **Letras:** Figtree para el texto; Urbanist (moderna, sin serifa) para títulos, saludo y cifras grandes (clases
+>   `inmo-display` e `inmo-cifra`). Walter descartó la serifa (Fraunces) el 27/12/2026.
 > - **Íconos:** Phosphor a dos tonos (MIT), uno por sección con su color fijo. Se siguen pidiendo con
 >   `src="/icons/panel/<nombre>.png"` o `nombre`: IconoPanel los traduce. En el menú van dentro de una ficha de color.
-> - **Armado:** menú lateral flotante con esquinas de 22 px, activo en píldora marfil; título de la pantalla con serifa;
+> - **Armado:** menú lateral flotante con esquinas de 22 px, activo en píldora marfil; título de la pantalla en Urbanist;
 >   celular con barra de abajo flotante (Inicio, Leads, "+", Cartera, Agenda) y el "+" abre Nuevo lead / Cargar propiedad /
 >   Agendar visita. El resto de las secciones, en el menú de arriba a la izquierda.
 > - **Inicio:** portada tinta verde con el saludo y los 4 números en tarjetas de vidrio, embudo como recorrido de 5 pasos

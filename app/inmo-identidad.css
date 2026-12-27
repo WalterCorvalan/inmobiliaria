@@ -5,7 +5,7 @@
    - Papel marfil de fondo, tarjetas blancas con borde arena, grises cálidos (la escala slate de Tailwind se redefine acá,
      así las ~2.300 clases slate-* de los módulos toman el tono sin tocarlos uno por uno).
    - Barra lateral "tinta verde" (#15231F) flotante, con esquinas redondeadas.
-   - Letra Figtree para el texto y Fraunces (con serifa) para títulos y números grandes.
+   - Letra Figtree para el texto y Urbanist para títulos y números grandes (27/12/2026: reemplaza a Fraunces, con serifa).
    - Íconos a dos tonos (components/panel/IconoPanel.tsx), nada de dibujos 3D ni íconos de línea sueltos.
    - Acento: el color de la empresa (--marca). Sin color elegido: verde inmobiliario #1F6B57. Bronce #A87B2F para
      detalles (Pro, destacadas).
@@ -20,14 +20,14 @@
   --inmo-arena-2: #F0EBE2;
   --inmo-bronce: #A87B2F;
   --inmo-bronce-suave: #F6EEDD;
-  --inmo-display: var(--font-fraunces), Georgia, "Times New Roman", serif;
+  --inmo-display: var(--font-urbanist), var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
   font-family: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
 }
 .panel-v2-root h1, .panel-v2-root h2 { font-family: var(--font-figtree), ui-sans-serif, system-ui, sans-serif; }
 
-/* Títulos con serifa: la barra de arriba, el saludo de Inicio y las cifras grandes. */
-.panel-v2-root .inmo-display { font-family: var(--inmo-display); font-weight: 600; letter-spacing: -0.01em; font-variation-settings: "SOFT" 50, "WONK" 0; }
-.panel-v2-root .inmo-cifra { font-family: var(--inmo-display); font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: lining-nums tabular-nums; }
+/* Títulos y cifras grandes en Urbanist (moderna, sin serifa; 27/12/2026). */
+.panel-v2-root .inmo-display { font-family: var(--inmo-display); font-weight: 700; letter-spacing: -0.015em; }
+.panel-v2-root .inmo-cifra { font-family: var(--inmo-display); font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: lining-nums tabular-nums; }
 
 /* ----- Modo claro: grises cálidos en lugar de los slate fríos de Automotora ----- */
 .tema-softcars .panel-v2-root {
@@ -61,7 +61,7 @@
 .panel-v2-root .im-btn.primary { box-shadow: 0 6px 16px -8px color-mix(in srgb, var(--im-brand) 80%, transparent); }
 .panel-v2-root .im-chip[aria-pressed="true"] { background: var(--inmo-tinta); border-color: var(--inmo-tinta); color: #F5F1EA; }
 .dark .panel-v2-root .im-chip[aria-pressed="true"] { background: #F5F1EA; border-color: #F5F1EA; color: var(--inmo-tinta); }
-.panel-v2-root .im-kpi strong { font-family: var(--inmo-display); font-weight: 600; }
+.panel-v2-root .im-kpi strong { font-family: var(--inmo-display); font-weight: 700; }
 
 /* ----- Íconos a dos tonos ----- */
 .ico-inmo { color: var(--ico, var(--marca)); flex-shrink: 0; }

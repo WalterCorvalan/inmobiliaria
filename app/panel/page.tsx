@@ -120,7 +120,7 @@ export default async function InicioPage() {
 
   return (
     <div className="mx-auto w-full max-w-[1360px] px-4 py-4 md:px-8 md:py-6 space-y-5">
-      {/* Portada: saludo con serifa sobre tinta verde y los cuatro números del día en tarjetas de vidrio. */}
+      {/* Portada: saludo sobre tinta verde y los cuatro números del día. */}
       <section className="inmo-portada relative overflow-hidden rounded-[24px] p-5 md:p-8 text-[#F5F1EA]" aria-label="Resumen">
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div className="min-w-0">
