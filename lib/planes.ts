@@ -18,6 +18,10 @@ export const FUNCIONES: Funcion[] = [
   { grupo: "Ventas", nombre: "Leads", detalle: "Todos los interesados en una lista, con temperatura", basico: true, pro: true },
   { grupo: "Ventas", nombre: "Visitas", detalle: "Agenda de la semana y recordatorios", basico: true, pro: true },
   { grupo: "Ventas", nombre: "Reservas y operaciones", detalle: "Cargar cada reserva y cada venta o alquiler cerrado", basico: true, pro: true },
+  { grupo: "Ventas", nombre: "Clientes", detalle: "Una ficha por persona (comprador, inquilino o dueño) con todo lo que pasó con ella", basico: true, pro: true },
+  { grupo: "Ventas", nombre: "Recontactos", detalle: "La gente que consultó y se enfrió, para volver a escribirle con un toque", basico: true, pro: true },
+  { grupo: "Ventas", nombre: "Mi día", detalle: "Cada asesor ve lo suyo de hoy: visitas, tareas y charlas sin responder", basico: true, pro: true },
+  { grupo: "Ventas", nombre: "Papeles de la operación", detalle: "Qué falta para firmar cada venta o alquiler, con vencimientos y gastos", basico: false, pro: true },
   { grupo: "Ventas", nombre: "Crédito hipotecario", detalle: "Historial del cliente en el BCRA, simulador UVA en varios bancos y si califica", basico: false, pro: true },
   { grupo: "Ventas", nombre: "Desde los chats", detalle: "Visitas, tasaciones, búsquedas y presupuestos que arma el bot, en una lista", basico: false, pro: true },
   { grupo: "Ventas", nombre: "Presupuestos", detalle: "Cuánto necesita el cliente en total (honorarios, escribano, sellos o depósito) para mandar por WhatsApp", basico: false, pro: true },
@@ -28,12 +32,14 @@ export const FUNCIONES: Funcion[] = [
   { grupo: "Cartera", nombre: "Marketing", detalle: "De dónde vienen los clientes, costo por lead y el aviso de cada propiedad listo para publicar", basico: false, pro: true },
   { grupo: "Cartera", nombre: "Alquileres con ajuste por IPC", detalle: "Contratos, cuándo toca cada ajuste, el monto nuevo con el IPC del INDEC y el aviso al inquilino", basico: false, pro: true },
   { grupo: "Cartera", nombre: "Finanzas", detalle: "Lo que entra y sale en dólares y pesos, y los honorarios", basico: false, pro: true },
+  { grupo: "Equipo", nombre: "Comisiones", detalle: "Cuánto le toca a cada asesor por operación y en el mes", basico: false, pro: true },
+  { grupo: "Equipo", nombre: "Reportes", detalle: "Ranking de asesores, de qué canal vienen las operaciones y mes contra mes", basico: false, pro: true },
   { grupo: "Equipo", nombre: "Asesores", detalle: "Usuarios del panel", basico: "Hasta 2", pro: "Hasta 6" },
   { grupo: "Equipo", nombre: "Oficinas", detalle: "Más de una oficina", basico: "1", pro: "Varias" },
 ];
 
 /** Módulos del menú que vienen solo en el Pro (se marcan con la etiqueta "Pro"). */
-export const MODULOS_PRO: ReadonlySet<string> = new Set(["instagram", "messenger", "rodi", "finanzas", "credito", "alquileres", "desde-chats", "presupuestos", "tasaciones", "marketing"]);
+export const MODULOS_PRO: ReadonlySet<string> = new Set(["instagram", "messenger", "rodi", "finanzas", "credito", "alquileres", "desde-chats", "presupuestos", "tasaciones", "marketing", "comisiones", "papeles", "reportes"]);
 
 export function moduloEnPlan(modulo: string | undefined, plan: Plan): boolean {
   return plan === "pro" || !modulo || !MODULOS_PRO.has(modulo);

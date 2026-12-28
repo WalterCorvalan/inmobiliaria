@@ -1,18 +1,20 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import IconoPanel from "@/components/panel/IconoPanel";
 
-// Piezas de las pantallas de plata (Reservas, Operaciones, Finanzas; 26/11/2026). Mismo estilo que el Inicio: tarjetas blancas con
-// borde fino, números grandes y los dibujos en color (nada de íconos de línea).
+// Piezas de las pantallas de plata y de equipo (Reservas, Operaciones, Finanzas, Comisiones, Papeles, Reportes...).
+// 28/12/2026: con la identidad propia de Inmobiliaria, minimalista como el Inicio: tarjeta marfil con borde arena, título en
+// Urbanist, números grandes y sin cuadraditos de color. `icono` y `fondo` se aceptan por compatibilidad pero ya no se dibujan.
 
-export function Tarjeta({ titulo, icono, extra, href, verTodo, className = "", children }: { titulo: string; icono?: string; extra?: ReactNode; href?: string; verTodo?: string; className?: string; children: ReactNode }) {
+export const CAJA = "rounded-[20px] bg-white border border-[#EDE7DD] dark:bg-[#18211D] dark:border-white/[0.06]";
+
+export function Tarjeta({ titulo, extra, href, verTodo, className = "", children }: { titulo: string; icono?: string; extra?: ReactNode; href?: string; verTodo?: string; className?: string; children: ReactNode }) {
   return (
-    <section className={`overflow-hidden rounded-xl bg-white border border-[#E7E9EE] shadow-[0_1px_2px_rgba(16,24,40,0.04)] dark:bg-[#131316] dark:border-white/[0.08] ${className}`}>
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-4 py-3 md:px-5 dark:border-white/[0.06]">
-        <h2 className="flex items-center gap-2 text-[14px] font-semibold text-slate-900 dark:text-white">{icono && <IconoPanel src={icono} alt="" className="w-[18px] h-[18px]" />}{titulo}</h2>
+    <section className={`overflow-hidden ${CAJA} ${className}`}>
+      <div className="flex flex-wrap items-center justify-between gap-3 px-4 pt-4 pb-3 md:px-5">
+        <h2 className="inmo-display text-[17px] md:text-[18px] text-slate-900 dark:text-white">{titulo}</h2>
         <div className="flex items-center gap-3">
           {extra}
-          {href && verTodo && <Link href={href} className="shrink-0 text-[12.5px] font-medium text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white">{verTodo} →</Link>}
+          {href && verTodo && <Link href={href} className="shrink-0 text-[12.5px] font-medium text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white">{verTodo}</Link>}
         </div>
       </div>
       {children}
@@ -20,20 +22,14 @@ export function Tarjeta({ titulo, icono, extra, href, verTodo, className = "", c
   );
 }
 
-/** Número grande con su dibujo en un cuadradito de color y una línea de detalle abajo. */
-export function Cifra({ icono, fondo, titulo, valor, detalle, tono, extra }: { icono: string; fondo: string; titulo: string; valor: ReactNode; detalle?: ReactNode; tono?: "ok" | "mal"; extra?: ReactNode }) {
+/** Número grande con su nombre arriba y una línea de detalle abajo. */
+export function Cifra({ titulo, valor, detalle, tono, extra }: { icono?: string; fondo?: string; titulo: string; valor: ReactNode; detalle?: ReactNode; tono?: "ok" | "mal"; extra?: ReactNode }) {
   return (
-    <div className="rounded-xl bg-white p-4 md:p-5 border border-[#E7E9EE] shadow-[0_1px_2px_rgba(16,24,40,0.04)] dark:bg-[#131316] dark:border-white/[0.08] min-w-0">
-      <div className="flex items-start gap-3">
-        <span className={`hidden sm:flex w-10 h-10 shrink-0 items-center justify-center rounded-lg ${fondo}`}><IconoPanel src={icono} alt="" className="w-[22px] h-[22px]" /></span>
-        <div className="min-w-0 flex-1">
-          <span className={`sm:hidden mb-2 flex w-8 h-8 items-center justify-center rounded-lg ${fondo}`}><IconoPanel src={icono} alt="" className="w-[18px] h-[18px]" /></span>
-          <p className={`text-[19px] sm:text-[24px] font-semibold leading-none tracking-tight tabular-nums whitespace-nowrap ${tono === "mal" ? "text-rose-600 dark:text-rose-400" : tono === "ok" ? "text-emerald-700 dark:text-emerald-400" : "text-slate-900 dark:text-white"}`}>{valor}</p>
-          <p className="mt-1.5 text-[12.5px] font-medium leading-snug text-slate-500 dark:text-slate-400 line-clamp-2">{titulo}</p>
-        </div>
-      </div>
+    <div className={`${CAJA} p-4 md:p-5 min-w-0`}>
+      <p className="text-[12.5px] font-medium leading-snug text-slate-500 dark:text-slate-400 line-clamp-2">{titulo}</p>
+      <p className={`inmo-cifra mt-2 text-[22px] sm:text-[28px] leading-none tabular-nums whitespace-nowrap ${tono === "mal" ? "text-rose-600 dark:text-rose-400" : tono === "ok" ? "text-[#1F6B57] dark:text-emerald-300" : "text-slate-900 dark:text-white"}`}>{valor}</p>
       {(detalle || extra) && (
-        <div className="mt-3 pt-3 border-t border-slate-100 dark:border-white/[0.06] flex items-end justify-between gap-2 min-h-[28px]">
+        <div className="mt-2.5 flex items-end justify-between gap-2 min-h-[20px]">
           <p className="line-clamp-2 sm:truncate text-[12px] text-slate-500 dark:text-slate-400">{detalle}</p>
           {extra && <span className="hidden sm:block">{extra}</span>}
         </div>
@@ -57,7 +53,7 @@ export function Pill({ color, children }: { color: keyof typeof PILL; children: 
 export function Vacio({ titulo, texto }: { titulo: string; texto: string }) {
   return (
     <div className="px-5 py-12 text-center">
-      <p className="text-[14px] font-semibold text-slate-800 dark:text-slate-100">{titulo}</p>
+      <p className="inmo-display text-[16px] text-slate-800 dark:text-slate-100">{titulo}</p>
       <p className="mt-1 text-[13px] text-slate-500 dark:text-slate-400 max-w-sm mx-auto">{texto}</p>
     </div>
   );
@@ -66,7 +62,7 @@ export function Vacio({ titulo, texto }: { titulo: string; texto: string }) {
 /** Pestañas subrayadas con su número. */
 export function Pestanas<T extends string>({ valor, opciones, onCambio, etiqueta }: { valor: T; opciones: { id: T; texto: string; n?: number }[]; onCambio: (v: T) => void; etiqueta: string }) {
   return (
-    <div className="flex gap-1 overflow-x-auto [scrollbar-width:none] border-b border-slate-100 dark:border-white/[0.06] px-3 md:px-4" role="tablist" aria-label={etiqueta}>
+    <div className="flex gap-1 overflow-x-auto [scrollbar-width:none] border-b border-[#F0EBE2] dark:border-white/[0.06] px-3 md:px-4" role="tablist" aria-label={etiqueta}>
       {opciones.map((o) => (
         <button key={o.id} type="button" role="tab" aria-selected={valor === o.id} onClick={() => onCambio(o.id)}
           className={`shrink-0 -mb-px px-3 py-2.5 text-[13px] font-semibold border-b-2 transition-colors ${valor === o.id ? "border-[var(--marca)] text-slate-900 dark:text-white" : "border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"}`}>

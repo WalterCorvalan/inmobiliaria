@@ -41,16 +41,19 @@ type ItemMenu = { href: string; label: string; icon: string; modulo?: string; /*
 const INICIO: ItemMenu = { href: "/panel", label: "Inicio", icon: "/icons/panel/dashboard.png", modulo: "inicio" };
 
 const GRUPOS: { titulo: string; items: ItemMenu[] }[] = [
-  { titulo: "", items: [INICIO] },
+  { titulo: "", items: [INICIO, { href: "/panel/mi-dia", label: "Mi día", icon: "/icons/panel/mi-dia.png", modulo: "mi-dia" }] },
   {
     titulo: "Ventas",
     items: [
       { href: "/panel/leads", label: "Leads", icon: "/icons/panel/leads.png", modulo: "leads" },
+      { href: "/panel/clientes", label: "Clientes", icon: "/icons/panel/clientes.png", modulo: "clientes" },
+      { href: "/panel/recontactos", label: "Recontactos", icon: "/icons/panel/recontactos.png", modulo: "recontactos" },
       { href: "/panel/desde-chats", label: "Desde los chats", icon: "/icons/panel/oportunidades.png", modulo: "desde-chats" },
       { href: "/panel/visitas", label: "Visitas", icon: "/icons/panel/calendario.png", modulo: "visitas" },
       { href: "/panel/presupuestos", label: "Presupuestos", icon: "/icons/panel/cotizaciones.png", modulo: "presupuestos" },
       { href: "/panel/reservas", label: "Reservas", icon: "/icons/panel/senas.png", modulo: "reservas" },
       { href: "/panel/operaciones", label: "Operaciones", icon: "/icons/panel/ventas.png", modulo: "operaciones" },
+      { href: "/panel/papeles", label: "Papeles", icon: "/icons/panel/expedientes.png", modulo: "papeles" },
       { href: "/panel/credito", label: "Hipotecario", icon: "/icons/panel/financiaciones.png", modulo: "credito" },
     ],
   },
@@ -61,7 +64,14 @@ const GRUPOS: { titulo: string; items: ItemMenu[] }[] = [
       { href: "/panel/tasaciones", label: "Tasaciones", icon: "/icons/panel/peritajes.png", modulo: "tasaciones" },
       { href: "/panel/alquileres", label: "Alquileres", icon: "/icons/panel/convenio.png", modulo: "alquileres" },
       { href: "/panel/marketing", label: "Marketing", icon: "/icons/panel/marketing.png", modulo: "marketing" },
+    ],
+  },
+  {
+    titulo: "Números",
+    items: [
       { href: "/panel/finanzas", label: "Finanzas", icon: "/icons/panel/finanzas.png", modulo: "finanzas" },
+      { href: "/panel/comisiones", label: "Comisiones", icon: "/icons/panel/comisiones.png", modulo: "comisiones" },
+      { href: "/panel/reportes", label: "Reportes", icon: "/icons/panel/reportes.png", modulo: "reportes" },
     ],
   },
   {
@@ -262,7 +272,6 @@ export default function PanelLayoutClient({
 
   // "Mis Comisiones" se esconde para todos (admin incluido, como en el
   // resto de la agencia) cuando Empresa → Comisiones está en modo "ninguna".
-  const [comisionesActivas, setComisionesActivas] = useState(inicial?.comisionesActivas ?? true);
 
   // Identidad de la empresa (Configuración > Empresa > Branding): nombre, logo y color principal del panel.
   // Sin nada cargado queda como siempre (Pfaffen Cars, su ícono y el azul de marca).
@@ -274,7 +283,6 @@ export default function PanelLayoutClient({
       let res: { data: any; error: any } = await supabase2.from("configuracion_empresa").select("branding_nombre, branding_logo_url, branding_color_primario").maybeSingle();
       // Si la columna del color todavía no existe en la base, se reintenta sin ella.
       if (res.error) res = await supabase2.from("configuracion_empresa").select("branding_nombre, branding_logo_url").maybeSingle();
-      if (res.data) setComisionesActivas(res.data.modo_comision !== "ninguna");
       if (res.data) setBranding({ nombre: res.data.branding_nombre || null, logoUrl: res.data.branding_logo_url || null, color: res.data.branding_color_primario || null });
     })();
   }, []);
@@ -285,7 +293,6 @@ export default function PanelLayoutClient({
     setMiId(inicial.miId);
     setNombre(inicial.nombre);
     setRoles(inicial.roles);
-    setComisionesActivas(inicial.comisionesActivas);
     setBranding(inicial.branding);
   }, [inicial]);
   const nombreEmpresa = branding.nombre || "Inmobiliaria CRM";
@@ -303,9 +310,8 @@ export default function PanelLayoutClient({
   }, [branding.nombre, pathname]);
 
   const itemVisible = (item: { href?: string; modulo?: string }) => {
-    if (item.modulo === "finanzas") return puedeVerFinanzas(roles);
-    if (item.href === "/panel/comisiones" && !comisionesActivas)
-      return false;
+    if (item.modulo === "finanzas" || item.modulo === "reportes") return puedeVerFinanzas(roles);
+    // (La llave "modo_comision" de Pfaffen no existe en Inmobiliaria: Comisiones sale de Operaciones y se ve siempre.)
     return moduloVisible(item.modulo);
   };
 

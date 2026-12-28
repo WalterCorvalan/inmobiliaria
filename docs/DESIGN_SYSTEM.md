@@ -101,3 +101,6 @@ píldora suave (fondo claro, letra oscura del mismo color), nunca en color lleno
 - Dólares y pesos siempre en columnas o tarjetas separadas, nunca sumados. Montos con `montoTexto()` (`USD 18.500`, `$ 1.250.000`).
 - Para elegir entre 2 a 5 opciones (moneda, condición, operación, forma de pago) se usan botones juntos (`components/inmo/Segmento.tsx`, clase `.im-seg`) en vez de un desplegable.
 - Formularios de alta: arriba solo lo justo para publicar; lo opcional va plegado en "Más datos" (`<details className="im-mas">`).
+
+### Pantallas nuevas (28/12/2026)
+Clientes, Recontactos, Mi día, Comisiones, Papeles y Reportes siguen el Inicio: tarjeta `CAJA` de `components/inmo/PlataUI.tsx` (blanca, borde arena, 20 px de radio), título en Urbanist (`inmo-display`), números con `inmo-cifra`, filtros con `Chip` (píldora tinta verde cuando está elegida) y avisos con `AvisoDeshacer` (`components/inmo/Comun.tsx`). Sin cuadraditos de color ni íconos en los títulos. `PlataUI` se pasó a este estilo, así que Reservas, Operaciones, Finanzas y el resto también lo toman, y los títulos `im-head` usan Urbanist.

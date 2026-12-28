@@ -37,6 +37,8 @@ export type LeadEjemplo = {
   botActivo?: boolean;
   origenAds?: string;
   charla: { de: "cliente" | "bot" | "asesor"; texto: string }[];
+  /** Qué es para la inmobiliaria (columna `tipo` del cliente). Sin esto queda "Regular" (Interesado). */
+  rol?: "Comprador" | "Inquilino" | "Propietario" | "Inversor";
 };
 
 export type RubroDatosDemo = {
@@ -103,7 +105,7 @@ export function armarDatosDemo(r: RubroDatosDemo): Record<string, Fila[]> {
     const derivada = !!l.resumen && l.vendedor != null;
     leadsCtx.push({ id: conv, canal: l.canal, nombre: l.nombre, telefono: tel });
     t.clientes.push({
-      id: cliente, empresa_id: E, nombre: l.nombre.split(" ")[0], apellido: l.nombre.split(" ").slice(1).join(" ") || null, tipo: "Regular", telefono: tel, email: null,
+      id: cliente, empresa_id: E, nombre: l.nombre.split(" ")[0], apellido: l.nombre.split(" ").slice(1).join(" ") || null, tipo: l.rol ?? "Regular", telefono: tel, email: null,
       origen: l.canal === "whatsapp" ? "WhatsApp" : l.canal === "instagram" ? "Instagram" : l.canal === "messenger" ? "Messenger" : l.canal === "rodi" ? "Web" : "Oficina",
       canal_ingreso: l.canal === "manual" ? "walk_in" : "lead_digital", vendedor_id: vendedor, pipeline_stage: l.pipeline, pipeline_stage_manual: false, importado_excel: false, estado_relacion: l.pipeline === "cerrado" ? "cliente" : "lead",
       no_contactar: false, reasignacion_tope_alertada: false, created_at: haceMin(l.haceMin + 60 * 24), updated_at: ultimo, ultimo_contacto: ultimo, observaciones: l.notas || null, deleted_at: null,
@@ -168,6 +170,9 @@ export function armarDatosDemo(r: RubroDatosDemo): Record<string, Fila[]> {
     }
   }
 
-  Object.assign(t, r.extras({ equipoIds, oficinaIds, leads: leadsCtx }));
+  // Lo del rubro se suma a lo común: si una tabla ya tiene filas (por ejemplo `clientes`), se agregan al final.
+  for (const [tabla, filas] of Object.entries(r.extras({ equipoIds, oficinaIds, leads: leadsCtx }))) {
+    t[tabla] = Array.isArray(filas) && Array.isArray(t[tabla]) && t[tabla].length ? [...t[tabla], ...filas] : filas;
+  }
   return t;
 }

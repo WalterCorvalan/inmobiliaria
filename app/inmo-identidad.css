@@ -119,3 +119,12 @@
 .menu-inmo nav [aria-current="page"] .ico-inmo { color: var(--inmo-tinta); }
 .inmo-dock .ico-inmo { color: #CFC8BB; }
 .inmo-dock [aria-current="page"] .ico-inmo { color: var(--inmo-tinta); }
+
+/* ----- Títulos de todas las pantallas im-* (28/12/2026): Urbanist como el Inicio, sin el negro extra ----- */
+.panel-v2-root { --im-display: var(--inmo-display); }
+.panel-v2-root .im-head h1 { font-weight: 700; letter-spacing: -0.025em; font-size: 26px; }
+.panel-v2-root .im-kpi strong, .panel-v2-root .im-vacio h3 { font-weight: 700; }
+.panel-v2-root .im-box, .panel-v2-root .im-kpis { border-radius: 20px; box-shadow: none; border-color: #EDE7DD; }
+.dark:not(.tema-oscuro) .panel-v2-root .im-box, .dark:not(.tema-oscuro) .panel-v2-root .im-kpis { border-color: rgba(255, 255, 255, .06); }
+.panel-v2-root .im-box-h { border-radius: 20px 20px 0 0; }
+@media (max-width: 640px) { .panel-v2-root .im-head h1 { font-size: 22px; } }

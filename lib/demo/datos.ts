@@ -7,6 +7,7 @@ import { BANCOS_EJEMPLO, SUPUESTOS_EJEMPLO } from "@/lib/credito/bancos";
 import { INDICES_IPC, sumarMes } from "@/lib/alquileres/ipc";
 import { calcularAjuste, fechasDeAjuste, hoyAR, type Ajuste, type Contrato } from "@/lib/alquileres/alquileres";
 import { calcularPresupuesto, GASTOS_HABITUALES } from "@/lib/presupuestos/presupuesto";
+import { PAPELES_SUGERIDOS } from "@/lib/operaciones/papeles";
 import { armarDatosDemo, enDias, fechaISO, haceMin, idFijo, EMPRESA_DEMO, USUARIO_DEMO, type RubroDatosDemo } from "./datosComunes";
 
 type P = [codigo: string, titulo: string, tipo: string, operacion: "venta" | "alquiler" | "temporario", precio: number, moneda: "USD" | "ARS", expensas: number | null, barrio: string, ciudad: string, amb: number | null, dorm: number | null, banos: number | null, coch: number, sup: number, estado: string, oficina: number, asesor: number];
@@ -89,7 +90,7 @@ const RUBRO: RubroDatosDemo = {
     { categoria: "fuera_horario", palabras: [], respuesta: "¡Gracias por escribir! Ahora estamos cerrados, mañana a primera hora te responde un asesor." },
   ],
   leads: [
-    { nombre: "Carolina Méndez", canal: "whatsapp", calificacion: "caliente", pipeline: "visita", estado: "visita", vendedor: 0, oficina: 0, haceMin: 20, sinLeer: 2, origenAds: "Zonaprop",
+    { nombre: "Carolina Méndez", rol: "Inquilino", canal: "whatsapp", calificacion: "caliente", pipeline: "visita", estado: "visita", vendedor: 0, oficina: 0, haceMin: 20, sinLeer: 2, origenAds: "Zonaprop",
       resumen: "Quiere alquilar el 2 ambientes de Belgrano (A102) y tiene un gato.\nPresupuesto: $ 700.000 por mes.\nTiene garantía propietaria.\nVisita: jueves a las 11:00 en Oficina Belgrano.\nPendiente: confirmar la visita.",
       charla: [
         { de: "cliente", texto: "Hola! Vi el 2 ambientes de Belgrano, sigue disponible?" },
@@ -99,13 +100,13 @@ const RUBRO: RubroDatosDemo = {
         { de: "cliente", texto: "Dale, jueves 11 perfecto. Tengo garantía propietaria" },
         { de: "bot", texto: "¡Genial! Te agendé el jueves a las 11:00 en la Oficina Belgrano. Laura te va a confirmar por acá 😊" },
       ] },
-    { nombre: "Martín Ruiz", usuario: "martin.ruiz", canal: "instagram", calificacion: "tibio", pipeline: "sin_contactar", estado: "nuevo", vendedor: null, oficina: 0, haceMin: 60, sinLeer: 1, botActivo: true,
+    { nombre: "Martín Ruiz", rol: "Inversor", usuario: "martin.ruiz", canal: "instagram", calificacion: "tibio", pipeline: "sin_contactar", estado: "nuevo", vendedor: null, oficina: 0, haceMin: 60, sinLeer: 1, botActivo: true,
       charla: [
         { de: "cliente", texto: "Buenas, tienen 2 ambientes en venta en Belgrano?" },
         { de: "bot", texto: "¡Hola! Sí, tenemos el V201: 2 ambientes, 50 m², balcón al frente, USD 118.000 y apto crédito. ¿Es para vivir o para inversión?" },
         { de: "cliente", texto: "inversión, hasta 120 mil más o menos" },
       ] },
-    { nombre: "Jorge Benítez", canal: "messenger", calificacion: "caliente", pipeline: "negociacion", estado: "negociacion", vendedor: 3, oficina: 1, haceMin: 180,
+    { nombre: "Jorge Benítez", rol: "Comprador", canal: "messenger", calificacion: "caliente", pipeline: "negociacion", estado: "negociacion", vendedor: 3, oficina: 1, haceMin: 180,
       resumen: "Quiere comprar la casa de Banfield con pileta (V206).\nTiene USD 150.000 y quiere entregar su departamento en parte de pago.\nPendiente: tasar el departamento y hacer la reserva.",
       charla: [
         { de: "cliente", texto: "Hola, me interesa la casa de Banfield con pileta" },
@@ -115,7 +116,7 @@ const RUBRO: RubroDatosDemo = {
         { de: "asesor", texto: "Hola Jorge, soy Paula. ¿Te parece si paso el sábado a las 10 a tasar tu departamento?" },
         { de: "cliente", texto: "Perfecto, sábado 10 te espero" },
       ] },
-    { nombre: "Valeria Torres", canal: "whatsapp", calificacion: "caliente", pipeline: "contactado", estado: "calificando", vendedor: 0, oficina: 0, haceMin: 95, sinLeer: 0,
+    { nombre: "Valeria Torres", rol: "Propietario", canal: "whatsapp", calificacion: "caliente", pipeline: "contactado", estado: "calificando", vendedor: 0, oficina: 0, haceMin: 95, sinLeer: 0,
       resumen: "Quiere tasar su departamento de 3 ambientes en Núñez para vender.\nPendiente: coordinar la tasación esta semana.",
       charla: [
         { de: "cliente", texto: "Hola, quiero vender mi depto en Núñez, hacen tasaciones?" },
@@ -123,7 +124,7 @@ const RUBRO: RubroDatosDemo = {
         { de: "cliente", texto: "3 ambientes, 78 metros, con cochera" },
         { de: "bot", texto: "Perfecto. Te paso con Martín, que coordina la visita para tasarlo." },
       ] },
-    { nombre: "Lucía Fernández", canal: "rodi", calificacion: "tibio", pipeline: "contactado", estado: "asignado", vendedor: 0, oficina: 0, haceMin: 300, origenAds: "busqueda-alquiler",
+    { nombre: "Lucía Fernández", rol: "Inquilino", canal: "rodi", calificacion: "tibio", pipeline: "contactado", estado: "asignado", vendedor: 0, oficina: 0, haceMin: 300, origenAds: "busqueda-alquiler",
       resumen: "Busca alquilar un monoambiente cerca del subte, hasta $ 550.000.\nPendiente: mandarle el A101.",
       charla: [
         { de: "cliente", texto: "Hola, busco monoambiente para alquilar cerca del subte D" },
@@ -149,9 +150,9 @@ const RUBRO: RubroDatosDemo = {
         { de: "cliente", texto: "Buenas tardes, el lote de Adrogué sigue en venta?" },
         { de: "bot", texto: "¡Hola Hernán! Sí, el V210: lote de 10x40 en barrio residencial, USD 60.000. ¿Es para construir tu casa?" },
       ] },
-    { nombre: "Gabriela Núñez", canal: "manual", calificacion: "caliente", pipeline: "cerrado", estado: "convertido", vendedor: 3, oficina: 1, haceMin: 60 * 48,
+    { nombre: "Gabriela Núñez", rol: "Comprador", canal: "manual", calificacion: "caliente", pipeline: "cerrado", estado: "convertido", vendedor: 3, oficina: 1, haceMin: 60 * 48,
       notas: "Vino a la oficina. Compró el 3 ambientes de Temperley (V209).", charla: [] },
-    { nombre: "Federico Morales", canal: "whatsapp", calificacion: "tibio", pipeline: "contactado", estado: "asignado", vendedor: 4, oficina: 1, haceMin: 60 * 5,
+    { nombre: "Federico Morales", rol: "Inquilino", canal: "whatsapp", calificacion: "tibio", pipeline: "contactado", estado: "asignado", vendedor: 4, oficina: 1, haceMin: 60 * 5,
       resumen: "Busca alquilar casa con jardín en zona sur para enero.\nPendiente: avisarle cuando entre algo.",
       charla: [
         { de: "cliente", texto: "Hola, tienen casas en alquiler en Banfield o Temperley?" },
@@ -163,6 +164,29 @@ const RUBRO: RubroDatosDemo = {
         { de: "cliente", texto: "Cuánto cobran de comisión?" },
         { de: "bot", texto: "¡Hola! En alquileres los honorarios son un mes de alquiler y en ventas el 3% para el comprador. ¿Buscás algo en particular?" },
       ] },
+    // Recontactos (28/12/2026): gente que consultó hace semanas y quedó dormida, para que la pantalla tenga a quién escribirle.
+    { nombre: "Sebastián Paredes", rol: "Comprador", canal: "whatsapp", calificacion: "caliente", pipeline: "contactado", estado: "asignado", vendedor: 0, oficina: 0, haceMin: 60 * 24 * 34,
+      resumen: "Busca 3 ambientes en Saavedra o Núñez, hasta USD 140.000, con cochera.\nPendiente: mandarle opciones nuevas.",
+      charla: [{ de: "cliente", texto: "Hola, busco 3 ambientes con cochera en Saavedra, hasta 140 mil" }, { de: "asesor", texto: "¡Hola Sebastián! Soy Laura. Ahora no tengo nada así, te aviso apenas entre algo." }] },
+    { nombre: "Florencia Díaz", rol: "Inquilino", canal: "messenger", calificacion: "tibio", pipeline: "visita", estado: "visita", vendedor: 0, oficina: 0, haceMin: 60 * 24 * 19,
+      charla: [{ de: "cliente", texto: "Hola! El 2 ambientes de Colegiales sigue?" }, { de: "bot", texto: "¡Hola Florencia! Ese ya se alquiló, pero tenemos el A102 en Belgrano. ¿Querés verlo?" }, { de: "cliente", texto: "Dale, lo pienso y te aviso" }] },
+    { nombre: "Diego Romero", rol: "Inversor", canal: "whatsapp", calificacion: "tibio", pipeline: "contactado", estado: "calificando", vendedor: 1, oficina: 0, haceMin: 60 * 24 * 48,
+      charla: [{ de: "cliente", texto: "Tienen monoambientes para inversión en pozo?" }, { de: "bot", texto: "¡Hola! Por ahora no tenemos en pozo, pero sí monoambientes a estrenar desde USD 72.000. ¿Te paso fichas?" }] },
+    { nombre: "Mariana Sosa", rol: "Inquilino", canal: "rodi", calificacion: "frio", pipeline: "contactado", estado: "asignado", vendedor: 0, oficina: 0, haceMin: 60 * 24 * 66,
+      charla: [{ de: "cliente", texto: "Busco casa para alquilar en zona sur, con patio" }, { de: "bot", texto: "¡Hola Mariana! ¿Hasta cuánto pensás pagar por mes?" }] },
+    { nombre: "Pablo Herrera", canal: "messenger", calificacion: "tibio", pipeline: "contactado", estado: "asignado", vendedor: 3, oficina: 1, haceMin: 60 * 24 * 95,
+      charla: [{ de: "cliente", texto: "Precio de la casa de Adrogué?" }, { de: "bot", texto: "¡Hola Pablo! La casa de Adrogué está en USD 168.000. ¿Querés coordinar una visita?" }] },
+    // Clientes que ya cerraron con la inmobiliaria (los de Operaciones), para que Reportes muestre de qué canal vino cada operación.
+    { nombre: "Lucas Méndez", rol: "Comprador", canal: "whatsapp", calificacion: "caliente", pipeline: "cerrado", estado: "convertido", vendedor: 3, oficina: 1, haceMin: 60 * 24 * 12,
+      charla: [{ de: "cliente", texto: "Hola, me interesa el 3 ambientes de Temperley" }, { de: "asesor", texto: "¡Hola Lucas! Soy Paula, ¿cuándo querés verlo?" }] },
+    { nombre: "Rocío Álvarez", rol: "Inquilino", canal: "messenger", calificacion: "caliente", pipeline: "cerrado", estado: "convertido", vendedor: 3, oficina: 1, haceMin: 60 * 24 * 16,
+      charla: [{ de: "cliente", texto: "Hola! La casa con jardín de Banfield acepta mascotas?" }, { de: "bot", texto: "¡Hola Rocío! Sí, acepta mascotas. ¿Querés verla?" }] },
+    { nombre: "Tomás Bianchi", rol: "Inquilino", canal: "rodi", calificacion: "caliente", pipeline: "cerrado", estado: "convertido", vendedor: 1, oficina: 0, haceMin: 60 * 24 * 22,
+      charla: [{ de: "cliente", texto: "Quiero ver el 2 ambientes de Colegiales" }, { de: "bot", texto: "¡Hola Tomás! Te agendo el martes a las 18:00, ¿te sirve?" }] },
+    { nombre: "Natalia Ferro", rol: "Comprador", canal: "whatsapp", calificacion: "caliente", pipeline: "cerrado", estado: "convertido", vendedor: 2, oficina: 0, haceMin: 60 * 24 * 30,
+      charla: [{ de: "cliente", texto: "Hola, el PH de Villa Urquiza es apto crédito?" }, { de: "bot", texto: "¡Hola Natalia! Sí, es apto crédito. ¿Querés que te pase con un asesor?" }] },
+    { nombre: "Gabriel Ortiz", rol: "Comprador", canal: "manual", calificacion: "caliente", pipeline: "cerrado", estado: "convertido", vendedor: 3, oficina: 1, haceMin: 60 * 24 * 40,
+      notas: "Vino a la oficina por la casa de Lomas de Zamora.", charla: [] },
   ],
   tareas: [
     { lead: 0, tipo: "Enviar WhatsApp", titulo: "Confirmar la visita del jueves", enDias: 0, hora: 17 },
@@ -356,7 +380,48 @@ const RUBRO: RubroDatosDemo = {
       estado: c.estado, notas: c.notas, created_at: haceMin(60 * 24 * Math.max(1, -c.desde)), updated_at: haceMin(60),
     }));
 
+    // Dueños de las propiedades alquiladas como clientes (28/12/2026): rol Propietario, y dos para llamar hoy.
+    const duenios = C.flatMap(([, , propTxt, , , , , , , , , duenio, telDue, , ase]) => (duenio ? [{ duenio, telDue, propTxt, ase }] : []));
+    const clientes = duenios.map((d, i) => {
+      const [nombre, ...resto] = d.duenio.split(" ");
+      const esEmpresa = /\b(SA|SRL)\b/.test(d.duenio);
+      return {
+        id: idFijo(34, i + 1), empresa_id: EMPRESA_DEMO, nombre: esEmpresa ? d.duenio : nombre, apellido: esEmpresa ? null : resto.join(" ") || null, tipo: "Propietario", telefono: d.telDue, email: null,
+        origen: i % 2 ? "Oficina" : "Llamada", canal_ingreso: "walk_in", vendedor_id: equipoIds[d.ase], pipeline_stage: "cerrado", pipeline_stage_manual: false, importado_excel: false, estado_relacion: "cliente",
+        no_contactar: false, reasignacion_tope_alertada: false, created_at: haceMin(60 * 24 * (200 + i * 30)), updated_at: haceMin(60 * 24 * (10 + i)), ultimo_contacto: haceMin(60 * 24 * (10 + i * 6)),
+        observaciones: `Dueño de: ${d.propTxt}.`, deleted_at: null,
+        proximo_contacto: i === 0 ? dia(0) : i === 1 ? dia(-1) : i === 3 ? dia(9) : null,
+        proxima_accion: i === 0 ? "Avisarle el ajuste por IPC de enero" : i === 1 ? "Mandarle la liquidación del mes" : i === 3 ? "Ofrecerle renovar el contrato" : null,
+      };
+    });
+    // Papeles de las últimas operaciones (28/12/2026): una venta a mitad de camino (con un papel vencido), un alquiler por
+    // firmar, una venta casi lista y un alquiler con todo listo.
+    const ESTADOS_PAPELES: { op: number; listos: number; enCurso: { n: number; vence: number; costo?: number }[]; vencido?: { n: number; vence: number; costo: number } }[] = [
+      { op: 0, listos: 4, enCurso: [{ n: 6, vence: 3 }], vencido: { n: 5, vence: -2, costo: 15000 } },
+      { op: 1, listos: 4, enCurso: [{ n: 4, vence: 1, costo: 45000 }] },
+      { op: 3, listos: 8, enCurso: [{ n: 8, vence: 6 }] },
+      { op: 2, listos: 99, enCurso: [] },
+    ];
+    const COSTOS: Record<string, number> = { "Informe de dominio": 38000, "Informe de inhibición": 21000, "Certificado de deuda de ABL / impuesto inmobiliario": 15000 };
+    let np = 0;
+    const operacion_papeles = ESTADOS_PAPELES.flatMap((e) => {
+      const o = operaciones[e.op];
+      return PAPELES_SUGERIDOS[o.tipo as "venta" | "alquiler"].map((nombre, i) => {
+        const curso = e.enCurso.find((x) => x.n === i);
+        const vencido = e.vencido?.n === i ? e.vencido : null;
+        const estado = curso ? "en_curso" : i < e.listos && !vencido ? "listo" : "pendiente";
+        const plazo = curso?.vence ?? vencido?.vence ?? (estado === "pendiente" && o.tipo === "venta" && nombre === "Escritura firmada" ? 24 : null);
+        return {
+          id: idFijo(35, ++np), empresa_id: EMPRESA_DEMO, operacion_id: o.id, nombre, estado, orden: i, vence: plazo === null ? null : dia(plazo),
+          costo: curso?.costo ?? vencido?.costo ?? COSTOS[nombre] ?? null, moneda: "ARS", nota: nombre === "Escribano designado" ? "Escribanía Pereyra, Lomas" : null,
+          created_at: haceMin(60 * 24 * 3), updated_at: haceMin(60 * 5),
+        };
+      });
+    });
+
     return {
+      clientes,
+      operacion_papeles,
       propiedades,
       busquedas_lead,
       tasaciones,
@@ -380,6 +445,9 @@ const RUBRO: RubroDatosDemo = {
         visita(4, 4, "A101", 2, "18:00", "Pendiente", 1),
         visita(5, 8, "V209", -3, "10:00", "Asistió", 3, "Reservó en el momento."),
         visita(6, 5, "A103", -1, "15:00", "Cancelada", 2, "Se le iba de presupuesto."),
+        // Dos de hoy para quien entra a la demo (Mi día, 28/12/2026).
+        visita(7, 1, "V201", 0, "12:00", "Confirmada", 0, "Es para inversión: llevar números de alquiler."),
+        visita(8, 6, "A102", 0, "17:30", "Pendiente", 0),
       ],
     };
   },

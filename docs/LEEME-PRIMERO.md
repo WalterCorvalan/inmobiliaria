@@ -72,6 +72,8 @@ Resumen; el detalle está en `manual-de-arranque.md`.
 
 ## 6. Estado actual (5/11/2026)
 
+**Actualización 28/12/2026:** diseño propio de Inmobiliaria publicado (tinta verde, marfil, Urbanist) y 6 funciones traídas de Pfaffen: Clientes, Recontactos, Mi día, Comisiones, Papeles de la operación y Reportes (ver `decisiones.md`). Antes de publicarlas hay que correr `migraciones/sql_020_papeles_operacion.sql` en el esquema `inmobiliaria` de appsya.
+
 **Hecho y verificado con tests:** todo lo de arriba hasta el punto 7. `tsc` sin errores, 253 tests pasan, el lint no sube, ninguna consulta apunta a una tabla que no exista.
 
 **Actualización 6/11/2026:** se relevó en solo lectura la app de Meta de Pfaffen (Publicada, sin App Review, negocio verificado) y con eso se completaron `receta-agente-meta.md` y `guia-conexion-canales.md`. Walter decidió **no probar con una empresa nueva por ahora**: se replica lo que anda en Pfaffen y se corrige en el primer alta real.

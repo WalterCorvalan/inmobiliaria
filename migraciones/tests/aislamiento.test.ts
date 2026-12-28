@@ -465,6 +465,23 @@ describe("propiedades: cada empresa ve y toca solo las suyas", () => {
     });
   });
 
+  it("los papeles de cada operación quedan en su empresa", async () => {
+    const oa = await uno(`insert into operaciones (empresa_id, tipo, cliente_nombre, valor) values ('${A}', 'venta', 'Ana', 100000) returning id`);
+    const ob = await uno(`insert into operaciones (empresa_id, tipo, cliente_nombre, valor) values ('${B}', 'alquiler', 'Beto', 600000) returning id`);
+    await db.exec(`insert into operacion_papeles (empresa_id, operacion_id, nombre) values ('${B}', '${ob.id}', 'Contrato firmado')`);
+    await como(U.asesorA1, async () => {
+      expect(await filas(`select id from operacion_papeles`)).toEqual([]);
+      // No puede colgar un papel de una operación de otra empresa.
+      await expect(db.query(`insert into operacion_papeles (operacion_id, nombre) values ('${ob.id}', 'Intruso')`)).rejects.toThrow();
+      const p = await uno(`insert into operacion_papeles (operacion_id, nombre, costo, moneda) values ('${oa.id}', 'Informe de dominio', 45000, 'ARS') returning empresa_id, estado`);
+      expect(p).toEqual({ empresa_id: A, estado: "pendiente" });
+      await expect(db.query(`insert into operacion_papeles (operacion_id, nombre, estado) values ('${oa.id}', 'x', 'perdido')`)).rejects.toThrow();
+    });
+    await como(U.duenoB, async () => {
+      expect((await filas(`select nombre from operacion_papeles`)).map((r) => r.nombre)).toEqual(["Contrato firmado"]);
+    });
+  });
+
   it("los leads aceptan las etapas de venta nuevas y nada más", async () => {
     for (const e of ["visita", "negociacion", "reservado"]) {
       const l = await uno(`insert into leads_manuales (empresa_id, nombre, estado_lead) values ('${A}', 'Etapa ${e}', '${e}') returning estado_lead`);
