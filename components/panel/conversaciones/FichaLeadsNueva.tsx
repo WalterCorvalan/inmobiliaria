@@ -54,6 +54,7 @@ import AvatarLead from "@/components/panel/conversaciones/AvatarLead";
 import BusquedaLead from "@/components/panel/busqueda/BusquedaLead";
 import { etapaDe } from "@/lib/panel/etapasLead";
 import { COLOR_BOTON_CANAL, linkConversacionDelLead, type CanalConversacion } from "@/lib/panel/botonesCanal";
+import BotonWhatsapp from "@/components/inmo/BotonWhatsapp";
 
 // Renglón de "Datos del cliente": nombre a la izquierda y el campo a la derecha, con una línea fina entre renglones.
 function RenglonDato({ icono, titulo, children }: { icono: NombreIconoPanel; titulo: string; children: React.ReactNode }) {
@@ -193,7 +194,7 @@ export default function FichaLeadsNueva({ f, modales }: { f: Fila; modales: Reac
                 <Link href={linkChat} className={`flex items-center gap-1.5 h-8 px-3 rounded-lg text-[12px] font-medium ${COLOR_BOTON_CANAL[origen as CanalConversacion]}`}><IconoCanal className="w-3.5 h-3.5" /> Ir a la conversación</Link>
               )}
               {telefono && <a href={`tel:${telLimpio}`} className={botonContacto}><Phone className="w-3.5 h-3.5 text-sky-600" /> Llamar</a>}
-              {linkWhatsApp && <a href={linkWhatsApp} target="_blank" rel="noreferrer" className={botonContacto}><IconoWhatsapp className="w-3.5 h-3.5 text-[#25D366]" /> WhatsApp</a>}
+              {linkWhatsApp && <BotonWhatsapp href={linkWhatsApp}>WhatsApp</BotonWhatsapp>}
               {email && <a href={`mailto:${email}`} className={botonContacto}><Mail className="w-3.5 h-3.5 text-violet-600" /> Mail</a>}
               <button type="button" onClick={() => f.setShowTareaModal(true)} className={botonContacto}><CalendarDays className="w-3.5 h-3.5 text-amber-600" /> Agendar</button>
             </div>

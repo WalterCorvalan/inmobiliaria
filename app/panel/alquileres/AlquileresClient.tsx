@@ -14,6 +14,7 @@ import {
   fechaTexto, fechasDeAjuste, finContrato, montoVigente, origenAjuste, proximoAjuste, resumenCartera, telefonoWhatsApp, ultimoMonto, urgenciaAjuste,
   type Ajuste, type Calculo, type Contrato, type IndiceAjuste, type MonedaAlquiler, type ProximoAjuste,
 } from "@/lib/alquileres/alquileres";
+import BotonWhatsapp from "@/components/inmo/BotonWhatsapp";
 
 export interface PropiedadAlquiler { id: string; codigo: string | null; titulo: string; barrio: string | null; precio: number | null; moneda: string | null; estado: string | null }
 interface Opcion { id: string; nombre: string }
@@ -311,8 +312,7 @@ function ModalContrato({ c, ajustes, indices, hoy, asesor, inmobiliaria, onClose
                   <PasoLinea key={f} estado="hecho" titulo={`${fechaTexto(f)} · +${pct(Number(a.porcentaje))}`}
                     detalle={`${plata(Number(a.monto_anterior), c.moneda)} → ${plata(Number(a.monto_nuevo), c.moneda)} · ${origenAjuste(a.indice, a.detalle).replace(/^la inflación \(IPC del INDEC\) de /, "IPC ")}${a.detalle?.manual ? " · a mano" : ""}`}
                     extra={a.avisado_at ? <Pill color="verde">Avisado</Pill> : tel ? (
-                      <a className="im-chip" href={`https://wa.me/${tel}?text=${encodeURIComponent(avisoInquilino({ nombre: c.inquilino_nombre, propiedad: c.propiedad_descripcion, fecha: a.fecha, montoAnterior: Number(a.monto_anterior), montoNuevo: Number(a.monto_nuevo), porcentaje: Number(a.porcentaje), indice: a.indice, detalle: a.detalle, moneda: c.moneda, diaPago: c.dia_pago, inmobiliaria }))}`}
-                        target="_blank" rel="noopener noreferrer" onClick={() => onAvisado(a)}>Avisar</a>
+                      <BotonWhatsapp href={`https://wa.me/${tel}?text=${encodeURIComponent(avisoInquilino({ nombre: c.inquilino_nombre, propiedad: c.propiedad_descripcion, fecha: a.fecha, montoAnterior: Number(a.monto_anterior), montoNuevo: Number(a.monto_nuevo), porcentaje: Number(a.porcentaje), indice: a.indice, detalle: a.detalle, moneda: c.moneda, diaPago: c.dia_pago, inmobiliaria }))}`} tamano="sm" onClick={() => onAvisado(a)}>Avisar</BotonWhatsapp>
                     ) : <Pill color="ambar">Sin avisar</Pill>} />
                 );
               }
@@ -369,7 +369,7 @@ function Dato({ t, v, d, tel }: { t: string; v: string; d?: string | null; tel?:
   return (
     <div className="flex items-start justify-between gap-2 rounded-lg border border-slate-100 dark:border-white/[0.06] px-3 py-2.5">
       <div className="min-w-0"><p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">{t}</p><p className="truncate font-semibold text-slate-900 dark:text-white">{v}</p>{d && <p className="truncate text-[11.5px] text-slate-500 dark:text-slate-400">{d}</p>}</div>
-      {tel && <a href={`https://wa.me/${tel}`} target="_blank" rel="noopener noreferrer" aria-label={`WhatsApp de ${v}`} className="grid w-8 h-8 shrink-0 place-items-center rounded-lg hover:bg-slate-50 dark:hover:bg-white/[0.06]"><IconoPanel src="/icons/panel/whatsapp.png" alt="" className="w-5 h-5" /></a>}
+      {tel && <BotonWhatsapp href={`https://wa.me/${tel}`} tamano="icono" ariaLabel={`WhatsApp de ${v}`} />}
     </div>
   );
 }
@@ -466,14 +466,10 @@ function ModalAplicar({ ap, miId, inmobiliaria, onClose, onGuardado, onAvisado }
               <pre className="max-h-[150px] overflow-auto whitespace-pre-wrap rounded-lg bg-slate-50 dark:bg-white/[0.04] px-3 py-2.5 font-sans text-[12.5px] leading-relaxed text-slate-700 dark:text-slate-200">{textoInq}</pre>
               <div className="flex flex-wrap gap-2">
                 {telInq ? (
-                  <a className="im-btn primary" href={`https://wa.me/${telInq}?text=${encodeURIComponent(textoInq)}`} target="_blank" rel="noopener noreferrer" onClick={() => { onAvisado(hecho); setAvisados((x) => ({ ...x, inq: true })); }}>
-                    <IconoPanel src="/icons/panel/whatsapp.png" alt="" className="w-4 h-4" />{avisados.inq ? "Avisado ✓" : `Avisar a ${c.inquilino_nombre.split(" ")[0]}`}
-                  </a>
+                  <BotonWhatsapp href={`https://wa.me/${telInq}?text=${encodeURIComponent(textoInq)}`} onClick={() => { onAvisado(hecho); setAvisados((x) => ({ ...x, inq: true })); }}>{avisados.inq ? "Avisado ✓" : `Avisar a ${c.inquilino_nombre.split(" ")[0]}`}</BotonWhatsapp>
                 ) : <span className="text-[12px] text-slate-500">El inquilino no tiene WhatsApp cargado.</span>}
                 {telDue && (
-                  <a className="im-btn" href={`https://wa.me/${telDue}?text=${encodeURIComponent(avisoPropietario({ ...datos, nombre: c.propietario_nombre }))}`} target="_blank" rel="noopener noreferrer" onClick={() => setAvisados((x) => ({ ...x, due: true }))}>
-                    <IconoPanel src="/icons/panel/whatsapp.png" alt="" className="w-4 h-4" />{avisados.due ? "Dueño avisado ✓" : "Avisar al dueño"}
-                  </a>
+                  <BotonWhatsapp href={`https://wa.me/${telDue}?text=${encodeURIComponent(avisoPropietario({ ...datos, nombre: c.propietario_nombre }))}`} onClick={() => setAvisados((x) => ({ ...x, due: true }))}>{avisados.due ? "Dueño avisado ✓" : "Avisar al dueño"}</BotonWhatsapp>
                 )}
               </div>
             </div>

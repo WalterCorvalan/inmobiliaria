@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { AlertTriangle, CalendarCheck, CalendarClock, CalendarX, Home, ChevronLeft, ChevronRight, MapPin, MessageCircle, Plus, UserCheck, UserRound } from "lucide-react";
+import { AlertTriangle, CalendarCheck, CalendarClock, CalendarX, Home, ChevronLeft, ChevronRight, MapPin, Plus, UserCheck, UserRound } from "lucide-react";
 import SelectorWeb from "@/components/ui/SelectorWeb";
 import KpiFila from "@/components/inmo/KpiFila";
 import { supabase2 } from "@/lib/supabase/client";
@@ -12,6 +12,7 @@ import {
   resumenVisitas, sumarDias, visitasEnConflicto, type EstadoVisita, type Visita,
 } from "@/lib/visitas/visitas";
 import VisitaModal, { type PropiedadOpcion } from "./VisitaModal";
+import BotonWhatsapp from "@/components/inmo/BotonWhatsapp";
 
 interface Opcion { id: string; nombre: string }
 
@@ -153,7 +154,7 @@ export default function VisitasClient({ iniciales, lunesISO, asesores, sucursale
                           {conflictos.has(v.id) && <p className="mt-1 flex items-center gap-1 text-[12px] font-medium text-rose-600"><AlertTriangle size={12} /> Otra cita en la misma sucursal y horario: reagendá una.</p>}
                         </div>
                         <div className="col-start-2 md:col-start-auto flex items-center gap-1.5 flex-wrap md:flex-nowrap">
-                          {wa && v.estado === "Pendiente" && <a className="flex items-center gap-1.5 h-8 px-2.5 rounded-lg border border-[#E4E6EB] dark:border-white/10 text-[12px] font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50" href={wa} target="_blank" rel="noreferrer" title="Confirmar por WhatsApp"><MessageCircle size={14} className="text-[#25D366]" />Confirmar</a>}
+                          {wa && v.estado === "Pendiente" && <BotonWhatsapp href={wa} tamano="sm" title="Confirmar por WhatsApp">Confirmar</BotonWhatsapp>}
                           <div className="w-[128px]"><SelectorWeb ariaLabel={`Estado de la visita de ${v.nombre_cliente}`} valor={v.estado} onCambio={(e) => cambiarEstado(v, e as EstadoVisita)} claseFlecha="w-3 h-3"
                             claseBoton="h-8 px-2.5 rounded-lg border border-[#E4E6EB] dark:border-white/10 bg-white dark:bg-white/[0.03] text-[12px] font-medium text-slate-700 dark:text-slate-200 outline-none"
                             opciones={ESTADOS_VISITA.map((e) => ({ valor: e, etiqueta: e, icono: <span className={`w-1.5 h-1.5 rounded-full ${ESTADO_PUNTO[e]}`} /> }))} /></div>

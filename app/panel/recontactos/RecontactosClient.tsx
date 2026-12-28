@@ -7,6 +7,7 @@ import type { LeadServidor } from "@/lib/panel/leadsServidor";
 import { nombreCompleto } from "@/lib/clientes/clientes";
 import { CAJA, Pill, Vacio } from "@/components/inmo/PlataUI";
 import { AvisoDeshacer, CANAL_TEXTO, Chip, Iniciales } from "@/components/inmo/Comun";
+import BotonWhatsapp from "@/components/inmo/BotonWhatsapp";
 
 export interface ClienteParaLlamar { id: string; nombre: string; apellido: string | null; telefono: string | null; tipo: string | null; vendedor_id: string | null; proximo_contacto: string; proxima_accion: string | null }
 
@@ -62,7 +63,7 @@ export default function RecontactosClient({ leads, recontactos: iniciales, clien
                     <Link href={`/panel/clientes?c=${c.id}`} className="block truncate text-[14px] font-semibold text-slate-900 hover:underline dark:text-white">{nombre}</Link>
                     <p className="truncate text-[12.5px] text-slate-500 dark:text-slate-400">{c.proxima_accion || "Volver a contactar"}{c.proximo_contacto < new Date().toISOString().slice(0, 10) ? " · atrasado" : ""}{veTodo ? ` · ${nombreDe(c.vendedor_id)}` : ""}</p>
                   </div>
-                  {wa && <a href={wa} target="_blank" rel="noreferrer" className="im-btn shrink-0 active:scale-95">WhatsApp</a>}
+                  {wa && <BotonWhatsapp href={wa}>WhatsApp</BotonWhatsapp>}
                 </li>
               );
             })}
@@ -104,8 +105,7 @@ export default function RecontactosClient({ leads, recontactos: iniciales, clien
                   </div>
                   <div className="flex shrink-0 flex-wrap gap-2 pl-12 sm:pl-0">
                     {wa ? (
-                      <a href={wa} target="_blank" rel="noreferrer" onClick={() => anotar(l, "Se le escribió por WhatsApp desde Recontactos.", `Listo. ${l.nombre.split(" ")[0]} vuelve a la lista en ${DIAS_DESCANSO} días si no responde.`)}
-                        className="im-btn primary active:scale-95">Escribir</a>
+                      <BotonWhatsapp href={wa} onClick={() => anotar(l, "Se le escribió por WhatsApp desde Recontactos.", `Listo. ${l.nombre.split(" ")[0]} vuelve a la lista en ${DIAS_DESCANSO} días si no responde.`)}>Escribir</BotonWhatsapp>
                     ) : (
                       <Link href={`/panel/leads?lead=${l.id}&origen=${l.canal}`} className="im-btn primary active:scale-95">Abrir charla</Link>
                     )}

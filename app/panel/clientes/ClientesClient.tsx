@@ -7,6 +7,7 @@ import { linkWhatsapp } from "@/lib/panel/dormidos";
 import { coincideBusqueda, diasSinContacto, historialCliente, nombreCompleto, rolDeCliente, ROLES_CLIENTE, soloDigitos, type ClienteFicha, type FuentesHistorial, type RolCliente, type TipoEvento } from "@/lib/clientes/clientes";
 import { CAJA, Vacio } from "@/components/inmo/PlataUI";
 import { AvisoDeshacer, Chip, Iniciales } from "@/components/inmo/Comun";
+import BotonWhatsapp from "@/components/inmo/BotonWhatsapp";
 
 const ROLES_FILTRO: { id: RolCliente | "todos"; texto: string }[] = [
   { id: "todos", texto: "Todos" }, { id: "Interesado", texto: "Interesados" }, { id: "Comprador", texto: "Compradores" }, { id: "Inquilino", texto: "Inquilinos" },
@@ -166,7 +167,7 @@ function Ficha({ c, fuentes, asesor, hoy, onCerrar, onEditar, onContactado }: { 
           </div>
         </div>
         <div className="mt-4 flex flex-wrap gap-2">
-          {wa && <a href={wa} target="_blank" rel="noreferrer" className="im-btn primary active:scale-95">WhatsApp</a>}
+          {wa && <BotonWhatsapp href={wa}>WhatsApp</BotonWhatsapp>}
           {soloDigitos(c.telefono).length >= 8 && <a href={`tel:+${soloDigitos(c.telefono)}`} className="im-btn active:scale-95">Llamar</a>}
           <button type="button" onClick={onEditar} className="im-btn active:scale-95">Editar</button>
         </div>

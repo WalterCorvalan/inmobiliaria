@@ -5,7 +5,6 @@ import { X } from "lucide-react";
 import { supabase2 } from "@/lib/supabase/client";
 import FotoPropiedad from "@/components/inmo/FotoPropiedad";
 import Segmento from "@/components/inmo/Segmento";
-import IconoPanel from "@/components/panel/IconoPanel";
 import CopiarTexto from "@/components/panel/CopiarTexto";
 import { Cifra, FONDOS, Pestanas, Pill, Tarjeta, Vacio } from "@/components/inmo/PlataUI";
 import { sumarDiasISO } from "@/lib/panel/inicio";
@@ -14,6 +13,7 @@ import {
   ESTADO_PRESUPUESTO_LABEL, GASTOS_HABITUALES, calcularPresupuesto, mensajePresupuesto, plata,
   type EstadoPresupuesto, type MonedaPres, type OperacionPres,
 } from "@/lib/presupuestos/presupuesto";
+import BotonWhatsapp from "@/components/inmo/BotonWhatsapp";
 
 export interface Presupuesto {
   id: string; cliente_nombre: string; cliente_telefono: string | null; propiedad_id: string | null; propiedad_descripcion: string | null;
@@ -103,10 +103,7 @@ export default function PresupuestosClient({ iniciales, propiedades, asesores, m
                   <div className="w-[110px] shrink-0"><Pill color={COLOR[x.estado]}>{ESTADO_PRESUPUESTO_LABEL[x.estado]}</Pill></div>
                   <div className="flex flex-wrap gap-1.5 md:ml-auto">
                     {tel && (
-                      <a href={`https://wa.me/${tel}?text=${encodeURIComponent(mensajePresupuesto({ ...x, propiedad_descripcion: a?.titulo ?? x.propiedad_descripcion, empresa }))}`} target="_blank" rel="noopener noreferrer"
-                        onClick={() => x.estado === "borrador" && cambiarEstado(x, "enviado")} className="im-btn" style={{ height: 30, fontSize: 12.5 }}>
-                        <IconoPanel src="/icons/panel/whatsapp.png" alt="" className="w-3.5 h-3.5" />Mandar
-                      </a>
+                      <BotonWhatsapp href={`https://wa.me/${tel}?text=${encodeURIComponent(mensajePresupuesto({ ...x, propiedad_descripcion: a?.titulo ?? x.propiedad_descripcion, empresa }))}`} tamano="sm" onClick={() => x.estado === "borrador" && cambiarEstado(x, "enviado")}>Mandar</BotonWhatsapp>
                     )}
                     {(x.estado === "borrador" || x.estado === "enviado") && <button type="button" className="im-btn" style={{ height: 30, fontSize: 12.5 }} onClick={() => cambiarEstado(x, "aceptado")}>Aceptó</button>}
                     {(x.estado === "borrador" || x.estado === "enviado") && <button type="button" className="im-btn" style={{ height: 30, fontSize: 12.5 }} onClick={() => cambiarEstado(x, "rechazado")}>No avanzó</button>}

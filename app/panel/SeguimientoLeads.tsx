@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import IconoPanel from "@/components/panel/IconoPanel";
+import BotonWhatsapp from "@/components/inmo/BotonWhatsapp";
 
 // Seguimiento de leads de la pantalla de Inicio (rediseño 26/11/2026, con las capturas de referencia de Walter): pestañas
 // Todos / Calientes / Tibios / Nuevos y, en cada lead, los botones para seguirlo sin entrar a la ficha.
@@ -79,9 +80,7 @@ export default function SeguimientoLeads({ leads, rutaAgendar }: { leads: LeadSe
                 </div>
                 <div className="mt-2 ml-12 flex gap-1">
                   {l.telefono && (
-                    <a href={`https://wa.me/${l.telefono.replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 h-7 px-2 rounded-md border border-[#E2E5EA] dark:border-white/10 text-[12px] font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-white/5">
-                      <IconoPanel src="/icons/panel/whatsapp.png" alt="" className="w-3.5 h-3.5" /> WhatsApp
-                    </a>
+                    <BotonWhatsapp href={`https://wa.me/${l.telefono.replace(/\D/g, "")}`} tamano="sm">WhatsApp</BotonWhatsapp>
                   )}
                   <Link href={ficha} className="inline-flex items-center gap-1 h-7 px-2 rounded-md border border-[#E2E5EA] dark:border-white/10 text-[12px] font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-white/5">
                     <IconoPanel src="/icons/panel/mensajes.png" alt="" className="w-3.5 h-3.5" /> Responder

@@ -15,6 +15,7 @@ import {
   type Conservacion, type EstadoTasacion,
 } from "@/lib/tasaciones/tasacion";
 import { CANAL_LABEL } from "@/lib/desdeChats/desdeChats";
+import BotonWhatsapp from "@/components/inmo/BotonWhatsapp";
 
 export interface Tasacion {
   id: string; propietario_nombre: string; propietario_telefono: string | null; operacion: "venta" | "alquiler"; tipo: TipoPropiedad;
@@ -271,7 +272,7 @@ function TasacionModal({ inicial, prellenar, cartera, asesores, miId, hoy, empre
                 <span className="im-label">Mensaje para el dueño</span>
                 <div className="flex gap-1.5">
                   <CopiarTexto texto={mensaje} />
-                  {tel && <a href={`https://wa.me/${tel}?text=${encodeURIComponent(mensaje)}`} target="_blank" rel="noopener noreferrer" className="im-btn" style={{ height: 30, fontSize: 12.5 }}><IconoPanel src="/icons/panel/whatsapp.png" alt="" className="w-3.5 h-3.5" />Mandar</a>}
+                  {tel && <BotonWhatsapp href={`https://wa.me/${tel}?text=${encodeURIComponent(mensaje)}`} tamano="sm">Mandar</BotonWhatsapp>}
                 </div>
               </div>
               <pre className="max-h-40 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-slate-50 p-3 font-sans text-[12.5px] leading-relaxed text-slate-700 dark:bg-white/[0.04] dark:text-slate-200">{mensaje}</pre>

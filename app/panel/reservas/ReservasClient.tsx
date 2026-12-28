@@ -6,11 +6,11 @@ import { X } from "lucide-react";
 import { supabase2 } from "@/lib/supabase/client";
 import FotoPropiedad from "@/components/inmo/FotoPropiedad";
 import Segmento from "@/components/inmo/Segmento";
-import IconoPanel from "@/components/panel/IconoPanel";
 import { Cifra, FONDOS, Pestanas, Pill, Tarjeta, Vacio } from "@/components/inmo/PlataUI";
 import { diasParaVencer, estadoVisible, montoTexto, totalVigente, type EstadoSena, type EstadoSenaVisible, type MonedaFin } from "@/lib/finanzas/finanzas";
 import { sumarDiasISO } from "@/lib/panel/inicio";
 import type { Propiedad } from "@/lib/propiedades/propiedades";
+import BotonWhatsapp from "@/components/inmo/BotonWhatsapp";
 
 export interface Reserva {
   id: string; propiedad_id: string | null; cliente_nombre: string; cliente_telefono: string | null; monto: number; moneda: MonedaFin;
@@ -105,9 +105,7 @@ export default function ReservasClient({ iniciales, propiedades, asesores, miId,
                   <div className="flex flex-wrap gap-1.5 md:ml-auto">
                     {abierta && <Link href={`/panel/operaciones?reserva=${s.id}`} className="im-btn primary" style={{ height: 30, fontSize: 12.5 }}>Cerrar operación</Link>}
                     {s.cliente_telefono && (
-                      <a href={`https://wa.me/${s.cliente_telefono.replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer" className="im-btn" style={{ height: 30, fontSize: 12.5 }}>
-                        <IconoPanel src="/icons/panel/whatsapp.png" alt="" className="w-3.5 h-3.5" />WhatsApp
-                      </a>
+                      <BotonWhatsapp href={`https://wa.me/${s.cliente_telefono.replace(/\D/g, "")}`} tamano="sm">WhatsApp</BotonWhatsapp>
                     )}
                     {abierta && <button type="button" className="im-btn" style={{ height: 30, fontSize: 12.5 }} onClick={() => cambiarEstado(s, "devuelta")}>Devolver</button>}
                     {abierta && <button type="button" className="im-btn" style={{ height: 30, fontSize: 12.5 }} onClick={() => cambiarEstado(s, "perdida")} title="El cliente no volvió y la reserva queda para la inmobiliaria">Se perdió</button>}

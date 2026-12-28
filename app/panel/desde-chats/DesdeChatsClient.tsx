@@ -6,6 +6,7 @@ import IconoPanel from "@/components/panel/IconoPanel";
 import { Cifra, FONDOS, Pill, Tarjeta, Vacio } from "@/components/inmo/PlataUI";
 import { CANAL_LABEL, resumenDesdeChats, type ItemDesdeChat, type TipoDesdeChat } from "@/lib/desdeChats/desdeChats";
 import { haceCuanto } from "@/lib/panel/inicio";
+import BotonWhatsapp from "@/components/inmo/BotonWhatsapp";
 
 const PLURAL: Record<TipoDesdeChat, string> = { visita: "Visitas", tasacion: "Tasaciones", busqueda: "Búsquedas", presupuesto: "Presupuestos" };
 const ICONO: Record<TipoDesdeChat, string> = { visita: "/icons/panel/calendario.png", tasacion: "/icons/panel/peritajes.png", busqueda: "/icons/panel/oportunidades.png", presupuesto: "/icons/panel/cotizaciones.png" };
@@ -75,7 +76,7 @@ export default function DesdeChatsClient({ items }: { items: ItemDesdeChat[] }) 
                   <span className="w-[110px] shrink-0"><Pill color={COLOR_ESTADO(i.estado)}>{ESTADO_TXT[i.estado] ?? i.estado}</Pill></span>
                   <div className="flex flex-wrap gap-1.5 md:ml-auto">
                     {i.hrefCharla && <Link href={i.hrefCharla} className="im-btn" style={{ height: 30, fontSize: 12.5 }}>Ver la charla</Link>}
-                    {tel && <a href={`https://wa.me/${tel}`} target="_blank" rel="noopener noreferrer" className="im-btn" style={{ height: 30, fontSize: 12.5 }}><IconoPanel src="/icons/panel/whatsapp.png" alt="" className="w-3.5 h-3.5" />WhatsApp</a>}
+                    {tel && <BotonWhatsapp href={`https://wa.me/${tel}`} tamano="sm">WhatsApp</BotonWhatsapp>}
                     <Link href={i.href} className="im-btn primary" style={{ height: 30, fontSize: 12.5 }}>Seguir</Link>
                   </div>
                 </li>

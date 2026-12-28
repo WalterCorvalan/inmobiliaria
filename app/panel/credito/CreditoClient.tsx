@@ -13,6 +13,7 @@ import { SITUACIONES, cuitTexto, cuitValido, limpiarCuit, resumirInforme, type I
 import { BANCOS_EJEMPLO, PLAZOS, SUPUESTOS_EJEMPLO } from "@/lib/credito/bancos";
 import { VEREDICTOS, gastosUsd, precalificar, precioMaximoUsd, type DatosComprador, type Empleo, type Motivo, type Precalificacion, type Supuestos, type Veredicto } from "@/lib/credito/hipotecario";
 import { CUITS_DEMO } from "@/lib/credito/demo";
+import BotonWhatsapp from "@/components/inmo/BotonWhatsapp";
 
 export interface ConsultaCredito {
   id: string; cliente_nombre: string; cliente_telefono: string | null; cuit: string; lead_origen: string | null; lead_id: string | null;
@@ -374,9 +375,7 @@ function ResultadoVista({ r, propiedades, prop, onGuardar, onNueva }: { r: Resul
         <div className="flex flex-wrap gap-2 border-t border-slate-100 dark:border-white/[0.06] px-4 py-3 md:px-5">
           <button type="button" className="im-btn primary" onClick={onGuardar} disabled={!!r.guardadaId}>{r.guardadaId ? "Guardada ✓" : "Guardar consulta"}</button>
           {telLimpio && mejor && (
-            <a className="im-btn" href={`https://wa.me/${telLimpio}?text=${encodeURIComponent(textoWa)}`} target="_blank" rel="noopener noreferrer">
-              <IconoPanel src="/icons/panel/whatsapp.png" alt="" className="w-4 h-4" />Mandar por WhatsApp
-            </a>
+            <BotonWhatsapp href={`https://wa.me/${telLimpio}?text=${encodeURIComponent(textoWa)}`}>Mandar por WhatsApp</BotonWhatsapp>
           )}
           <Link className="im-btn" href={`/panel/visitas?nuevo=1`}><IconoPanel src="/icons/panel/calendario.png" alt="" className="w-4 h-4" />Agendar visita</Link>
           <button type="button" className="im-btn md:ml-auto" onClick={onNueva}>Nueva consulta</button>

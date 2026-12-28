@@ -104,3 +104,6 @@ píldora suave (fondo claro, letra oscura del mismo color), nunca en color lleno
 
 ### Pantallas nuevas (28/12/2026)
 Clientes, Recontactos, Mi día, Comisiones, Papeles y Reportes siguen el Inicio: tarjeta `CAJA` de `components/inmo/PlataUI.tsx` (blanca, borde arena, 20 px de radio), título en Urbanist (`inmo-display`), números con `inmo-cifra`, filtros con `Chip` (píldora tinta verde cuando está elegida) y avisos con `AvisoDeshacer` (`components/inmo/Comun.tsx`). Sin cuadraditos de color ni íconos en los títulos. `PlataUI` se pasó a este estilo, así que Reservas, Operaciones, Finanzas y el resto también lo toman, y los títulos `im-head` usan Urbanist.
+
+### Botones de WhatsApp (regla de Walter, 28/12/2026)
+Todo botón o link que abre WhatsApp lleva el logo y el verde de WhatsApp (`#25D366`, letra blanca): `<BotonWhatsapp href tamano="md|sm|icono">`. Nunca el color de la empresa (naranja, verde de la marca) ni un botón gris con el logo. La prueba `components/inmo/botonWhatsapp.test.ts` falla si aparece un link a WhatsApp sin el verde y el logo.

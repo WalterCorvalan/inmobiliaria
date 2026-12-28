@@ -13,6 +13,7 @@ import SelectorWeb from "@/components/ui/SelectorWeb";
 import ResumenResaltado from "./ResumenResaltado";
 import { telefonoEnTexto } from "@/lib/panel/resaltarResumen";
 import { COLUMNAS_TABLERO, etapaDe, textoCambioEtapa } from "@/lib/panel/etapasLead";
+import BotonWhatsapp from "@/components/inmo/BotonWhatsapp";
 
 // Etapas de venta del rubro (7/12/2026): la lista vive en lib/panel/etapasLead.ts.
 const ESTADOS_LEAD = COLUMNAS_TABLERO.map((e) => ({ value: e.valor, label: e.etiqueta }));
@@ -540,7 +541,7 @@ export default function LeadDetailModal({
                   )}
                 </span>
               )}
-              {linkWhatsApp && <a href={linkWhatsApp} target="_blank" rel="noreferrer" className="text-emerald-600 dark:text-emerald-300 font-bold text-xs hover:underline flex items-center gap-1"><IconoWhatsapp className="w-3.5 h-3.5" /> WhatsApp</a>}
+              {linkWhatsApp && <BotonWhatsapp href={linkWhatsApp} tamano="sm">WhatsApp</BotonWhatsapp>}
             </div>
             <div className="flex items-center gap-1.5 mt-3 flex-wrap">
               <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mr-1">Grado de interés:</span>
