@@ -1,5 +1,28 @@
 # Sistema de diseño
 
+> **Diseño propio de Inmobiliaria (26/12/2026, manda sobre lo de abajo).** Walter pidió dejar atrás el aspecto parecido a
+> Automotora (que es frío: grises azulados, violeta, Plus Jakarta, dibujos 3D) y darle una cara de CRM inmobiliario.
+> Vive en `app/inmo-identidad.css` (cargado último en `globals.css`) y en `components/panel/IconoPanel.tsx`.
+> - **Colores:** papel marfil `#F5F1EA` de fondo, tarjetas blancas con borde arena `#E8E1D5`, grises cálidos (la escala
+>   `slate-*` se redefine en modo claro, no hace falta tocar módulos). Barra lateral "tinta verde" `#15231F`. Bronce
+>   `#A87B2F` / `#E2C48C` para detalles (Pro, fecha, barras). Acento = color de la empresa (`--marca`); sin color: verde `#1F6B57`.
+> - **Letras:** Figtree para el texto; Urbanist (moderna, sin serifa) para títulos, saludo y cifras grandes (clases
+>   `inmo-display` e `inmo-cifra`). Walter descartó la serifa (Fraunces) el 27/12/2026.
+> - **Íconos:** Phosphor a dos tonos (MIT), uno por sección con su color fijo. Se siguen pidiendo con
+>   `src="/icons/panel/<nombre>.png"` o `nombre`: IconoPanel los traduce. En el menú van dentro de una ficha de color.
+> - **Armado:** menú lateral flotante con esquinas de 22 px, activo en píldora marfil; título de la pantalla en Urbanist;
+>   celular con barra de abajo flotante (Inicio, Leads, "+", Cartera, Agenda) y el "+" abre Nuevo lead / Cargar propiedad /
+>   Agendar visita. El resto de las secciones, en el menú de arriba a la izquierda.
+> - **Inicio:** portada tinta verde con el saludo y los 4 números en tarjetas de vidrio, embudo como recorrido de 5 pasos
+>   ("Del mensaje a la firma"), agenda con fotos, seguimiento, propiedades destacadas con el precio sobre la foto.
+> - **Propiedades:** arranca en tarjetas grandes con foto (la tabla queda a un toque).
+> - Modo oscuro por defecto: tinta verde muy oscura (`#111916`), no negro puro.
+> - Todo lo que se toca se hunde un poco (`active:scale-*`).
+> - **Más minimalista (27/12/2026, Walter):** menú con íconos de un solo tono claro (sin fichas de color, "Pro" en texto
+>   chico), portada lisa sin brillos, números del día sin gráficos ni íconos, embudo en una fila con línea fina, títulos de
+>   tarjeta sin ícono y "Ver…" como texto. Menos adornos: ante la duda, sacar.
+
+
 Rediseño del 25/11/2026 (pedido de Walter): el panel toma el aspecto del panel completo de Pfaffen. Limpio, claro y con
 un solo color de acento. Reemplaza al estilo "planilla de taller" (arena, ladrillo, oliva, letras condensadas).
 
