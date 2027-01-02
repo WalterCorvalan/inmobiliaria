@@ -4,13 +4,15 @@ import type { NextConfig } from "next";
 // Se permiten los orígenes que usa la app: Supabase (datos y tiempo real) y el almacenamiento de fotos y audios.
 const CSP = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline'",
+  // connect.facebook.net y facebook.com: la ventana de Meta para conectar WhatsApp y Messenger con un botón.
+  "script-src 'self' 'unsafe-inline' https://connect.facebook.net",
+  "frame-src https://*.facebook.com",
   "style-src 'self' 'unsafe-inline'",
   // Fotos: también cualquier dirección https, porque en Propiedades se puede pegar la dirección de una foto que ya está publicada.
   "img-src 'self' data: blob: https:",
   "media-src 'self' https://*.r2.dev https://*.r2.cloudflarestorage.com",
   "font-src 'self' data:",
-  "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.r2.cloudflarestorage.com",
+  "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.r2.cloudflarestorage.com https://*.facebook.com",
   "worker-src 'self' blob:",
   "object-src 'none'",
   "base-uri 'self'",

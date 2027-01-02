@@ -150,6 +150,24 @@ export async function empresaPorTokenDeWebhook(canal: CanalConfig, token: string
   return fila?.estado === "activa" ? { id: empresaId, zona: fila.zona_horaria || ZONA_POR_DEFECTO } : null;
 }
 
+const COLUMNA_CUENTA: Record<CanalConfig, string> = { whatsapp: "phone_number_id", instagram: "ig_user_id", messenger: "page_id" };
+
+/**
+ * Empresa dueña de una cuenta de Meta (número, Instagram o página), para los avisos que llegan por la app de la
+ * plataforma (una sola dirección para todas las empresas). Devuelve también su token de webhook, que es lo que
+ * identifica a la empresa en su dirección propia. Null si ninguna empresa activa conectó esa cuenta.
+ */
+export async function empresaPorCuentaDeMeta(canal: CanalConfig, cuenta: string): Promise<{ id: string; zona: string; token: string } | null> {
+  if (!/^\d{5,30}$/.test(cuenta)) return null;
+  const { tabla, columnaToken } = CONFIG_POR_CANAL[canal];
+  const { data } = await clienteServicio().from(tabla).select(`empresa_id, ${columnaToken}`).eq(COLUMNA_CUENTA[canal], cuenta).limit(1).maybeSingle();
+  const fila = data as Record<string, string | null> | null;
+  const token = fila?.[columnaToken];
+  if (!fila?.empresa_id || !token) return null;
+  const empresa = await empresaPorTokenDeWebhook(canal, token);
+  return empresa ? { ...empresa, token } : null;
+}
+
 /** Empresa a partir de su identificador público (slug), para el chat de la web, que no tiene sesión. Null si no existe o está suspendida. */
 export async function empresaPorSlug(slug: string): Promise<string | null> {
   if (!slug || slug.length > 80) return null;

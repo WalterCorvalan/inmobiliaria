@@ -9,6 +9,7 @@ import { empresaActual } from "@/lib/empresa/db";
 import { conEmpresaDeSesion } from "@/lib/empresa/sesion";
 import { parcheDeCredenciales, separarSecretos } from "@/lib/empresa/credenciales";
 import { DB } from "@/lib/supabase/esquema";
+import { datosPublicosDeLaPlataforma, plataforma } from "@/lib/meta/plataforma";
 
 async function clienteAutenticado() {
   const cookieStore = await cookies();
@@ -38,7 +39,9 @@ async function GET_() {
   }
 
   const { config, secretos } = separarSecretos(data || {});
-  return NextResponse.json({ config, tokenCargado: resumenToken(data), secretos });
+  // Sin app propia cargada, el botón "Conectar con Instagram" usa la app de la plataforma.
+  if (!config.app_id && plataforma().igAppId) config.app_id = plataforma().igAppId;
+  return NextResponse.json({ config, tokenCargado: resumenToken(data), secretos, plataforma: datosPublicosDeLaPlataforma() });
 }
 
 async function POST_(request: Request) {

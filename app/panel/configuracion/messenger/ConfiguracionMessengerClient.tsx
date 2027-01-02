@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Copy, Check, Loader2, ExternalLink, CheckCircle2 } from "lucide-react";
 import ConfirmDialog from "@/components/panel/ConfirmDialog";
 import TokenCargado from "../TokenCargado";
+import ConectarConMeta from "@/components/panel/ConectarConMeta";
 
 // Versión simplificada de ConfiguracionInstagramClient.tsx: Messenger no
 // tiene el problema de namespace de token de Instagram (Send API usa el
@@ -142,6 +143,8 @@ export default function ConfiguracionMessengerClient() {
       </div>
 
       <div className="max-w-2xl space-y-5">
+
+      <ConectarConMeta canal="messenger" conectado={!!config?.listo} onListo={cargar} />
 
       <div className={`px-3 py-2 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 ${config?.listo ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300" : "bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-300"}`}>
         {config?.listo ? "✅ Configurado" : "⏳ Falta completar"}

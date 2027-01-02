@@ -1,14 +1,17 @@
 import { supabaseEmpresa as supabase, paraCadaEmpresa } from "@/lib/empresa/db";
-import { decrypt } from "@/lib/crypto";
+import { decrypt, encrypt } from "@/lib/crypto";
 import { crearAlerta } from "@/lib/panel/alertas";
 import { registrarError } from "@/lib/panel/logger";
+import { tocaRenovarInstagram } from "@/lib/meta/altaMeta";
+import { renovarTokenInstagram } from "@/lib/meta/plataforma";
 import {
   debeAvisar, estadoTokenDeRespuesta, evaluarTokenCanal, evaluarWebhooks, evaluarWhatsapp, HORAS_FIRMA,
   type EstadoToken, type Hallazgo,
 } from "@/lib/panel/saludIntegraciones";
 
 // Corre cada 30 minutos vía pg_cron (ver migraciones/sql_cron_salud_integraciones.sql). Revisa WhatsApp, Instagram y
-// Messenger y avisa a los admin con una alerta en el panel si algo se rompió. Solo lee: no cambia nada en Meta.
+// Messenger y avisa a los admin con una alerta en el panel si algo se rompió. No cambia nada en Meta; lo único que
+// escribe es el permiso de Instagram renovado (dura 60 días), así el cliente nunca tiene que "Reconectar".
 // Un problema no se vuelve a avisar hasta pasadas HORAS_ENTRE_AVISOS, para no llenar la campanita.
 const HORAS_ENTRE_AVISOS = 12;
 
@@ -74,8 +77,17 @@ async function hechosMessenger(): Promise<Hallazgo[]> {
 
 async function hechosInstagram(): Promise<Hallazgo[]> {
   const { data: c } = await supabase.from("instagram_configuracion").select("*").maybeSingle();
-  const token = descifrar(c);
+  let token = descifrar(c);
   if (!token || !c?.ig_user_id) return [];
+  if (tocaRenovarInstagram(c.updated_at as string | null)) {
+    try {
+      token = await renovarTokenInstagram(token);
+      const { cipher, iv, tag } = encrypt(token);
+      await supabase.from("instagram_configuracion").update({ token_cifrado: cipher, token_iv: iv, token_tag: tag, updated_at: new Date().toISOString() });
+    } catch (err) {
+      registrarError("cron/salud-integraciones:renovar-instagram", err);
+    }
+  }
   // Hay tokens que solo valen en graph.instagram.com y otros solo en graph.facebook.com: es "vencido" solo si fallan los dos.
   const enInstagram = await consultar(`${GRAPH_INSTAGRAM}/${c.ig_user_id}?fields=id`, token);
   if (enInstagram.ok) return [];

@@ -6,6 +6,7 @@ import { Copy, Check, Loader2, ExternalLink, Brain, Plus, Trash2, ShieldCheck, S
 import { supabase2 } from "@/lib/supabase/client";
 import ConfirmDialog from "@/components/panel/ConfirmDialog";
 import TokenCargado from "../TokenCargado";
+import ConectarConMeta from "@/components/panel/ConectarConMeta";
 import { avisar, confirmar } from "@/components/panel/Dialogos";
 import { PLANTILLAS_SUGERIDAS, type PlantillaSugerida } from "@/lib/panel/plantillasSugeridas";
 import { esPlantillaDeEjemploMeta } from "@/lib/panel/variablesPlantilla";
@@ -369,6 +370,8 @@ export default function ConfiguracionWhatsappClient() {
       </div>
 
       <div className="max-w-2xl space-y-5">
+
+      <ConectarConMeta canal="whatsapp" conectado={!!config?.listo} onListo={cargar} />
 
       <div className="flex flex-wrap items-center gap-2">
         <div className={`px-3 py-2 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 ${config?.listo ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300" : "bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-300"}`}>

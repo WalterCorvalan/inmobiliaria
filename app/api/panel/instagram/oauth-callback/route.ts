@@ -7,6 +7,7 @@ import { empresaActual } from "@/lib/empresa/db";
 import { appDeInstagram } from "@/lib/empresa/credenciales";
 import { conEmpresaDeSesion } from "@/lib/empresa/sesion";
 import { DB } from "@/lib/supabase/esquema";
+import { idProfesionalInstagram } from "@/lib/meta/plataforma";
 
 // Business Login for Instagram: intercambia el "code" de
 // /oauth/authorize por un access token real (a diferencia del botón
@@ -63,9 +64,12 @@ async function POST_(request: Request) {
       throw new Error(dataLargo?.error?.message || `No se pudo canjear el token de larga duración (status ${resLargo.status}).`);
     }
 
+    // Meta identifica la cuenta en los avisos con el ID profesional (/me?fields=user_id), que puede no ser el del login.
+    // Se guarda ese, así los mensajes que llegan por la app de la plataforma encuentran a esta empresa.
+    const idProfesional = await idProfesionalInstagram(dataLargo.access_token);
     const { cipher, iv, tag } = encrypt(dataLargo.access_token);
     const { data, error } = await supabase.from("instagram_configuracion").update({
-      ig_user_id: igUserId,
+      ig_user_id: idProfesional ?? igUserId,
       token_cifrado: cipher,
       token_iv: iv,
       token_tag: tag,

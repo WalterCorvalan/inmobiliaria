@@ -7,6 +7,22 @@ Fuente: la guía de Pfaffen, lo que el código realmente pide y un **relevamient
 
 Cuenta de Meta de la empresa → una app de Meta (WhatsApp + Instagram + Messenger) → de ahí salen **4 datos por canal** → se pegan en la pantalla del canal → se pega la **dirección del webhook** en Meta → prueba con un celular de afuera.
 
+## Alta con un botón (app de Meta de la plataforma)
+
+Desde el 2/1/2027 hay un segundo camino, pensado para vender sin intervenir: **una sola app de Meta (la de AppsYa)** y cada empresa conecta sus cuentas con botones en Configuración. Las secciones 1 a 4 de abajo quedan como "modo avanzado" para una empresa que ya tiene su propia app.
+
+Requisitos (una sola vez, los hace Walter): empresa AppsYa verificada en Meta, AppsYa aprobada como proveedor de tecnología de WhatsApp, y revisión aprobada de Instagram y Messenger. Plan completo: guía "Conectar WhatsApp, Instagram y Messenger a las apps" (Claude Doc del proyecto).
+
+Variables del servidor (Cloudflare → Variables and Secrets): `META_APP_ID`, `META_APP_SECRET`, `META_CONFIG_WHATSAPP` (configuración "Embedded Signup" de Inicio de sesión con Facebook para empresas), `META_CONFIG_PAGINAS` (configuración con `pages_show_list`, `pages_messaging`, `pages_manage_metadata`, `business_management`), `INSTAGRAM_APP_ID`, `INSTAGRAM_APP_SECRET`, `META_VERIFY_TOKEN`. Sin ellas los botones no aparecen y todo sigue como antes.
+
+| Canal | Botón | Qué hace el sistema |
+|---|---|---|
+| WhatsApp | "Ya uso WhatsApp Business en este número" o "Conectar un número nuevo" (Configuración → WhatsApp) | Ventana oficial de Meta (alta integrada, v4). Cambia el código por el permiso, suscribe la cuenta con la dirección propia de la empresa (`override_callback_uri`) y guarda todo cifrado. Si es número nuevo, después se registra con PIN en "Estado real con Meta". |
+| Messenger | "Conectar con Facebook" (Configuración → Messenger) | El cliente marca su página; se suscribe la página a la app y se guarda su permiso (no vence). |
+| Instagram | "Conectar con Instagram" (el de siempre) | Sin app propia usa `INSTAGRAM_APP_ID`. Se guarda el ID profesional (`/me?fields=user_id`) y el permiso se renueva solo cada 2 días en la revisión de salud (antes vencía a los 60). |
+
+Dirección de los avisos en Meta: WhatsApp no necesita (cada número va a la dirección de su empresa). Instagram y Messenger: `https://<dominio>/api/panel/webhooks/meta` con `META_VERIFY_TOKEN`; esa ruta separa cada aviso por cuenta, busca la empresa y se lo pasa a su ruta de siempre. Si la app de Meta de AppsYa atiende varios productos, la dirección en Meta es la del panel AppsYa, que reenvía a cada producto.
+
 ## 0. Antes de tocar nada (una vez por empresa)
 
 - [ ] Chip del número de WhatsApp en un celular que reciba SMS o llamadas. Número **libre**: sin la app de WhatsApp y sin otro proveedor (Twilio, etc.). Si tenía PIN de dos pasos, conseguirlo.

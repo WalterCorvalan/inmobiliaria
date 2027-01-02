@@ -4,6 +4,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { decrypt, encrypt } from "@/lib/crypto";
 import { supabaseEmpresa, type CanalConfig } from "@/lib/empresa/db";
 import { registrarError } from "@/lib/panel/logger";
+import { plataforma, secretosDePlataforma } from "@/lib/meta/plataforma";
 
 type Fila = Record<string, string | null> | null;
 
@@ -13,12 +14,16 @@ function descifrar(fila: Fila, prefijo: string): string | null {
   try { return decrypt(c, iv, tag); } catch { return null; }
 }
 
-/** Secretos con los que Meta puede firmar los mensajes de esta empresa. Instagram acepta el de su app o el de la app de Meta. */
+/**
+ * Secretos con los que Meta puede firmar los mensajes de esta empresa: los de su propia app (si la cargó a mano)
+ * y los de la app de la plataforma (alta con un botón). Instagram acepta el de su app o el de la app de Meta.
+ */
 export async function secretosDeApp(canal: CanalConfig): Promise<string[]> {
   const columnas = "app_secret_cifrado, app_secret_iv, app_secret_tag" + (canal === "instagram" ? ", meta_app_secret_cifrado, meta_app_secret_iv, meta_app_secret_tag" : "");
   const { data } = await supabaseEmpresa.from(`${canal}_configuracion`).select(columnas).maybeSingle();
   const fila = data as unknown as Fila;
-  return [descifrar(fila, "app_secret"), descifrar(fila, "meta_app_secret")].filter((s): s is string => !!s);
+  const propios = [descifrar(fila, "app_secret"), descifrar(fila, "meta_app_secret")].filter((s): s is string => !!s);
+  return [...propios, ...secretosDePlataforma()];
 }
 
 /** ID y secreto de la app de Instagram de la empresa, para el inicio de sesión (OAuth). */
@@ -26,7 +31,11 @@ export async function appDeInstagram(): Promise<{ appId: string | null; secreto:
   const { data } = await supabaseEmpresa.from("instagram_configuracion")
     .select("app_id, app_secret_cifrado, app_secret_iv, app_secret_tag, meta_app_secret_cifrado, meta_app_secret_iv, meta_app_secret_tag").maybeSingle();
   const fila = data as unknown as Fila;
-  return { appId: fila?.app_id ?? null, secreto: descifrar(fila, "app_secret") ?? descifrar(fila, "meta_app_secret") };
+  const propio = { appId: fila?.app_id ?? null, secreto: descifrar(fila, "app_secret") ?? descifrar(fila, "meta_app_secret") };
+  if (propio.appId && propio.secreto) return propio;
+  // Sin app propia: la de la plataforma (alta con un botón).
+  const p = plataforma();
+  return { appId: p.igAppId || null, secreto: p.igSecreto || null };
 }
 
 export function firmaCoincide(secretos: string[], cuerpo: string, firma: string): boolean {
@@ -40,7 +49,7 @@ export function firmaCoincide(secretos: string[], cuerpo: string, firma: string)
 export async function verificarFirmaDeMeta(canal: CanalConfig, cuerpo: string, firma: string, origenDelError: string): Promise<boolean> {
   const secretos = await secretosDeApp(canal);
   if (secretos.length === 0) {
-    await registrarError(origenDelError, new Error(`Falta el secreto de la app de Meta de esta empresa (Configuración → ${canal}).`));
+    await registrarError(origenDelError, new Error(`Falta el secreto de la app de Meta: ni la empresa cargó el suyo (Configuración → ${canal}) ni está META_APP_SECRET en el servidor.`));
     return false;
   }
   if (!firmaCoincide(secretos, cuerpo, firma)) {
